@@ -1,197 +1,253 @@
 <!DOCTYPE html>
-<html lang="id" class="dark">
+<html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Baitul Arqam Pegawai 2026 — Sistem Penilaian & Indeks Perbaikan</title>
-  <link id="dynamic-favicon" rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234f46e5'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='26' font-family='sans-serif' font-weight='bold'%3EBA%3C/text%3E%3C/svg%3E" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Baitul Arqam 2026 — Sistem Indeks &amp; Evaluasi</title>
+  <link id="dynamic-favicon" rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23047857'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='24' font-family='sans-serif' font-weight='bold'%3EBA%3C/text%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script>
     tailwind.config = {
       darkMode: 'class',
-      theme: { extend: { fontFamily: { sans: ['Plus Jakarta Sans', 'Inter', 'sans-serif'] } } },
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'] },
+          colors: {
+            brand: { 50: '#ECFDF5', 100: '#D1FAE5', 600: '#059669', 700: '#047857', 800: '#065F46', 900: '#064E3B' }
+          }
+        }
+      }
     };
   </script>
   <style>
     :root {
-      --bg-canvas: #09090B;
-      --glass-bg: rgba(18, 18, 24, 0.80);
-      --glass-border: rgba(255, 255, 255, 0.13);
-      --glass-inner: inset 0 1px 0 0 rgba(255, 255, 255, 0.16), inset 0 -12px 24px -12px rgba(0, 0, 0, 0.65);
-      --input-bg: rgba(24, 24, 32, 0.82);
-      --card-subtle: rgba(255, 255, 255, 0.04);
-      --text-main: #F4F4F6;
-      --text-muted: #A1A1AA;
-      --accent-heading: #67E8F9;
-      --accent-sub: #FCD34D;
-    }
-    html:not(.dark) {
-      --bg-canvas: #F1F5F9;
-      --glass-bg: rgba(255, 255, 255, 0.94);
-      --glass-border: rgba(148, 163, 184, 0.35);
-      --glass-inner: inset 0 1px 0 0 rgba(255, 255, 255, 1), 0 12px 32px -10px rgba(15, 23, 42, 0.08);
+      --bg-page: #F4F6F5;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F8FAFC;
+      --border-main: #E2E8F0;
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
       --input-bg: #FFFFFF;
-      --card-subtle: #F8FAFC;
-      --text-main: #0F172A;
-      --text-muted: #475569;
-      --accent-heading: #1D4ED8;
-      --accent-sub: #B45309;
+    }
+    html.dark {
+      --bg-page: #0B1117;
+      --bg-card: #131B24;
+      --bg-subtle: #1A2430;
+      --border-main: #273444;
+      --text-primary: #F1F5F9;
+      --text-secondary: #CBD5E1;
+      --text-muted: #94A3B8;
+      --input-bg: #0F1720;
     }
     body {
-      background-color: var(--bg-canvas);
-      color: var(--text-main);
-      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
       overflow-x: hidden;
-      transition: background-color 0.25s ease, color 0.25s ease;
     }
-    .aurora-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
-    .aurora-orb { position: absolute; border-radius: 9999px; filter: blur(115px); opacity: 0.28; }
-    html:not(.dark) .aurora-orb { opacity: 0.12; }
-    .orb-indigo { width: 520px; height: 520px; top: -120px; left: -100px; background: radial-gradient(circle, #6366f1, transparent 70%); }
-    .orb-cyan { width: 460px; height: 460px; top: 30%; right: -120px; background: radial-gradient(circle, #06b6d4, transparent 70%); }
-    .orb-amber { width: 480px; height: 480px; bottom: -160px; left: 25%; background: radial-gradient(circle, #f59e0b, transparent 72%); }
-    .neo-glass {
-      background: var(--glass-bg);
-      backdrop-filter: blur(22px) saturate(145%);
-      -webkit-backdrop-filter: blur(22px) saturate(145%);
-      border: 1px solid var(--glass-border);
-      box-shadow: var(--glass-inner), 0 20px 50px -15px rgba(0, 0, 0, 0.35);
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-main);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
     }
-    .subtle-panel { background: var(--card-subtle); border: 1px solid var(--glass-border); }
-    .heading-accent { color: var(--accent-heading); }
-    .sub-accent { color: var(--accent-sub); }
-    .muted-text { color: var(--text-muted); }
-    .glass-input, .glass-select, .glass-textarea {
+    .subcard {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-main);
+    }
+    .inp {
       background: var(--input-bg);
-      border: 1px solid var(--glass-border);
-      color: var(--text-main);
+      border: 1px solid var(--border-main);
+      color: var(--text-primary);
     }
-    .glass-input:focus, .glass-select:focus, .glass-textarea:focus {
-      outline: none; border-color: #0284c7; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+    .inp:focus {
+      outline: none;
+      border-color: #047857;
+      box-shadow: 0 0 0 3px rgba(4, 120, 87, 0.15);
     }
-    .nav-btn-inactive { background: var(--card-subtle); border: 1px solid var(--glass-border); color: var(--text-main); }
-    .cta-shimmer {
-      background: linear-gradient(135deg, #4338ca 0%, #0369a1 55%, #b45309 100%);
-      color: #ffffff;
-      transition: transform 0.12s ease, opacity 0.15s ease;
+    .text-sec { color: var(--text-secondary); }
+    .text-mut { color: var(--text-muted); }
+    .btn-primary {
+      background: #047857;
+      color: #FFFFFF;
+      transition: background-color 0.15s ease, transform 0.1s ease;
     }
-    .cta-shimmer:active { transform: scale(0.98); }
-    .cta-shimmer:disabled { opacity: 0.6; cursor: not-allowed; }
-    .score-pill {
-      min-width: 2rem; height: 2rem; border-radius: 0.6rem; font-size: 0.75rem; font-weight: 800;
-      border: 1px solid var(--glass-border); background: var(--card-subtle); color: var(--text-main);
+    .btn-primary:hover { background: #065F46; }
+    .btn-primary:active { transform: scale(0.98); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-secondary {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-main);
+      color: var(--text-primary);
+    }
+    .score-btn {
+      min-width: 2.5rem;
+      min-height: 2.5rem;
+      border-radius: 0.65rem;
+      font-size: 0.875rem;
+      font-weight: 700;
+      border: 1px solid var(--border-main);
+      background: var(--bg-card);
+      color: var(--text-primary);
       transition: all 0.12s ease;
     }
-    .score-pill.active {
-      background: #4f46e5; border-color: #818cf8; color: #ffffff; box-shadow: 0 4px 12px rgba(79, 70, 229, 0.35);
+    .score-btn:active { transform: scale(0.95); }
+    .score-btn.active {
+      background: #047857;
+      border-color: #047857;
+      color: #FFFFFF;
     }
-    .score-pill.active-zero {
-      background: #dc2626; border-color: #f87171; color: #ffffff;
+    .score-btn.active-zero {
+      background: #DC2626;
+      border-color: #DC2626;
+      color: #FFFFFF;
     }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    /* Area Cetak Kartu QR */
+    /* Print QR */
     #qr-print-overlay {
-      position: fixed; inset: 0; z-index: 65; overflow: auto; background: #cbd5e1; color: #0f172a; padding: 0 12px 32px;
+      position: fixed; inset: 0; z-index: 65; overflow: auto; background: #E2E8F0; color: #0F172A; padding: 0 12px 32px;
     }
     #qr-print-overlay.hidden { display: none; }
-    .qr-grid {
-      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10mm; max-width: 190mm; margin: 16px auto;
-    }
+    .qr-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8mm; max-width: 190mm; margin: 16px auto; }
     .qr-card {
-      background: #ffffff; border: 1.5px solid #1e293b; border-radius: 10px; padding: 10px 14px;
+      background: #fff; border: 1.5px solid #1E293B; border-radius: 10px; padding: 10px 14px;
       display: flex; align-items: center; gap: 12px; break-inside: avoid; page-break-inside: avoid;
     }
+    @media (max-width: 640px) { .qr-grid { grid-template-columns: 1fr; } }
     @media print {
-      body > #app-root, #toast-box, #modal-backdrop { display: none !important; }
+      body > #app-shell, #toast-box, #modal-backdrop, #mobile-bottom-nav { display: none !important; }
       #qr-print-overlay { position: static !important; background: #fff !important; padding: 0 !important; }
       .no-print { display: none !important; }
-      .qr-grid { max-width: 100%; margin: 0; gap: 6mm; }
+      .qr-grid { grid-template-columns: repeat(2, 1fr); max-width: 100%; margin: 0; gap: 6mm; }
       * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     }
   </style>
 </head>
-<body class="min-h-screen relative">
-<div id="app-root">
-  <div class="aurora-bg" aria-hidden="true">
-    <div class="aurora-orb orb-indigo"></div>
-    <div class="aurora-orb orb-cyan"></div>
-    <div class="aurora-orb orb-amber"></div>
-  </div>
+<body class="min-h-screen">
+<div id="app-shell" class="pb-24 md:pb-10">
 
-  <div class="relative z-10 max-w-7xl mx-auto px-3 sm:px-6 py-4 space-y-5">
-    <!-- HEADER -->
-    <header class="neo-glass rounded-3xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
-      <div class="flex items-center gap-3.5">
-        <img id="brand-logo-img" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234f46e5'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='24' font-family='sans-serif' font-weight='bold'%3EBA%3C/text%3E%3C/svg%3E" alt="Logo" class="w-12 h-12 rounded-2xl object-cover border border-slate-400/30 bg-indigo-950/60" />
+  <!-- STICKY HEADER -->
+  <header class="sticky top-0 z-30 card border-x-0 border-t-0 rounded-none">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <img id="brand-logo-img" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23047857'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='22' font-family='sans-serif' font-weight='bold'%3EBA%3C/text%3E%3C/svg%3E" alt="Logo" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl object-cover border border-slate-200 dark:border-slate-700 shrink-0" />
+        <div class="min-w-0">
+          <div class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 truncate">PPDA Garut • 21–23 Des 2026</div>
+          <h1 class="text-sm sm:text-base font-extrabold leading-tight truncate">Baitul Arqam 2026</h1>
+        </div>
+      </div>
+
+      <!-- Desktop Nav -->
+      <nav class="hidden md:flex items-center gap-1">
+        <button type="button" onclick="switchTab('dashboard')" id="dnav-dashboard" class="px-3.5 py-2 rounded-xl text-xs font-bold">Dashboard</button>
+        <button type="button" onclick="switchTab('final')" id="dnav-final" class="px-3.5 py-2 rounded-xl text-xs font-semibold">Final &amp; Peringkat</button>
+        <button type="button" onclick="switchTab('rundown')" id="dnav-rundown" class="px-3.5 py-2 rounded-xl text-xs font-semibold">Rundown</button>
+        <button type="button" onclick="switchTab('portal')" id="dnav-portal" class="px-3.5 py-2 rounded-xl text-xs font-semibold"><span id="dnav-portal-lbl">Portal Petugas</span></button>
+      </nav>
+
+      <!-- Right Actions -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <a href="cbt.html" class="hidden sm:inline-flex items-center px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800">CBT</a>
+        <a href="scanner.html" class="hidden sm:inline-flex items-center px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800">Scanner</a>
+
+        <button type="button" id="header-profile-chip" onclick="openProfileModal()" class="hidden items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-full subcard text-xs font-bold max-w-[140px]">
+          <img id="header-avatar" src="" alt="" class="w-6 h-6 rounded-full object-cover bg-emerald-700 hidden" />
+          <span id="header-avatar-fallback" class="w-6 h-6 rounded-full bg-emerald-700 text-white flex items-center justify-center text-[10px] font-extrabold shrink-0">U</span>
+          <span id="header-user-name" class="truncate">User</span>
+        </button>
+
+        <button type="button" onclick="toggleTheme()" class="btn-secondary p-2 rounded-xl text-xs font-semibold" title="Ganti Tema">
+          <span id="theme-icon">☾</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-3 sm:px-6 pt-4 space-y-5">
+
+    <!-- ==================== TAB 1: DASHBOARD ==================== -->
+    <section id="tab-dashboard" class="space-y-4">
+      <!-- Quick Mobile Action Banner -->
+      <div class="grid grid-cols-2 sm:hidden gap-2.5">
+        <a href="cbt.html" class="card rounded-2xl p-3 flex items-center gap-2.5 active:scale-[0.98] transition">
+          <span class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 flex items-center justify-center font-extrabold text-sm shrink-0">✎</span>
+          <div class="min-w-0">
+            <div class="text-xs font-extrabold truncate">CBT Peserta</div>
+            <div class="text-[11px] text-mut truncate">Pre &amp; Post Test</div>
+          </div>
+        </a>
+        <a href="scanner.html" class="card rounded-2xl p-3 flex items-center gap-2.5 active:scale-[0.98] transition">
+          <span class="w-9 h-9 rounded-xl bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 flex items-center justify-center font-extrabold text-sm shrink-0">⊞</span>
+          <div class="min-w-0">
+            <div class="text-xs font-extrabold truncate">Presensi</div>
+            <div class="text-[11px] text-mut truncate">Barcode &amp; Wajah</div>
+          </div>
+        </a>
+      </div>
+
+      <!-- KPI Grid -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3" id="dash-summary-cards"></div>
+
+      <!-- Main Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="card rounded-2xl p-4 sm:p-5 lg:col-span-2 space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm sm:text-base font-extrabold">Capaian Rata-Rata Aspek</h2>
+              <p class="text-xs text-mut">Rekap otomatis dari seluruh peserta</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="dash-predikat-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 dark:bg-emerald-950 dark:text-emerald-300 dark:border-emerald-800">-</span>
+              <button type="button" onclick="loadPublicOverview(false)" class="btn-secondary px-2.5 py-1 rounded-lg text-[11px] font-bold">Segarkan</button>
+            </div>
+          </div>
+          <div id="dash-aspects-list" class="space-y-2.5"></div>
+        </div>
+
+        <div class="space-y-4">
+          <div class="card rounded-2xl p-4 sm:p-5 space-y-3">
+            <h2 class="text-sm sm:text-base font-extrabold">Distribusi Level Kader</h2>
+            <div id="dash-levels-list" class="space-y-2 text-xs"></div>
+          </div>
+
+          <div class="card rounded-2xl p-4 sm:p-5 space-y-2.5">
+            <h2 class="text-sm font-extrabold">Status Ujian CBT</h2>
+            <div id="dash-cbt-status" class="space-y-1.5 text-xs text-sec">Memuat...</div>
+            <a href="cbt.html" class="btn-primary block text-center py-2.5 rounded-xl text-xs font-bold mt-2">Buka Halaman CBT Peserta</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tim Instruktur & Penanggung Jawab -->
+      <div class="card rounded-2xl p-4 sm:p-5 space-y-3">
         <div>
-          <div class="text-xs uppercase tracking-widest sub-accent font-bold">PPDA Garut • 21–23 Desember 2026</div>
-          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight">Baitul Arqam Pegawai 2026</h1>
-          <p class="text-xs muted-text">Dashboard, Penilaian Instruktur, Akad Amanah, Presensi &amp; CBT</p>
+          <h2 class="text-sm sm:text-base font-extrabold">Instruktur Kelompok</h2>
+          <p class="text-xs text-mut">Pembimbing kelompok Baitul Arqam 2026</p>
         </div>
-      </div>
-
-      <div class="flex flex-wrap items-center gap-2">
-        <button type="button" onclick="toggleTheme()" class="nav-btn-inactive px-3 py-2 rounded-xl text-xs font-semibold"><span id="theme-label">Mode Terang</span></button>
-        <button type="button" onclick="openApiConfigModal()" class="nav-btn-inactive px-3 py-2 rounded-xl text-xs font-semibold">API URL</button>
-        <a href="cbt.html" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-500 transition">CBT Pre/Post-Test</a>
-        <a href="scanner.html" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-600 text-white hover:bg-amber-500 transition">Aplikasi Barcode</a>
-      </div>
-    </header>
-
-    <!-- NAVIGASI UTAMA -->
-    <nav class="neo-glass rounded-2xl p-2 flex flex-wrap items-center justify-between gap-2">
-      <div class="flex flex-wrap items-center gap-1.5">
-        <button type="button" id="nav-dashboard" onclick="switchTab('dashboard')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white">Dashboard</button>
-        <button type="button" id="nav-final" onclick="switchTab('final')" class="nav-btn-inactive px-3.5 py-2 rounded-xl text-xs font-semibold">Final &amp; Peringkat</button>
-        <button type="button" id="nav-rundown" onclick="switchTab('rundown')" class="nav-btn-inactive px-3.5 py-2 rounded-xl text-xs font-semibold">Rundown</button>
-        <button type="button" id="nav-portal" onclick="switchTab('portal')" class="nav-btn-inactive px-3.5 py-2 rounded-xl text-xs font-semibold"><span id="portal-nav-label">Login Petugas / Admin</span></button>
-      </div>
-      <div class="flex items-center gap-2 px-2">
-        <span id="user-badge" class="hidden text-xs font-bold px-3 py-1 rounded-full bg-indigo-500/20 heading-accent border border-indigo-500/30"></span>
-        <button type="button" id="btn-refresh-public" onclick="loadPublicOverview(false)" class="nav-btn-inactive px-3 py-1.5 rounded-xl text-xs font-semibold">Refresh Data</button>
-        <button type="button" id="btn-logout" onclick="logoutUser()" class="hidden px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-600/20 text-rose-400 border border-rose-500/30">Keluar</button>
-      </div>
-    </nav>
-
-    <!-- TAB 1: DASHBOARD PUBLIK -->
-    <section id="tab-dashboard" class="space-y-5">
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="dash-summary-cards"></div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        <div class="neo-glass rounded-3xl p-5 lg:col-span-2 space-y-4">
-          <div class="flex items-center justify-between">
-            <h2 class="text-base font-extrabold heading-accent">Capaian Rata-Rata Aspek Penilaian</h2>
-            <span id="dash-predikat-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-amber-500/20 sub-accent border border-amber-500/30">-</span>
-          </div>
-          <div id="dash-aspects-list" class="space-y-3"></div>
-        </div>
-
-        <div class="neo-glass rounded-3xl p-5 space-y-4">
-          <h2 class="text-base font-extrabold sub-accent">Distribusi Level Kader</h2>
-          <div id="dash-levels-list" class="space-y-2.5 text-xs"></div>
-          <div class="subtle-panel rounded-2xl p-3.5 space-y-2 text-xs">
-            <div class="font-bold heading-accent">Status Ujian CBT Peserta</div>
-            <div id="dash-cbt-status" class="space-y-1.5 muted-text">Memuat status...</div>
-            <a href="cbt.html" class="inline-block mt-1 px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-bold">Buka Halaman CBT &rarr;</a>
-          </div>
-        </div>
+        <div id="dash-instructors-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
       </div>
     </section>
 
-    <!-- TAB 2: FINAL PUBLIK -->
-    <section id="tab-final" class="hidden neo-glass rounded-3xl p-5 space-y-4">
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div>
-          <h2 class="text-base font-extrabold heading-accent">Rekap Nilai Final Baitul Arqam 2026</h2>
-          <p class="text-xs muted-text">Dapat dilihat oleh seluruh peserta, instruktur, penilai, dan panitia secara real-time.</p>
+    <!-- ==================== TAB 2: FINAL & PERINGKAT ==================== -->
+    <section id="tab-final" class="hidden space-y-3.5">
+      <div class="card rounded-2xl p-4 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-extrabold">Final &amp; Peringkat Peserta</h2>
+            <p class="text-xs text-mut">Diurutkan otomatis dari total poin tertinggi (#1 dan seterusnya)</p>
+          </div>
+          <button type="button" onclick="loadPublicOverview(false)" class="btn-secondary self-start sm:self-auto px-3 py-1.5 rounded-xl text-xs font-bold">Segarkan Nilai</button>
         </div>
-        <div class="flex flex-wrap gap-2">
-          <input type="text" id="final-search" oninput="renderFinalTable()" placeholder="Cari nama, tutor, atau level..." class="glass-input rounded-xl px-3.5 py-2 text-xs w-56" />
-          <select id="final-filter-kel" onchange="renderFinalTable()" class="glass-select rounded-xl px-3 py-2 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <input type="text" id="final-search" oninput="onFinalFilterChange()" placeholder="Cari nama, tutor, atau level..." class="inp rounded-xl px-3.5 py-2.5 text-xs sm:col-span-2" />
+          <select id="final-filter-kel" onchange="onFinalFilterChange()" class="inp rounded-xl px-3 py-2.5 text-xs font-semibold">
             <option value="">Semua Kelompok</option>
             <option value="1">Kelompok 1</option>
             <option value="2">Kelompok 2</option>
@@ -203,337 +259,399 @@
         </div>
       </div>
 
-      <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse text-xs">
-          <thead>
-            <tr class="border-b border-slate-400/25 heading-accent">
-              <th class="py-2.5 px-2">No</th>
-              <th class="py-2.5 px-2">Nama Peserta</th>
-              <th class="py-2.5 px-2">Kel</th>
-              <th class="py-2.5 px-2">Materi</th>
-              <th class="py-2.5 px-2">Ibadah</th>
-              <th class="py-2.5 px-2">Aktif</th>
-              <th class="py-2.5 px-2">Etika</th>
-              <th class="py-2.5 px-2">Disiplin</th>
-              <th class="py-2.5 px-2">Empati</th>
-              <th class="py-2.5 px-2">Pre+Post</th>
-              <th class="py-2.5 px-2">Skrining</th>
-              <th class="py-2.5 px-2">Akad</th>
-              <th class="py-2.5 px-2 font-extrabold">Total</th>
-              <th class="py-2.5 px-2">Level</th>
-            </tr>
-          </thead>
-          <tbody id="final-table-body" class="divide-y divide-slate-400/15"></tbody>
-        </table>
-      </div>
-    </section>
+      <!-- Mobile Card Ranking List -->
+      <div id="final-mobile-cards" class="md:hidden space-y-2.5"></div>
 
-    <!-- TAB 3: RUNDOWN PUBLIK -->
-    <section id="tab-rundown" class="hidden space-y-4">
-      <div class="neo-glass rounded-3xl p-5 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 class="text-base font-extrabold heading-accent">Rundown Kegiatan Baitul Arqam 2026</h2>
-            <p class="text-xs muted-text">21–23 Desember 2026 • Pondok Pesantren Darul Arqam Muhammadiyah Garut</p>
-          </div>
-          <div id="rundown-day-tabs" class="flex flex-wrap gap-2"></div>
+      <!-- Desktop Crisp Table -->
+      <div class="hidden md:block card rounded-2xl overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="subcard border-b text-mut">
+                <th class="py-3 px-3 font-bold">Peringkat</th>
+                <th class="py-3 px-3 font-bold">Nama Peserta</th>
+                <th class="py-3 px-2 font-bold">Kel</th>
+                <th class="py-3 px-2 font-bold">Materi</th>
+                <th class="py-3 px-2 font-bold">Ibadah</th>
+                <th class="py-3 px-2 font-bold">Aktif</th>
+                <th class="py-3 px-2 font-bold">Etika</th>
+                <th class="py-3 px-2 font-bold">Disiplin</th>
+                <th class="py-3 px-2 font-bold">Empati</th>
+                <th class="py-3 px-2 font-bold">CBT</th>
+                <th class="py-3 px-2 font-bold">Skrining</th>
+                <th class="py-3 px-2 font-bold">Akad</th>
+                <th class="py-3 px-3 font-extrabold text-emerald-700 dark:text-emerald-400">Total</th>
+                <th class="py-3 px-3 font-bold">Level</th>
+              </tr>
+            </thead>
+            <tbody id="final-desktop-tbody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+          </table>
         </div>
-        <div id="rundown-content" class="space-y-2"></div>
       </div>
     </section>
 
-    <!-- TAB 4: PORTAL LOGIN & WORKSPACE ROLE -->
-    <section id="tab-portal" class="hidden space-y-5">
-      <!-- LOGIN BOX -->
-      <div id="login-panel" class="neo-glass rounded-3xl p-6 max-w-md mx-auto space-y-4">
+    <!-- ==================== TAB 3: RUNDOWN ==================== -->
+    <section id="tab-rundown" class="hidden space-y-3.5">
+      <div class="card rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-extrabold">Rundown Kegiatan</h2>
+            <p class="text-xs text-mut">21–23 Desember 2026 • PP Darul Arqam Muhammadiyah Garut</p>
+          </div>
+          <div id="rundown-day-tabs" class="flex gap-1.5 overflow-x-auto no-scrollbar"></div>
+        </div>
+        <div id="rundown-content" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: PORTAL LOGIN & WORKSPACE ==================== -->
+    <section id="tab-portal" class="hidden space-y-4">
+
+      <!-- LOGIN FORM -->
+      <div id="login-panel" class="card rounded-2xl p-5 sm:p-7 max-w-md mx-auto space-y-4">
         <div>
-          <span class="text-xs font-bold uppercase tracking-widest sub-accent">Akses Terbatas</span>
-          <h2 class="text-lg font-extrabold">Masuk Portal Petugas / Admin</h2>
-          <p class="text-xs muted-text mt-1">Gunakan akun Admin, Instruktur (1–6), atau Penilai Akad Amanah (Mudir, Wadir, PDM, PDA, MPK Wilayah).</p>
+          <div class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Portal Internal</div>
+          <h2 class="text-lg font-extrabold mt-0.5">Masuk Petugas &amp; Admin</h2>
+          <p class="text-xs text-mut mt-1">Untuk Admin, 6 Instruktur Kelompok, dan 5 Penilai Akad Amanah.</p>
         </div>
         <div class="space-y-3">
           <div>
-            <label for="login-username" class="block text-xs font-semibold mb-1">Username</label>
-            <input type="text" id="login-username" autocomplete="username" placeholder="Contoh: admin / instruktur1 / mudir" class="glass-input w-full rounded-2xl px-4 py-2.5 text-sm" />
+            <label for="login-username" class="block text-xs font-bold mb-1">Username</label>
+            <input type="text" id="login-username" autocomplete="username" placeholder="Contoh: admin / instruktur1 / mudir" class="inp w-full rounded-xl px-3.5 py-3 text-sm" />
           </div>
           <div>
-            <label for="login-password" class="block text-xs font-semibold mb-1">Password</label>
-            <input type="password" id="login-password" autocomplete="current-password" onkeydown="if(event.key==='Enter') doLogin()" placeholder="Masukkan password..." class="glass-input w-full rounded-2xl px-4 py-2.5 text-sm" />
+            <label for="login-password" class="block text-xs font-bold mb-1">Password</label>
+            <input type="password" id="login-password" autocomplete="current-password" onkeydown="if(event.key==='Enter') doLogin()" placeholder="Masukkan password..." class="inp w-full rounded-xl px-3.5 py-3 text-sm" />
           </div>
-          <button type="button" id="login-submit-btn" onclick="doLogin()" class="cta-shimmer w-full py-3 rounded-2xl text-sm font-bold">Masuk Sekarang</button>
+          <button type="button" id="login-submit-btn" onclick="doLogin()" class="btn-primary w-full py-3 rounded-xl text-sm font-bold">Masuk ke Portal</button>
         </div>
-        <div class="subtle-panel rounded-2xl p-3 text-xs muted-text space-y-1">
-          <div class="font-bold heading-accent">Catatan Login:</div>
-          <div>• Akun Barcode Smartphone masuk melalui halaman <a href="scanner.html" class="underline font-bold sub-accent">Aplikasi Barcode</a>.</div>
-          <div>• Peserta langsung pilih nama tanpa login di <a href="cbt.html" class="underline font-bold text-emerald-400">Aplikasi CBT</a>.</div>
+        <div class="subcard rounded-xl p-3 text-xs text-sec space-y-1">
+          <div class="font-bold">Akses Lainnya:</div>
+          <div>• Peserta ujian langsung buka <a href="cbt.html" class="font-bold text-emerald-700 dark:text-emerald-400 underline">Halaman CBT</a> (cukup pilih nama).</div>
+          <div>• Petugas presensi buka <a href="scanner.html" class="font-bold text-amber-700 dark:text-amber-400 underline">Aplikasi Scanner Barcode</a>.</div>
         </div>
       </div>
 
-      <!-- WORKSPACE SETELAH LOGIN -->
-      <div id="role-workspace" class="hidden space-y-5">
-        <!-- Role Mode Switcher (Admin bisa buka semua mode) -->
-        <div id="admin-role-bar" class="hidden neo-glass rounded-2xl p-2 flex flex-wrap gap-2">
-          <button type="button" onclick="switchWorkspaceMode('admin')" id="ws-btn-admin" class="px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white">Panel Admin</button>
-          <button type="button" onclick="switchWorkspaceMode('instruktur')" id="ws-btn-instruktur" class="nav-btn-inactive px-4 py-2 rounded-xl text-xs font-semibold">Penilaian Instruktur (Indeks &amp; Skrining)</button>
-          <button type="button" onclick="switchWorkspaceMode('akad')" id="ws-btn-akad" class="nav-btn-inactive px-4 py-2 rounded-xl text-xs font-semibold">Penilaian Akad Amanah</button>
+      <!-- AUTHENTICATED WORKSPACE -->
+      <div id="role-workspace" class="hidden space-y-4">
+
+        <!-- User Profile Summary Bar -->
+        <div class="card rounded-2xl p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <img id="ws-user-photo" src="" alt="" class="hidden w-12 h-12 rounded-2xl object-cover border border-slate-200 dark:border-slate-700 shrink-0" />
+            <div id="ws-user-initials" class="w-12 h-12 rounded-2xl bg-emerald-700 text-white flex items-center justify-center font-extrabold text-base shrink-0">U</div>
+            <div class="min-w-0">
+              <div class="text-sm sm:text-base font-extrabold truncate" id="ws-user-nama">-</div>
+              <div class="text-xs text-mut truncate" id="ws-user-meta">-</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" onclick="openProfileModal()" class="btn-secondary px-3 py-2 rounded-xl text-xs font-bold">Edit Profil &amp; Foto</button>
+            <button type="button" onclick="logoutUser()" class="px-3 py-2 rounded-xl text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800">Keluar</button>
+          </div>
         </div>
 
-        <!-- ========== WORKSPACE INSTRUKTUR ========== -->
-        <div id="ws-instruktur" class="hidden space-y-5">
-          <div class="neo-glass rounded-3xl p-5 flex flex-wrap items-center justify-between gap-4">
+        <!-- Admin Mode Switcher -->
+        <div id="admin-role-bar" class="hidden flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          <button type="button" onclick="switchWorkspaceMode('admin')" id="ws-btn-admin" class="px-3.5 py-2 rounded-xl text-xs font-bold shrink-0">Panel Admin</button>
+          <button type="button" onclick="switchWorkspaceMode('instruktur')" id="ws-btn-instruktur" class="px-3.5 py-2 rounded-xl text-xs font-semibold shrink-0">Penilaian Instruktur</button>
+          <button type="button" onclick="switchWorkspaceMode('akad')" id="ws-btn-akad" class="px-3.5 py-2 rounded-xl text-xs font-semibold shrink-0">Penilaian Akad Amanah</button>
+        </div>
+
+        <!-- ==================== WORKSPACE: INSTRUKTUR ==================== -->
+        <div id="ws-instruktur" class="hidden space-y-4">
+          <div class="card rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <span class="text-xs font-bold uppercase tracking-wider sub-accent">Modul Instruktur</span>
-              <h2 class="text-lg font-extrabold">Penilaian Indeks &amp; Skrining Kelompok</h2>
-              <p id="ins-info-text" class="text-xs muted-text">Memuat kelompok tugas Anda...</p>
+              <div class="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-400">Ruang Kerja Instruktur</div>
+              <h2 class="text-base font-extrabold">Indeks &amp; Skrining Kelompok</h2>
+              <p id="ins-info-text" class="text-xs text-mut">Memuat data...</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <select id="ins-group-select" onchange="loadInstrukturWorkspace(this.value)" class="glass-select rounded-xl px-3.5 py-2 text-xs font-bold"></select>
-              <button type="button" id="ins-tab-indeks" onclick="switchInstrukturTab('indeks')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white">Penilaian Indeks (Per Sesi)</button>
-              <button type="button" id="ins-tab-skrining" onclick="switchInstrukturTab('skrining')" class="nav-btn-inactive px-3.5 py-2 rounded-xl text-xs font-semibold">Skrining Shalat &amp; Al-Qur'an</button>
-            </div>
-          </div>
-
-          <!-- INDEKS PANEL -->
-          <div id="ins-panel-indeks" class="neo-glass rounded-3xl p-5 space-y-4">
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-400/20 pb-3">
-              <div class="flex-1 min-w-0">
-                <label for="ins-session-select" class="block text-xs font-bold heading-accent mb-1">Pilih Sesi Materi / Kegiatan:</label>
-                <select id="ins-session-select" onchange="renderIndeksSessionGrid()" class="glass-select w-full rounded-xl px-3.5 py-2.5 text-xs font-semibold"></select>
-              </div>
-              <div class="flex items-end gap-2">
-                <button type="button" onclick="fillAllIndeksDefault(5)" class="nav-btn-inactive px-3 py-2.5 rounded-xl text-xs font-semibold">Set Semua 5</button>
-                <button type="button" id="btn-save-indeks" onclick="saveIndeksSession()" class="cta-shimmer px-5 py-2.5 rounded-xl text-xs font-bold">Simpan Nilai Sesi Ini</button>
+              <select id="ins-group-select" onchange="onInstructorGroupChange(this.value)" class="inp rounded-xl px-3 py-2 text-xs font-bold"></select>
+              <div class="flex rounded-xl p-1 subcard gap-1">
+                <button type="button" id="ins-tab-indeks" onclick="switchInstrukturTab('indeks')" class="px-3 py-1.5 rounded-lg text-xs font-bold">Indeks</button>
+                <button type="button" id="ins-tab-skrining" onclick="switchInstrukturTab('skrining')" class="px-3 py-1.5 rounded-lg text-xs font-semibold">Skrining</button>
               </div>
             </div>
-            <div id="ins-indeks-cards" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
           </div>
 
-          <!-- SKRINING PANEL -->
-          <div id="ins-panel-skrining" class="hidden grid grid-cols-1 lg:grid-cols-3 gap-5">
-            <div class="neo-glass rounded-3xl p-4 space-y-3">
-              <h3 class="text-sm font-bold heading-accent">Daftar Peserta Kelompok</h3>
-              <div id="ins-skrining-list" class="space-y-2"></div>
-            </div>
-            <div class="neo-glass rounded-3xl p-5 lg:col-span-2 space-y-5" id="ins-skrining-form-box">
-              <p class="text-xs muted-text">Pilih salah satu peserta di sebelah kiri untuk mengisi Skrining Praktik Shalat dan Bacaan Al-Qur'an.</p>
-            </div>
-          </div>
-        </div>
-
-        <!-- ========== WORKSPACE PENILAI AKAD AMANAH ========== -->
-        <div id="ws-akad" class="hidden space-y-5">
-          <div class="neo-glass rounded-3xl p-5 flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <span class="text-xs font-bold uppercase tracking-wider sub-accent">Penilai Akad Amanah</span>
-              <h2 class="text-lg font-extrabold">Evaluasi Pertanyaan Akad Amanah (Rentang Nilai 0–5)</h2>
-              <p class="text-xs muted-text">Menampilkan daftar peserta yang ditugaskan kepada Anda oleh Admin.</p>
-            </div>
-            <button type="button" onclick="loadAkadWorkspace()" class="nav-btn-inactive px-3.5 py-2 rounded-xl text-xs font-semibold">Muat Ulang</button>
-          </div>
-
-          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-            <div class="neo-glass rounded-3xl p-4 space-y-3">
-              <h3 class="text-sm font-bold heading-accent">Peserta Binaan Anda (<span id="akad-peserta-count">0</span>)</h3>
-              <div id="akad-peserta-list" class="space-y-2 max-h-[65vh] overflow-y-auto pr-1"></div>
-            </div>
-            <div class="neo-glass rounded-3xl p-5 lg:col-span-2 space-y-4" id="akad-scoring-box">
-              <p class="text-xs muted-text">Pilih peserta di sebelah kiri untuk memulai penilaian Akad Amanah.</p>
-            </div>
-          </div>
-        </div>
-
-        <!-- ========== WORKSPACE ADMIN ========== -->
-        <div id="ws-admin" class="hidden space-y-5">
-          <div class="neo-glass rounded-2xl p-2 flex flex-wrap gap-1.5">
-            <button type="button" onclick="switchAdminTab('akun')" id="adm-tab-akun" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white">Akun &amp; Penugasan</button>
-            <button type="button" onclick="switchAdminTab('akad')" id="adm-tab-akad" class="nav-btn-inactive px-3.5 py-2 rounded-xl text-xs font-semibold">Soal Akad Amanah</button>
-            <button type="button" onclick="switchAdminTab('cbt')" id="adm-tab-cbt" class="nav-btn-inactive px-3.5 py-2 rounded-xl text-xs font-semibold">CBT Pre/Post-Test</button>
-            <button type="button" onclick="switchAdminTab('scanner')" id="adm-tab-scanner" class="nav-btn-inactive px-3.5 py-2 rounded-xl text-xs font-semibold">QR, Scan Wajah &amp; Presensi</button>
-          </div>
-
-          <!-- ADMIN TAB 1: AKUN & PENUGASAN -->
-          <div id="adm-panel-akun" class="space-y-5">
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-              <!-- Form Tambah/Edit Akun -->
-              <div class="neo-glass rounded-3xl p-5 space-y-3">
-                <div class="flex items-center justify-between">
-                  <h3 class="text-sm font-extrabold heading-accent" id="acc-form-title">Tambah / Edit Akun</h3>
-                  <button type="button" onclick="resetAccountForm()" class="text-xs muted-text underline">Reset Form</button>
-                </div>
-                <input type="hidden" id="acc-id" />
+          <!-- INDEKS SUB-PANEL -->
+          <div id="ins-panel-indeks" class="space-y-4">
+            <!-- Session Stepper (Sequential Lock) -->
+            <div class="card rounded-2xl p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <label class="block text-xs font-semibold mb-1">Peran (Role)</label>
-                  <select id="acc-role" onchange="onAccRoleChange()" class="glass-select w-full rounded-xl px-3 py-2 text-xs">
-                    <option value="SCANNER">Akun Barcode Smartphone (Maks 10)</option>
-                    <option value="INSTRUKTUR">Instruktur Kelompok</option>
-                    <option value="PENILAI_AKAD">Penilai Akad Amanah</option>
-                    <option value="ADMIN">Admin</option>
-                  </select>
+                  <h3 class="text-xs font-extrabold uppercase tracking-wider text-sec">Urutan Sesi Penilaian (Wajib Berurutan)</h3>
+                  <p id="ins-lock-hint" class="text-xs text-mut mt-0.5">Selesaikan &amp; simpan sesi aktif untuk membuka sesi berikutnya.</p>
                 </div>
-                <div>
-                  <label class="block text-xs font-semibold mb-1">Nama Lengkap / Nama Petugas</label>
-                  <input type="text" id="acc-nama" placeholder="Contoh: Petugas Barcode 1" class="glass-input w-full rounded-xl px-3 py-2 text-xs" />
-                </div>
-                <div class="grid grid-cols-2 gap-2">
-                  <div>
-                    <label class="block text-xs font-semibold mb-1">Username</label>
-                    <input type="text" id="acc-username" placeholder="scanner01" class="glass-input w-full rounded-xl px-3 py-2 text-xs" />
-                  </div>
-                  <div>
-                    <label class="block text-xs font-semibold mb-1">Password / PIN</label>
-                    <input type="text" id="acc-password" placeholder="123456" class="glass-input w-full rounded-xl px-3 py-2 text-xs" />
-                  </div>
-                </div>
-                <div id="acc-kelompok-wrap" class="hidden">
-                  <label class="block text-xs font-semibold mb-1">Kelompok Tugas (contoh: 1 atau 1,2)</label>
-                  <input type="text" id="acc-kelompok" placeholder="1" class="glass-input w-full rounded-xl px-3 py-2 text-xs" />
-                </div>
-                <div>
-                  <label class="block text-xs font-semibold mb-1">Status</label>
-                  <select id="acc-status" class="glass-select w-full rounded-xl px-3 py-2 text-xs">
-                    <option value="Aktif">Aktif</option>
-                    <option value="Nonaktif">Nonaktif</option>
-                  </select>
-                </div>
-                <button type="button" onclick="saveAdminAccount()" class="cta-shimmer w-full py-2.5 rounded-xl text-xs font-bold">Simpan Akun</button>
-                <p id="scanner-quota-info" class="text-xs sub-accent font-semibold"></p>
+                <span id="ins-progress-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 dark:bg-emerald-950 dark:text-emerald-300 dark:border-emerald-800">0/14 Sesi</span>
               </div>
-
-              <!-- Daftar Akun -->
-              <div class="neo-glass rounded-3xl p-5 lg:col-span-2 space-y-4">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <h3 class="text-sm font-extrabold">Daftar Seluruh Akun (<span id="adm-acc-count">0</span>)</h3>
-                  <button type="button" onclick="quickCreate10Scanners()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500/20 sub-accent border border-amber-500/30">Buat Cepat Slot Scanner</button>
-                </div>
-                <div class="overflow-x-auto">
-                  <table class="w-full text-left border-collapse text-xs">
-                    <thead>
-                      <tr class="border-b border-slate-400/25 heading-accent">
-                        <th class="py-2 px-2">Nama</th>
-                        <th class="py-2 px-2">Role</th>
-                        <th class="py-2 px-2">User / PIN</th>
-                        <th class="py-2 px-2">Penugasan</th>
-                        <th class="py-2 px-2">Status / HP</th>
-                        <th class="py-2 px-2">Aksi</th>
-                      </tr>
-                    </thead>
-                    <tbody id="adm-accounts-tbody" class="divide-y divide-slate-400/15"></tbody>
-                  </table>
-                </div>
+              <div id="ins-session-stepper" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
+              <div class="subcard rounded-xl p-3">
+                <div class="text-[11px] text-mut font-semibold">Sesi Terpilih:</div>
+                <div id="ins-active-session-title" class="text-sm font-extrabold mt-0.5">-</div>
               </div>
             </div>
+
+            <!-- Nilai Otomatis Semua Orang (0-5) -->
+            <div class="card rounded-2xl p-4 space-y-2.5 border-l-4 border-l-emerald-700">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div class="text-xs font-extrabold">Nilai Otomatis Semua Peserta (Sesi Ini)</div>
+                  <div class="text-[11px] text-mut">Klik angka 0–5 untuk mengisi semua aspek seluruh peserta di kelompok ini sekaligus, lalu sesuaikan manual jika perlu.</div>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="fillAllIndeksDefault(0)" class="score-btn text-rose-600">0</button>
+                <button type="button" onclick="fillAllIndeksDefault(1)" class="score-btn">1</button>
+                <button type="button" onclick="fillAllIndeksDefault(2)" class="score-btn">2</button>
+                <button type="button" onclick="fillAllIndeksDefault(3)" class="score-btn">3</button>
+                <button type="button" onclick="fillAllIndeksDefault(4)" class="score-btn">4</button>
+                <button type="button" onclick="fillAllIndeksDefault(5)" class="score-btn bg-emerald-50 border-emerald-300 text-emerald-800">5</button>
+                <button type="button" id="btn-save-indeks" onclick="saveIndeksSession()" class="btn-primary ml-auto px-5 py-2.5 rounded-xl text-xs font-bold">Simpan Nilai Sesi Ini</button>
+              </div>
+            </div>
+
+            <!-- Participant Cards -->
+            <div id="ins-indeks-cards" class="grid grid-cols-1 lg:grid-cols-2 gap-3.5"></div>
           </div>
 
-          <!-- ADMIN TAB 2: PERTANYAAN AKAD AMANAH -->
-          <div id="adm-panel-akad" class="hidden neo-glass rounded-3xl p-5 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-3">
+          <!-- SKRINING SUB-PANEL -->
+          <div id="ins-panel-skrining" class="hidden space-y-4">
+            <!-- Nilai Otomatis Semua Peserta Skrining -->
+            <div class="card rounded-2xl p-4 space-y-3 border-l-4 border-l-amber-600">
               <div>
-                <h3 class="text-base font-extrabold heading-accent">Kelola Pertanyaan Akad Amanah</h3>
-                <p class="text-xs muted-text">Pertanyaan ini akan tampil pada akun Mudir, Wadir, PDM, PDA, dan MPK Wilayah dengan rentang nilai 0–5 per pertanyaan.</p>
+                <div class="text-xs font-extrabold">Nilai Otomatis Semua Peserta Kelompok Ini (Skrining)</div>
+                <div class="text-[11px] text-mut">Terapkan langsung nilai seragam 0–5 ke seluruh peserta di kelompok Anda dan simpan ke Google Sheets.</div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <select id="skr-bulk-scope" class="inp rounded-xl px-3 py-2 text-xs font-bold">
+                  <option value="ALL">Semua (Shalat &amp; Al-Qur'an)</option>
+                  <option value="SHALAT">Hanya Praktik Shalat</option>
+                  <option value="QURAN">Hanya Bacaan Al-Qur'an</option>
+                </select>
+                <div class="flex gap-1.5">
+                  <button type="button" onclick="applyBulkSkriningGroup(0)" class="score-btn text-rose-600">0</button>
+                  <button type="button" onclick="applyBulkSkriningGroup(1)" class="score-btn">1</button>
+                  <button type="button" onclick="applyBulkSkriningGroup(2)" class="score-btn">2</button>
+                  <button type="button" onclick="applyBulkSkriningGroup(3)" class="score-btn">3</button>
+                  <button type="button" onclick="applyBulkSkriningGroup(4)" class="score-btn">4</button>
+                  <button type="button" onclick="applyBulkSkriningGroup(5)" class="score-btn bg-emerald-50 border-emerald-300 text-emerald-800">5</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
+              <div class="card rounded-2xl p-3.5 space-y-2">
+                <h3 class="text-xs font-extrabold uppercase tracking-wider text-sec px-1">Pilih Peserta (Manual)</h3>
+                <div id="ins-skrining-list" class="space-y-1.5"></div>
+              </div>
+              <div class="card rounded-2xl p-4 sm:p-5 lg:col-span-2 space-y-4" id="ins-skrining-form-box">
+                <p class="text-xs text-mut">Pilih salah satu peserta untuk menilai Praktik Shalat &amp; Bacaan Al-Qur'an secara detail per kriteria.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== WORKSPACE: PENILAI AKAD AMANAH ==================== -->
+        <div id="ws-akad" class="hidden space-y-4">
+          <div class="card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="text-[11px] font-bold uppercase text-amber-700 dark:text-amber-400">Penilai Akad Amanah</div>
+              <h2 class="text-base font-extrabold">Penilaian Pertanyaan Akad (Skala 0–5)</h2>
+              <p class="text-xs text-mut">Peserta di bawah adalah peserta yang ditugaskan kepada Anda oleh Admin.</p>
+            </div>
+            <button type="button" onclick="loadAkadWorkspace()" class="btn-secondary px-3 py-2 rounded-xl text-xs font-bold">Segarkan</button>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
+            <div class="card rounded-2xl p-3.5 space-y-2">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-sec px-1">Peserta Dinilai (<span id="akad-peserta-count">0</span>)</h3>
+              <div id="akad-peserta-list" class="space-y-1.5 max-h-[55vh] overflow-y-auto"></div>
+            </div>
+            <div class="card rounded-2xl p-4 sm:p-5 lg:col-span-2 space-y-4" id="akad-scoring-box">
+              <p class="text-xs text-mut">Pilih peserta di daftar untuk mulai mengisi nilai 0–5.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== WORKSPACE: ADMIN ==================== -->
+        <div id="ws-admin" class="hidden space-y-4">
+          <div class="card rounded-2xl p-1.5 flex gap-1 overflow-x-auto no-scrollbar">
+            <button type="button" onclick="switchAdminTab('akun')" id="adm-tab-akun" class="px-3.5 py-2 rounded-xl text-xs font-bold shrink-0">Akun &amp; Penugasan</button>
+            <button type="button" onclick="switchAdminTab('akad')" id="adm-tab-akad" class="px-3.5 py-2 rounded-xl text-xs font-semibold shrink-0">Soal Akad Amanah</button>
+            <button type="button" onclick="switchAdminTab('cbt')" id="adm-tab-cbt" class="px-3.5 py-2 rounded-xl text-xs font-semibold shrink-0">CBT Pre/Post-Test</button>
+            <button type="button" onclick="switchAdminTab('scanner')" id="adm-tab-scanner" class="px-3.5 py-2 rounded-xl text-xs font-semibold shrink-0">QR, Wajah, Presensi &amp; API</button>
+          </div>
+
+          <!-- ADMIN TAB 1: AKUN -->
+          <div id="adm-panel-akun" class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
+            <div class="card rounded-2xl p-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-extrabold" id="acc-form-title">Tambah / Edit Akun</h3>
+                <button type="button" onclick="resetAccountForm()" class="text-xs text-emerald-700 dark:text-emerald-400 font-bold">Reset</button>
+              </div>
+              <input type="hidden" id="acc-id" />
+              <div>
+                <label class="block text-xs font-bold mb-1">Peran (Role)</label>
+                <select id="acc-role" onchange="onAccRoleChange()" class="inp w-full rounded-xl px-3 py-2.5 text-xs font-semibold">
+                  <option value="SCANNER">Akun Barcode Smartphone (Maks 10)</option>
+                  <option value="INSTRUKTUR">Instruktur Kelompok</option>
+                  <option value="PENILAI_AKAD">Penilai Akad Amanah</option>
+                  <option value="ADMIN">Admin</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">Nama Lengkap / Label</label>
+                <input type="text" id="acc-nama" placeholder="Nama lengkap..." class="inp w-full rounded-xl px-3 py-2.5 text-xs" />
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-xs font-bold mb-1">Username</label>
+                  <input type="text" id="acc-username" placeholder="scanner01" class="inp w-full rounded-xl px-3 py-2.5 text-xs" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold mb-1">Password / PIN</label>
+                  <input type="text" id="acc-password" placeholder="BA2026" class="inp w-full rounded-xl px-3 py-2.5 text-xs" />
+                </div>
+              </div>
+              <div id="acc-kelompok-wrap" class="hidden">
+                <label class="block text-xs font-bold mb-1">Kelompok Tugas (contoh: 1 atau 1,2)</label>
+                <input type="text" id="acc-kelompok" placeholder="1" class="inp w-full rounded-xl px-3 py-2.5 text-xs" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">Status</label>
+                <select id="acc-status" class="inp w-full rounded-xl px-3 py-2.5 text-xs font-semibold">
+                  <option value="Aktif">Aktif</option>
+                  <option value="Nonaktif">Nonaktif</option>
+                </select>
+              </div>
+              <button type="button" onclick="saveAdminAccount()" class="btn-primary w-full py-2.5 rounded-xl text-xs font-bold">Simpan Akun</button>
+              <p id="scanner-quota-info" class="text-xs font-bold text-amber-700 dark:text-amber-400"></p>
+            </div>
+
+            <div class="card rounded-2xl p-4 lg:col-span-2 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="text-sm font-extrabold">Daftar Akun (<span id="adm-acc-count">0</span>)</h3>
+                <button type="button" onclick="quickCreate10Scanners()" class="btn-secondary px-3 py-1.5 rounded-xl text-xs font-bold">Buat Cepat 10 Scanner</button>
+              </div>
+              <div id="adm-accounts-list" class="space-y-2"></div>
+            </div>
+          </div>
+
+          <!-- ADMIN TAB 2: SOAL AKAD -->
+          <div id="adm-panel-akad" class="hidden card rounded-2xl p-4 sm:p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm sm:text-base font-extrabold">Pertanyaan Akad Amanah</h3>
+                <p class="text-xs text-mut">Penilai memberi nilai rentang 0–5 pada tiap pertanyaan.</p>
               </div>
               <div class="flex gap-2">
-                <button type="button" onclick="addAkadQuestionRow()" class="nav-btn-inactive px-3.5 py-2 rounded-xl text-xs font-bold">+ Tambah Pertanyaan</button>
-                <button type="button" onclick="saveAdminAkadQuestions()" class="cta-shimmer px-4 py-2 rounded-xl text-xs font-bold">Simpan Semua Pertanyaan</button>
+                <button type="button" onclick="addAkadQuestionRow()" class="btn-secondary px-3 py-2 rounded-xl text-xs font-bold">+ Pertanyaan</button>
+                <button type="button" onclick="saveAdminAkadQuestions()" class="btn-primary px-4 py-2 rounded-xl text-xs font-bold">Simpan Pertanyaan</button>
               </div>
             </div>
-            <div id="adm-akad-q-list" class="space-y-3"></div>
+            <div id="adm-akad-q-list" class="space-y-2.5"></div>
           </div>
 
-          <!-- ADMIN TAB 3: CBT PRE-TEST & POST-TEST -->
-          <div id="adm-panel-cbt" class="hidden space-y-5">
-            <div class="neo-glass rounded-3xl p-5 space-y-4">
-              <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-400/20 pb-3">
-                <div class="flex items-center gap-2">
-                  <button type="button" onclick="selectAdminCbtType('PRE-TEST')" id="adm-cbt-btn-pre" class="px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white">Kelola PRE-TEST</button>
-                  <button type="button" onclick="selectAdminCbtType('POST-TEST')" id="adm-cbt-btn-post" class="nav-btn-inactive px-4 py-2 rounded-xl text-xs font-semibold">Kelola POST-TEST</button>
+          <!-- ADMIN TAB 3: CBT -->
+          <div id="adm-panel-cbt" class="hidden space-y-4">
+            <div class="card rounded-2xl p-4 sm:p-5 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3" style="border-color:var(--border-main)">
+                <div class="flex gap-1.5">
+                  <button type="button" onclick="selectAdminCbtType('PRE-TEST')" id="adm-cbt-btn-pre" class="px-3.5 py-2 rounded-xl text-xs font-bold">PRE-TEST</button>
+                  <button type="button" onclick="selectAdminCbtType('POST-TEST')" id="adm-cbt-btn-post" class="px-3.5 py-2 rounded-xl text-xs font-semibold">POST-TEST</button>
                 </div>
-                <div class="flex flex-wrap gap-2">
-                  <button type="button" onclick="openBulkImportModal()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-500/20 sub-accent border border-amber-500/30">Import Massal (s.d. 100+ Soal)</button>
-                  <button type="button" onclick="addCbtQuestion()" class="nav-btn-inactive px-3.5 py-2 rounded-xl text-xs font-bold">+ Tambah 1 Soal</button>
-                  <button type="button" onclick="saveAdminCbtQuestions()" class="cta-shimmer px-4 py-2 rounded-xl text-xs font-bold">Simpan Daftar Soal (<span id="adm-cbt-count">0</span>)</button>
+                <div class="flex flex-wrap gap-1.5">
+                  <button type="button" onclick="openBulkImportModal()" class="btn-secondary px-3 py-2 rounded-xl text-xs font-bold">Import Massal</button>
+                  <button type="button" onclick="addCbtQuestion()" class="btn-secondary px-3 py-2 rounded-xl text-xs font-bold">+ 1 Soal</button>
+                  <button type="button" onclick="saveAdminCbtQuestions()" class="btn-primary px-3.5 py-2 rounded-xl text-xs font-bold">Simpan Soal (<span id="adm-cbt-count">0</span>)</button>
                 </div>
               </div>
 
-              <!-- Pengaturan Tes -->
-              <div class="subtle-panel rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 text-xs">
+              <div class="subcard rounded-2xl p-3.5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 text-xs">
                 <div>
-                  <label class="block font-semibold mb-1">Status Ujian</label>
-                  <select id="cbt-cfg-status" class="glass-select w-full rounded-xl px-3 py-2 font-bold">
+                  <label class="block font-bold mb-1">Status</label>
+                  <select id="cbt-cfg-status" class="inp w-full rounded-xl px-2.5 py-2 font-bold">
                     <option value="TUTUP">TUTUP</option>
-                    <option value="BUKA">BUKA (Aktif)</option>
+                    <option value="BUKA">BUKA</option>
                   </select>
                 </div>
-                <div class="lg:col-span-2">
-                  <label class="block font-semibold mb-1">Judul Tes</label>
-                  <input type="text" id="cbt-cfg-judul" class="glass-input w-full rounded-xl px-3 py-2" />
+                <div class="col-span-2">
+                  <label class="block font-bold mb-1">Judul Tes</label>
+                  <input type="text" id="cbt-cfg-judul" class="inp w-full rounded-xl px-2.5 py-2" />
                 </div>
                 <div>
-                  <label class="block font-semibold mb-1">Durasi (Menit)</label>
-                  <input type="number" id="cbt-cfg-durasi" min="1" max="240" class="glass-input w-full rounded-xl px-3 py-2" />
+                  <label class="block font-bold mb-1">Durasi (Mnt)</label>
+                  <input type="number" id="cbt-cfg-durasi" min="1" max="240" class="inp w-full rounded-xl px-2.5 py-2" />
                 </div>
                 <div>
-                  <label class="block font-semibold mb-1">Skor Maksimal</label>
-                  <input type="number" id="cbt-cfg-skormaks" min="1" max="1000" class="glass-input w-full rounded-xl px-3 py-2" />
+                  <label class="block font-bold mb-1">Skor Maks</label>
+                  <input type="number" id="cbt-cfg-skormaks" min="1" max="1000" class="inp w-full rounded-xl px-2.5 py-2" />
                 </div>
-                <div class="flex flex-col justify-between gap-1">
-                  <label class="inline-flex items-center gap-1.5 font-semibold cursor-pointer"><input type="checkbox" id="cbt-cfg-acak" class="accent-indigo-600" /> Acak Urutan Soal</label>
-                  <label class="inline-flex items-center gap-1.5 font-semibold cursor-pointer"><input type="checkbox" id="cbt-cfg-ulang" class="accent-indigo-600" /> Izinkan Ulang</label>
-                  <button type="button" onclick="saveAdminCbtConfig()" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold">Simpan Pengaturan</button>
+                <div class="flex flex-col justify-between gap-1 col-span-2 sm:col-span-1">
+                  <label class="inline-flex items-center gap-1.5 font-semibold"><input type="checkbox" id="cbt-cfg-acak" class="accent-emerald-700" /> Acak Soal</label>
+                  <label class="inline-flex items-center gap-1.5 font-semibold"><input type="checkbox" id="cbt-cfg-ulang" class="accent-emerald-700" /> Boleh Ulang</label>
+                  <button type="button" onclick="saveAdminCbtConfig()" class="btn-primary px-3 py-1.5 rounded-lg font-bold">Simpan Aturan</button>
                 </div>
               </div>
 
-              <!-- Daftar Soal -->
-              <div id="adm-cbt-questions-list" class="space-y-3 max-h-[60vh] overflow-y-auto pr-1"></div>
+              <div id="adm-cbt-questions-list" class="space-y-3 max-h-[55vh] overflow-y-auto pr-1"></div>
             </div>
 
-            <!-- Rekap Hasil CBT -->
-            <div class="neo-glass rounded-3xl p-5 space-y-3">
-              <h3 class="text-sm font-extrabold heading-accent">Riwayat Peserta yang Sudah Submit CBT (<span id="adm-cbt-res-count">0</span>)</h3>
-              <div class="overflow-x-auto max-h-72 overflow-y-auto">
+            <div class="card rounded-2xl p-4 space-y-3">
+              <h3 class="text-sm font-extrabold">Peserta Sudah Submit CBT (<span id="adm-cbt-res-count">0</span>)</h3>
+              <div class="overflow-x-auto max-h-64 overflow-y-auto">
                 <table class="w-full text-left border-collapse text-xs">
-                  <thead>
-                    <tr class="border-b border-slate-400/25">
-                      <th class="py-2 px-2">Waktu</th>
-                      <th class="py-2 px-2">Tes</th>
-                      <th class="py-2 px-2">Nama Peserta</th>
-                      <th class="py-2 px-2">Benar</th>
-                      <th class="py-2 px-2">Nilai</th>
-                      <th class="py-2 px-2">Aksi</th>
-                    </tr>
-                  </thead>
-                  <tbody id="adm-cbt-results-tbody" class="divide-y divide-slate-400/15"></tbody>
+                  <thead><tr class="border-b text-mut" style="border-color:var(--border-main)"><th class="py-2 px-2">Waktu</th><th class="py-2 px-2">Tes</th><th class="py-2 px-2">Nama</th><th class="py-2 px-2">Benar</th><th class="py-2 px-2">Nilai</th><th class="py-2 px-2">Aksi</th></tr></thead>
+                  <tbody id="adm-cbt-results-tbody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
                 </table>
               </div>
             </div>
           </div>
 
-          <!-- ADMIN TAB 4: QR, FACE PRECOMPUTE & PRESENSI -->
-          <div id="adm-panel-scanner" class="hidden space-y-5">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-              <div class="neo-glass rounded-3xl p-5 space-y-3">
-                <h3 class="text-base font-extrabold heading-accent">Kartu Barcode / QR Code Peserta</h3>
-                <p class="text-xs muted-text">Menghasilkan kartu QR Code untuk seluruh 47 peserta sesuai nama persis di sheet <code>FINAL</code> &amp; <code>BARCODE</code> agar bisa langsung dipindai oleh 10 smartphone panitia.</p>
-                <button type="button" onclick="openQrPrintOverlay()" class="cta-shimmer px-5 py-2.5 rounded-xl text-xs font-bold">Lihat &amp; Cetak Semua Kartu QR (47 Peserta)</button>
-              </div>
-
-              <div class="neo-glass rounded-3xl p-5 space-y-3">
-                <h3 class="text-base font-extrabold sub-accent">Database Scan Muka (Face Recognition)</h3>
-                <p class="text-xs muted-text">Memproses pas foto peserta dari folder Google Drive <strong>PendaftaranBA</strong> menjadi vektor wajah ringan agar 10 smartphone panitia dapat melakukan <strong>Scan Muka</strong> secara instan.</p>
-                <div class="flex flex-wrap items-center gap-2">
-                  <button type="button" id="btn-precompute-face" onclick="runFacePrecompute()" class="cta-shimmer px-5 py-2.5 rounded-xl text-xs font-bold">Proses Data Wajah dari Drive</button>
-                  <span id="face-precompute-status" class="text-xs font-semibold heading-accent"></span>
+          <!-- ADMIN TAB 4: QR, WAJAH, PRESENSI & API URL (HANYA ADMIN) -->
+          <div id="adm-panel-scanner" class="hidden space-y-4">
+            <!-- Pengaturan API URL khusus Admin -->
+            <div class="card rounded-2xl p-4 space-y-2 border-l-4 border-l-slate-700">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-sm font-extrabold">Pengaturan API URL Google Apps Script (Khusus Admin)</h3>
+                  <p class="text-xs text-mut">Disembunyikan dari peserta &amp; pengguna umum agar koneksi database tetap aman.</p>
                 </div>
-                <div id="face-precompute-log" class="subtle-panel rounded-xl p-2.5 text-xs max-h-28 overflow-y-auto hidden"></div>
+              </div>
+              <div class="flex flex-col sm:flex-row gap-2">
+                <input type="url" id="admin-api-url-input" placeholder="https://script.google.com/macros/s/.../exec" class="inp flex-1 rounded-xl px-3 py-2 text-xs font-mono" />
+                <button type="button" onclick="saveAdminApiUrl()" class="btn-primary px-4 py-2 rounded-xl text-xs font-bold shrink-0">Simpan API URL</button>
               </div>
             </div>
 
-            <div class="neo-glass rounded-3xl p-5 space-y-3">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="card rounded-2xl p-4 space-y-2.5">
+                <h3 class="text-sm font-extrabold">Kartu Barcode / QR Peserta</h3>
+                <p class="text-xs text-mut">Cetak kartu QR 47 peserta untuk dipindai oleh 10 smartphone presensi.</p>
+                <button type="button" onclick="openQrPrintOverlay()" class="btn-primary px-4 py-2.5 rounded-xl text-xs font-bold">Lihat &amp; Cetak Semua Kartu QR</button>
+              </div>
+
+              <div class="card rounded-2xl p-4 space-y-2.5">
+                <h3 class="text-sm font-extrabold">Database Scan Muka (Face Recognition)</h3>
+                <p class="text-xs text-mut">Memproses foto peserta di Drive PendaftaranBA agar 10 HP scanner bisa Scan Muka secara instan.</p>
+                <div class="flex flex-wrap items-center gap-2">
+                  <button type="button" id="btn-precompute-face" onclick="runFacePrecompute()" class="btn-primary px-4 py-2.5 rounded-xl text-xs font-bold">Proses Data Wajah dari Drive</button>
+                  <span id="face-precompute-status" class="text-xs font-bold text-emerald-700 dark:text-emerald-400"></span>
+                </div>
+                <div id="face-precompute-log" class="subcard rounded-xl p-2.5 text-xs max-h-28 overflow-y-auto hidden"></div>
+              </div>
+            </div>
+
+            <div class="card rounded-2xl p-4 space-y-3">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <h3 class="text-sm font-extrabold heading-accent">Log Scan Presensi Terbaru</h3>
-                <div class="flex gap-2">
-                  <button type="button" onclick="loadPresensiRecap('2026-12-21')" class="nav-btn-inactive px-3 py-1.5 rounded-xl text-xs font-semibold">Rekap 21 Des</button>
-                  <button type="button" onclick="loadPresensiRecap('2026-12-22')" class="nav-btn-inactive px-3 py-1.5 rounded-xl text-xs font-semibold">Rekap 22 Des</button>
-                  <button type="button" onclick="loadPresensiRecap('2026-12-23')" class="nav-btn-inactive px-3 py-1.5 rounded-xl text-xs font-semibold">Rekap 23 Des</button>
+                <h3 class="text-sm font-extrabold">Log &amp; Rekap Presensi</h3>
+                <div class="flex flex-wrap gap-1.5">
+                  <button type="button" onclick="renderAdminBarcodeLogs()" class="btn-secondary px-2.5 py-1.5 rounded-lg text-xs font-bold">Log Scan</button>
+                  <button type="button" onclick="loadPresensiRecap('2026-12-21')" class="btn-secondary px-2.5 py-1.5 rounded-lg text-xs font-bold">21 Des</button>
+                  <button type="button" onclick="loadPresensiRecap('2026-12-22')" class="btn-secondary px-2.5 py-1.5 rounded-lg text-xs font-bold">22 Des</button>
+                  <button type="button" onclick="loadPresensiRecap('2026-12-23')" class="btn-secondary px-2.5 py-1.5 rounded-lg text-xs font-bold">23 Des</button>
                 </div>
               </div>
               <div id="adm-barcode-log-box" class="overflow-x-auto max-h-80 overflow-y-auto text-xs"></div>
@@ -542,51 +660,70 @@
         </div>
       </div>
     </section>
-  </div>
+  </main>
 </div>
 
-<!-- MODAL UNIVERSAL (Penugasan Peserta Akad / Import Soal / API URL) -->
-<div id="modal-backdrop" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-  <div class="neo-glass rounded-3xl p-5 sm:p-6 w-full max-w-2xl max-h-[88vh] overflow-y-auto space-y-4">
-    <div class="flex items-center justify-between border-b border-slate-400/20 pb-3">
-      <h3 id="modal-title" class="text-base font-extrabold heading-accent">Modal</h3>
-      <button type="button" onclick="closeModal()" class="nav-btn-inactive px-3 py-1 rounded-xl text-xs font-bold">Tutup</button>
+<!-- MOBILE BOTTOM NAVIGATION -->
+<nav id="mobile-bottom-nav" class="md:hidden fixed bottom-0 inset-x-0 z-30 card border-x-0 border-b-0 rounded-none px-2 py-1.5 pb-[max(0.45rem,env(safe-area-inset-bottom))]">
+  <div class="grid grid-cols-4 gap-1">
+    <button type="button" onclick="switchTab('dashboard')" id="mnav-dashboard" class="flex flex-col items-center py-1 rounded-xl text-[11px] font-bold">
+      <span class="text-base leading-none mb-0.5">⌂</span><span>Dashboard</span>
+    </button>
+    <button type="button" onclick="switchTab('final')" id="mnav-final" class="flex flex-col items-center py-1 rounded-xl text-[11px] font-semibold">
+      <span class="text-base leading-none mb-0.5">★</span><span>Peringkat</span>
+    </button>
+    <button type="button" onclick="switchTab('rundown')" id="mnav-rundown" class="flex flex-col items-center py-1 rounded-xl text-[11px] font-semibold">
+      <span class="text-base leading-none mb-0.5">◷</span><span>Rundown</span>
+    </button>
+    <button type="button" onclick="switchTab('portal')" id="mnav-portal" class="flex flex-col items-center py-1 rounded-xl text-[11px] font-semibold">
+      <span class="text-base leading-none mb-0.5">◉</span><span id="mnav-portal-lbl">Portal</span>
+    </button>
+  </div>
+</nav>
+
+<!-- MODAL UNIVERSAL -->
+<div id="modal-backdrop" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div class="card rounded-t-3xl sm:rounded-2xl p-5 w-full max-w-xl max-h-[88vh] overflow-y-auto space-y-4">
+    <div class="flex items-center justify-between border-b pb-3" style="border-color:var(--border-main)">
+      <h3 id="modal-title" class="text-sm sm:text-base font-extrabold">Modal</h3>
+      <button type="button" onclick="closeModal()" class="btn-secondary px-3 py-1.5 rounded-xl text-xs font-bold">Tutup</button>
     </div>
     <div id="modal-body" class="space-y-3 text-xs"></div>
-    <div id="modal-footer" class="flex justify-end gap-2 pt-2 border-t border-slate-400/20"></div>
+    <div id="modal-footer" class="flex justify-end gap-2 pt-2 border-t" style="border-color:var(--border-main)"></div>
   </div>
 </div>
 
 <!-- PRINT OVERLAY KARTU QR -->
 <div id="qr-print-overlay" class="hidden">
   <div class="no-print sticky top-0 z-10 bg-white border-b border-slate-200 px-4 py-3 -mx-3 flex flex-wrap items-center justify-between gap-2">
-    <div class="text-sm font-extrabold text-slate-900">Kartu Barcode / QR Code Peserta Baitul Arqam 2026</div>
+    <div class="text-sm font-extrabold text-slate-900">Kartu QR Code Peserta Baitul Arqam 2026</div>
     <div class="flex gap-2">
-      <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white">Cetak / Simpan PDF</button>
+      <button type="button" onclick="window.print()" class="btn-primary px-4 py-2 rounded-xl text-xs font-bold">Cetak / Simpan PDF</button>
       <button type="button" onclick="document.getElementById('qr-print-overlay').classList.add('hidden')" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-200 text-slate-800">Tutup</button>
     </div>
   </div>
   <div id="qr-cards-container" class="qr-grid"></div>
 </div>
 
-<div id="toast-box" class="hidden fixed bottom-5 left-4 right-4 sm:left-auto sm:right-5 sm:max-w-md z-[70] neo-glass px-4 py-3 rounded-2xl border border-indigo-500/50 text-xs sm:text-sm font-semibold shadow-2xl"></div>
+<div id="toast-box" class="hidden fixed top-16 sm:top-auto sm:bottom-5 left-3 right-3 sm:left-auto sm:right-5 sm:max-w-md z-[70] card px-4 py-3 rounded-2xl border-l-4 border-l-emerald-700 text-xs font-bold shadow-lg"></div>
 
 <script>
-  // GANTI URL DI BAWAH DENGAN WEB APP URL APPS SCRIPT INDEKS PERBAIKAN SETELAH DEPLOY:
   const DEFAULT_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwNq63_UX7X_bXAkFyCWlKqHtBSfbLJn7SfCyckVU7wwVVgdiKKFsVcRdNrMchY94QUsg/exec';
-  const STORAGE_API_KEY = 'ba2026_indeks_api_url_v1';
-  const STORAGE_THEME_KEY = 'ba2026_indeks_theme_v1';
-  const SESSION_TOKEN_KEY = 'ba2026_indeks_token_v1';
-  const SESSION_USER_KEY = 'ba2026_indeks_user_v1';
+  const STORAGE_API_OVERRIDE = 'ba2026_admin_api_override_v2';
+  const STORAGE_THEME_KEY = 'ba2026_theme_v2';
+  const STORAGE_AUTH_KEY = 'ba2026_auth_v2';
+  const STORAGE_UI_KEY = 'ba2026_ui_state_v2';
   const FACE_MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.14/model/';
+  const TOKEN_MAX_AGE_MS = 7.5 * 3600 * 1000;
 
-  let publicData = { dashboard: { aspects: [], totalTarget: {}, levels: [] }, final: [], rundown: [], cbtStatus: {} };
+  let publicData = { dashboard: { aspects: [], totalTarget: {}, levels: [] }, final: [], rundown: [], instructors: [], cbtStatus: {} };
+  let rankedFinal = [];
   let currentUser = null;
   let adminState = null;
   let insState = null;
   let akadState = null;
-  let activeCbtType = 'PRE-TEST';
-  let activeRundownDay = 0;
+  let profileNewPhotoBase64 = '';
+  let akadDraftScores = {};
 
   function $(id) { return document.getElementById(id); }
   function esc(s) {
@@ -597,42 +734,63 @@
     b.textContent = msg;
     b.classList.remove('hidden');
     clearTimeout(window._tTimer);
-    window._tTimer = setTimeout(() => b.classList.add('hidden'), 5000);
+    window._tTimer = setTimeout(() => b.classList.add('hidden'), 4500);
   }
+
+  /* ---------- STATE PERSISTENCE (TIDAK BALIK KE DASHBOARD SAAT RELOAD) ---------- */
+  function getUiState() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_UI_KEY) || '{}'); } catch (e) { return {}; }
+  }
+  function saveUiState(patch) {
+    try { localStorage.setItem(STORAGE_UI_KEY, JSON.stringify({ ...getUiState(), ...patch })); } catch (e) {}
+  }
+
+  function getAuth() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(STORAGE_AUTH_KEY) || 'null');
+      if (!raw || !raw.token || !raw.savedAt) return null;
+      if (Date.now() - raw.savedAt > TOKEN_MAX_AGE_MS) {
+        localStorage.removeItem(STORAGE_AUTH_KEY);
+        return null;
+      }
+      return raw;
+    } catch (e) { return null; }
+  }
+  function saveAuth(token, user) {
+    try { localStorage.setItem(STORAGE_AUTH_KEY, JSON.stringify({ token, user, savedAt: Date.now() })); } catch (e) {}
+  }
+
   function getApiUrl() {
-    const qp = new URLSearchParams(location.search).get('api');
-    if (qp) { try { localStorage.setItem(STORAGE_API_KEY, qp); } catch (e) {} return qp; }
-    return localStorage.getItem(STORAGE_API_KEY) || DEFAULT_APPS_SCRIPT_URL;
+    return localStorage.getItem(STORAGE_API_OVERRIDE) || DEFAULT_APPS_SCRIPT_URL;
   }
-  function getToken() { try { return sessionStorage.getItem(SESSION_TOKEN_KEY) || ''; } catch (e) { return ''; } }
 
   async function apiCall(payload) {
     const url = getApiUrl();
-    if (!url) {
-      openApiConfigModal();
-      throw new Error('URL Google Apps Script belum diatur. Silakan tempel Web App URL di menu API URL.');
-    }
+    if (!url) throw new Error('Koneksi server belum dikonfigurasi.');
     const res = await fetch(url, { method: 'POST', redirect: 'follow', body: JSON.stringify(payload) });
     const text = await res.text();
     let json;
-    try { json = JSON.parse(text); } catch (e) { throw new Error('Respon server tidak valid. Pastikan Web App Apps Script sudah di-deploy dengan akses Anyone.'); }
+    try { json = JSON.parse(text); } catch (e) { throw new Error('Respon server tidak valid. Pastikan Apps Script sudah di-deploy dengan akses Anyone.'); }
     if (json.status === 'unauthorized') {
       logoutUser(true);
-      throw new Error(json.message || 'Sesi berakhir.');
+      throw new Error(json.message || 'Sesi login berakhir. Silakan masuk ulang.');
     }
     return json;
   }
-
   async function authCall(payload) {
-    return apiCall({ ...payload, token: getToken() });
+    const auth = getAuth();
+    return apiCall({ ...payload, token: auth ? auth.token : '' });
   }
 
   /* ---------- THEME & MODAL ---------- */
+  function applyTheme(dark) {
+    document.documentElement.classList.toggle('dark', dark);
+    $('theme-icon').textContent = dark ? '☀' : '☾';
+  }
   function toggleTheme() {
-    document.documentElement.classList.toggle('dark');
-    const isDark = document.documentElement.classList.contains('dark');
-    $('theme-label').textContent = isDark ? 'Mode Terang' : 'Mode Gelap';
-    try { localStorage.setItem(STORAGE_THEME_KEY, isDark ? 'dark' : 'light'); } catch (e) {}
+    const nextDark = !document.documentElement.classList.contains('dark');
+    applyTheme(nextDark);
+    try { localStorage.setItem(STORAGE_THEME_KEY, nextDark ? 'dark' : 'light'); } catch (e) {}
   }
   function openModal(title, bodyHtml, footerHtml) {
     $('modal-title').textContent = title;
@@ -642,38 +800,28 @@
   }
   function closeModal() { $('modal-backdrop').classList.add('hidden'); }
 
-  function openApiConfigModal() {
-    const cur = getApiUrl();
-    openModal(
-      'Pengaturan Web App URL Apps Script',
-      `<p class="muted-text">Tempel URL deployment Web App Google Apps Script dari spreadsheet <strong>INDEKS PERBAIKAN</strong>:</p>
-       <input type="url" id="modal-api-input" value="${esc(cur)}" placeholder="https://script.google.com/macros/s/.../exec" class="glass-input w-full rounded-xl px-3.5 py-2.5 text-xs" />`,
-      `<button type="button" onclick="saveModalApi()" class="cta-shimmer px-4 py-2 rounded-xl text-xs font-bold">Simpan &amp; Muat Data</button>`
-    );
-  }
-  function saveModalApi() {
-    const v = $('modal-api-input').value.trim();
-    try { localStorage.setItem(STORAGE_API_KEY, v); } catch (e) {}
-    closeModal();
-    loadPublicOverview(false);
-  }
-
-  /* ---------- NAVIGASI TAB ---------- */
-  function switchTab(tab) {
+  /* ---------- NAVIGASI ---------- */
+  function switchTab(tab, persist = true) {
     ['dashboard', 'final', 'rundown', 'portal'].forEach(t => {
       $('tab-' + t).classList.toggle('hidden', t !== tab);
-      $('nav-' + t).className = t === tab
-        ? 'px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white'
-        : 'nav-btn-inactive px-3.5 py-2 rounded-xl text-xs font-semibold';
+      const db = $('dnav-' + t);
+      if (db) {
+        db.className = t === tab
+          ? 'px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-700 text-white'
+          : 'px-3.5 py-2 rounded-xl text-xs font-semibold text-sec hover:bg-slate-100 dark:hover:bg-slate-800';
+      }
+      const mb = $('mnav-' + t);
+      if (mb) {
+        mb.className = t === tab
+          ? 'flex flex-col items-center py-1 rounded-xl text-[11px] font-extrabold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60'
+          : 'flex flex-col items-center py-1 rounded-xl text-[11px] font-semibold text-mut';
+      }
     });
+    if (persist) saveUiState({ tab });
   }
 
-  /* ---------- PUBLIK: DASHBOARD, FINAL, RUNDOWN ---------- */
+  /* ---------- PUBLIK: DASHBOARD, FINAL RANKING, RUNDOWN ---------- */
   async function loadPublicOverview(silent = true) {
-    if (!getApiUrl()) {
-      $('dash-cbt-status').innerHTML = '<span class="sub-accent">Klik tombol <b>API URL</b> di kanan atas untuk menghubungkan ke Apps Script.</span>';
-      return;
-    }
     try {
       const json = await apiCall({ action: 'publicOverview' });
       if (json.status === 'ok') {
@@ -682,129 +830,193 @@
           $('brand-logo-img').src = json.logoDataUrl;
           $('dynamic-favicon').href = json.logoDataUrl;
         }
+        computeRankedFinal();
         renderDashboard();
-        renderFinalTable();
+        renderFinalView();
         renderRundown();
-        if (!silent) showToast('Data Dashboard, Final & Rundown berhasil diperbarui.');
+        if (!silent) showToast('Data terbaru berhasil dimuat.');
       }
     } catch (err) {
       if (!silent) showToast(err.message);
     }
   }
 
+  function computeRankedFinal() {
+    const raw = (publicData.final || []).slice();
+    raw.sort((a, b) => {
+      if (b.totalPoint !== a.totalPoint) return b.totalPoint - a.totalPoint;
+      if (b.akadAmanah !== a.akadAmanah) return b.akadAmanah - a.akadAmanah;
+      return String(a.nama).localeCompare(String(b.nama), 'id');
+    });
+    rankedFinal = raw.map((item, idx) => ({ ...item, rank: idx + 1 }));
+  }
+
   function renderDashboard() {
     const d = publicData.dashboard || {};
-    const list = publicData.final || [];
+    const list = rankedFinal;
     const total = d.totalTarget || {};
     const avgFinal = list.length ? (list.reduce((s, r) => s + r.totalPoint, 0) / list.length).toFixed(1) : '0';
     const pct = total.maxTarget ? Math.min(100, Math.round((Number(avgFinal) / total.maxTarget) * 100)) : 0;
+    const leader = list[0];
 
     $('dash-summary-cards').innerHTML = [
-      ['Total Peserta', list.length + ' Orang', '6 Kelompok Pembinaan', 'heading-accent'],
-      ['Rata-Rata Total Poin', avgFinal, `Target Min ${total.minTarget || 533} / Maks ${total.maxTarget || 610.5}`, 'sub-accent'],
-      ['Persentase Capaian', pct + '%', `Predikat Target: ${total.predikat || '-'}`, 'text-emerald-400'],
-      ['Ujian CBT Aktif', (publicData.cbtStatus?.preTest?.status === 'BUKA' ? 'PRE-TEST BUKA' : (publicData.cbtStatus?.postTest?.status === 'BUKA' ? 'POST-TEST BUKA' : 'DITUTUP')), 'Klik menu CBT Pre/Post-Test', 'text-indigo-400'],
+      ['Total Peserta', list.length + ' Orang', '6 Kelompok', 'text-emerald-700 dark:text-emerald-400'],
+      ['Rata-Rata Poin', avgFinal, `Target ${total.minTarget || 533}–${total.maxTarget || 610.5}`, 'text-slate-900 dark:text-white'],
+      ['Capaian Umum', pct + '%', `Predikat: ${total.predikat || '-'}`, 'text-amber-700 dark:text-amber-400'],
+      ['Peringkat #1', leader ? leader.totalPoint + ' Poin' : '-', leader ? leader.nama : 'Belum ada data', 'text-emerald-700 dark:text-emerald-400']
     ].map(([lbl, val, sub, cls]) => `
-      <div class="neo-glass rounded-2xl p-4 space-y-1">
-        <div class="text-xs muted-text font-semibold">${esc(lbl)}</div>
-        <div class="text-2xl font-extrabold ${cls}">${esc(val)}</div>
-        <div class="text-xs muted-text">${esc(sub)}</div>
+      <div class="card rounded-2xl p-3.5 sm:p-4 space-y-1">
+        <div class="text-[11px] font-bold text-mut uppercase">${esc(lbl)}</div>
+        <div class="text-xl sm:text-2xl font-extrabold ${cls} truncate">${esc(val)}</div>
+        <div class="text-[11px] text-sec truncate">${esc(sub)}</div>
       </div>`).join('');
 
-    $('dash-predikat-badge').textContent = 'Target Umum: ' + (total.predikat || '-');
+    $('dash-predikat-badge').textContent = 'Target: ' + (total.predikat || '-');
 
     const aspects = d.aspects || [];
     $('dash-aspects-list').innerHTML = aspects.length ? aspects.map(a => {
       const p = Math.min(100, Math.max(0, Math.round((a.capaian || 0) * 100)));
-      return `<div class="subtle-panel rounded-2xl p-3 space-y-1.5">
-        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+      return `<div class="subcard rounded-xl p-3 space-y-1.5">
+        <div class="flex flex-wrap items-center justify-between gap-1 text-xs">
           <span class="font-bold">${a.no}. ${esc(a.aspek)}</span>
-          <span class="font-semibold muted-text">Min ${a.minTarget} • Maks ${a.maxTarget} • <strong class="heading-accent">${p}%</strong> (${esc(a.predikat)})</span>
+          <span class="font-semibold text-mut">Min ${a.minTarget} • Maks ${a.maxTarget} • <strong class="text-emerald-700 dark:text-emerald-400">${p}%</strong> (${esc(a.predikat)})</span>
         </div>
-        <div class="w-full h-2.5 rounded-full bg-slate-700/40 overflow-hidden">
-          <div class="h-full rounded-full bg-gradient-to-r from-indigo-500 to-cyan-400" style="width:${p}%"></div>
+        <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+          <div class="h-full rounded-full bg-emerald-600" style="width:${p}%"></div>
         </div>
       </div>`;
-    }).join('') : '<p class="text-xs muted-text">Belum ada data aspek.</p>';
+    }).join('') : '<p class="text-xs text-mut">Memuat data aspek...</p>';
 
-    // Level count
     const counts = {};
     list.forEach(p => { counts[p.level] = (counts[p.level] || 0) + 1; });
-    const levels = d.levels || [];
-    $('dash-levels-list').innerHTML = levels.map(lv => {
-      const c = counts[lv.level] || 0;
-      return `<div class="flex items-center justify-between subtle-panel rounded-xl px-3 py-2">
+    $('dash-levels-list').innerHTML = (d.levels || []).map(lv => `
+      <div class="flex items-center justify-between subcard rounded-xl px-3 py-2">
         <div>
           <div class="font-bold">${esc(lv.level)}</div>
-          <div class="text-[11px] muted-text">Batas poin: ${lv.point}</div>
+          <div class="text-[11px] text-mut">Minimal ${lv.point} poin</div>
         </div>
-        <span class="px-2.5 py-0.5 rounded-full font-extrabold bg-indigo-500/20 heading-accent">${c}</span>
-      </div>`;
-    }).join('') || '<p class="muted-text">Memuat level...</p>';
+        <span class="px-2.5 py-0.5 rounded-full font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-200 dark:bg-emerald-950 dark:text-emerald-300 dark:border-emerald-800">${counts[lv.level] || 0}</span>
+      </div>`).join('') || '<p class="text-xs text-mut">Memuat level...</p>';
 
     const pre = publicData.cbtStatus?.preTest || {};
     const post = publicData.cbtStatus?.postTest || {};
     $('dash-cbt-status').innerHTML = `
-      <div>• PRE-TEST: <strong class="${pre.status==='BUKA'?'text-emerald-400':'text-amber-400'}">${esc(pre.status || 'TUTUP')}</strong></div>
-      <div>• POST-TEST: <strong class="${post.status==='BUKA'?'text-emerald-400':'text-amber-400'}">${esc(post.status || 'TUTUP')}</strong></div>`;
+      <div class="flex justify-between"><span>PRE-TEST:</span><strong class="${pre.status==='BUKA'?'text-emerald-700 dark:text-emerald-400':'text-amber-700 dark:text-amber-400'}">${esc(pre.status || 'TUTUP')}</strong></div>
+      <div class="flex justify-between"><span>POST-TEST:</span><strong class="${post.status==='BUKA'?'text-emerald-700 dark:text-emerald-400':'text-amber-700 dark:text-amber-400'}">${esc(post.status || 'TUTUP')}</strong></div>`;
+
+    const insList = publicData.instructors || [];
+    $('dash-instructors-grid').innerHTML = insList.map(ins => `
+      <div class="subcard rounded-xl p-3 flex items-center gap-3">
+        ${ins.fotoUrl
+          ? `<img src="${esc(ins.fotoUrl)}" alt="${esc(ins.nama)}" class="w-11 h-11 rounded-xl object-cover border border-slate-200 dark:border-slate-700 shrink-0" />`
+          : `<div class="w-11 h-11 rounded-xl bg-emerald-700 text-white flex items-center justify-center font-extrabold text-sm shrink-0">${esc((ins.nama||'I').slice(0,2).toUpperCase())}</div>`}
+        <div class="min-w-0">
+          <div class="text-xs font-extrabold truncate">${esc(ins.nama)}</div>
+          <div class="text-[11px] text-mut">Instruktur Kelompok ${esc(ins.kelompok || '-')}</div>
+        </div>
+      </div>`).join('') || '<p class="text-xs text-mut">Memuat daftar instruktur...</p>';
   }
 
-  function renderFinalTable() {
+  function onFinalFilterChange() {
+    saveUiState({ finalSearch: $('final-search').value, finalKel: $('final-filter-kel').value });
+    renderFinalView();
+  }
+
+  function rankBadgeHtml(rank) {
+    if (rank === 1) return '<span class="px-2 py-0.5 rounded-lg bg-amber-100 text-amber-900 border border-amber-300 font-extrabold">#1</span>';
+    if (rank === 2) return '<span class="px-2 py-0.5 rounded-lg bg-slate-200 text-slate-800 border border-slate-300 font-extrabold">#2</span>';
+    if (rank === 3) return '<span class="px-2 py-0.5 rounded-lg bg-orange-100 text-orange-900 border border-orange-300 font-extrabold">#3</span>';
+    return `<span class="px-2 py-0.5 rounded-lg subcard font-bold text-mut">#${rank}</span>`;
+  }
+
+  function renderFinalView() {
     const q = ($('final-search').value || '').toLowerCase();
     const kf = $('final-filter-kel').value;
-    const rows = (publicData.final || []).filter(r => {
+    const rows = rankedFinal.filter(r => {
       if (kf && String(r.kelompok) !== kf) return false;
-      const hay = `${r.nama} ${r.tutor} ${r.level}`.toLowerCase();
-      return hay.includes(q);
+      return `${r.nama} ${r.tutor} ${r.level}`.toLowerCase().includes(q);
     });
-    const tb = $('final-table-body');
-    if (!rows.length) {
-      tb.innerHTML = '<tr><td colspan="14" class="py-6 text-center muted-text">Data tidak ditemukan.</td></tr>';
-      return;
-    }
-    tb.innerHTML = rows.map(r => `<tr>
-      <td class="py-2 px-2">${r.no}</td>
-      <td class="py-2 px-2 font-bold">${esc(r.nama)}</td>
-      <td class="py-2 px-2"><span class="px-2 py-0.5 rounded-lg bg-indigo-500/20 heading-accent font-bold">K${r.kelompok}</span></td>
-      <td class="py-2 px-2">${r.presensiMateri}</td>
-      <td class="py-2 px-2">${r.presensiIbadah}</td>
-      <td class="py-2 px-2">${r.keaktifan}</td>
-      <td class="py-2 px-2">${r.etika}</td>
-      <td class="py-2 px-2">${r.kedisiplinan}</td>
-      <td class="py-2 px-2">${r.empati}</td>
-      <td class="py-2 px-2">${r.prePostTest}</td>
-      <td class="py-2 px-2">${r.skrining}</td>
-      <td class="py-2 px-2">${r.akadAmanah}</td>
-      <td class="py-2 px-2 font-extrabold sub-accent">${r.totalPoint}</td>
-      <td class="py-2 px-2"><span class="px-2 py-0.5 rounded-lg subtle-panel font-semibold">${esc(r.level)}</span></td>
-    </tr>`).join('');
+
+    // Mobile Cards
+    $('final-mobile-cards').innerHTML = rows.length ? rows.map((r, idx) => `
+      <div class="card rounded-2xl p-3.5 space-y-2.5">
+        <div class="flex items-start justify-between gap-2">
+          <div class="flex items-start gap-2.5 min-w-0">
+            <div class="pt-0.5 shrink-0">${rankBadgeHtml(r.rank)}</div>
+            <div class="min-w-0">
+              <div class="text-sm font-extrabold leading-snug">${esc(r.nama)}</div>
+              <div class="text-[11px] text-mut">Kelompok ${r.kelompok}${r.tutor ? ' • ' + esc(r.tutor) : ''}</div>
+            </div>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="text-base font-extrabold text-emerald-700 dark:text-emerald-400">${r.totalPoint}</div>
+            <div class="text-[10px] text-mut font-semibold">Total Poin</div>
+          </div>
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-1 border-t" style="border-color:var(--border-main)">
+          <span class="text-[11px] font-bold px-2 py-0.5 rounded-lg subcard">${esc(r.level)}</span>
+          <button type="button" onclick="document.getElementById('fdet-${idx}').classList.toggle('hidden')" class="text-[11px] font-bold text-emerald-700 dark:text-emerald-400">Rincian Nilai ▾</button>
+        </div>
+        <div id="fdet-${idx}" class="hidden grid grid-cols-3 gap-1.5 text-[11px] pt-1">
+          <div class="subcard rounded-lg p-1.5"><div class="text-mut">Materi</div><div class="font-bold">${r.presensiMateri}</div></div>
+          <div class="subcard rounded-lg p-1.5"><div class="text-mut">Ibadah</div><div class="font-bold">${r.presensiIbadah}</div></div>
+          <div class="subcard rounded-lg p-1.5"><div class="text-mut">Keaktifan</div><div class="font-bold">${r.keaktifan}</div></div>
+          <div class="subcard rounded-lg p-1.5"><div class="text-mut">Etika</div><div class="font-bold">${r.etika}</div></div>
+          <div class="subcard rounded-lg p-1.5"><div class="text-mut">Disiplin</div><div class="font-bold">${r.kedisiplinan}</div></div>
+          <div class="subcard rounded-lg p-1.5"><div class="text-mut">Empati</div><div class="font-bold">${r.empati}</div></div>
+          <div class="subcard rounded-lg p-1.5"><div class="text-mut">Pre+Post</div><div class="font-bold">${r.prePostTest}</div></div>
+          <div class="subcard rounded-lg p-1.5"><div class="text-mut">Skrining</div><div class="font-bold">${r.skrining}</div></div>
+          <div class="subcard rounded-lg p-1.5"><div class="text-mut">Akad</div><div class="font-bold">${r.akadAmanah}</div></div>
+        </div>
+      </div>`).join('') : '<div class="card rounded-2xl p-6 text-center text-xs text-mut">Data tidak ditemukan.</div>';
+
+    // Desktop Table
+    $('final-desktop-tbody').innerHTML = rows.length ? rows.map(r => `<tr>
+      <td class="py-2.5 px-3">${rankBadgeHtml(r.rank)}</td>
+      <td class="py-2.5 px-3 font-bold">${esc(r.nama)}</td>
+      <td class="py-2.5 px-2"><span class="px-2 py-0.5 rounded-md subcard font-bold">K${r.kelompok}</span></td>
+      <td class="py-2.5 px-2">${r.presensiMateri}</td>
+      <td class="py-2.5 px-2">${r.presensiIbadah}</td>
+      <td class="py-2.5 px-2">${r.keaktifan}</td>
+      <td class="py-2.5 px-2">${r.etika}</td>
+      <td class="py-2.5 px-2">${r.kedisiplinan}</td>
+      <td class="py-2.5 px-2">${r.empati}</td>
+      <td class="py-2.5 px-2">${r.prePostTest}</td>
+      <td class="py-2.5 px-2">${r.skrining}</td>
+      <td class="py-2.5 px-2">${r.akadAmanah}</td>
+      <td class="py-2.5 px-3 font-extrabold text-emerald-700 dark:text-emerald-400">${r.totalPoint}</td>
+      <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-md subcard font-semibold">${esc(r.level)}</span></td>
+    </tr>`).join('') : '<tr><td colspan="14" class="py-6 text-center text-mut">Data tidak ditemukan.</td></tr>';
   }
 
   function renderRundown() {
     const days = publicData.rundown || [];
     if (!days.length) {
-      $('rundown-content').innerHTML = '<p class="text-xs muted-text">Rundown belum tersedia.</p>';
+      $('rundown-content').innerHTML = '<p class="text-xs text-mut">Memuat jadwal...</p>';
       return;
     }
-    if (activeRundownDay >= days.length) activeRundownDay = 0;
+    const ui = getUiState();
+    let dayIdx = Number(ui.rundownDay || 0);
+    if (dayIdx >= days.length) dayIdx = 0;
+
     $('rundown-day-tabs').innerHTML = days.map((d, idx) => `
-      <button type="button" onclick="activeRundownDay=${idx};renderRundown()" class="${idx===activeRundownDay ? 'px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white' : 'nav-btn-inactive px-3.5 py-2 rounded-xl text-xs font-semibold'}">${esc(d.title.split(':')[0])}</button>
+      <button type="button" onclick="saveUiState({rundownDay:${idx}});renderRundown()" class="${idx===dayIdx ? 'px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-700 text-white shrink-0' : 'btn-secondary px-3.5 py-2 rounded-xl text-xs font-semibold shrink-0'}">${esc(d.title.split(':')[0])}</button>
     `).join('');
 
-    const day = days[activeRundownDay];
+    const day = days[dayIdx];
     $('rundown-content').innerHTML = `
-      <div class="text-sm font-extrabold sub-accent pb-1">${esc(day.title)}</div>
+      <div class="text-xs sm:text-sm font-extrabold text-emerald-700 dark:text-emerald-400">${esc(day.title)}</div>
       <div class="space-y-2">
         ${day.items.map(it => `
-          <div class="subtle-panel rounded-2xl p-3 grid grid-cols-1 md:grid-cols-12 gap-2 text-xs items-start">
-            <div class="md:col-span-2 font-bold heading-accent">${esc(it.waktu || '-')}</div>
-            <div class="md:col-span-6 font-semibold whitespace-pre-line">${esc(it.kegiatan)}</div>
-            <div class="md:col-span-4 muted-text whitespace-pre-line">${esc(it.keterangan)}</div>
+          <div class="subcard rounded-xl p-3 grid grid-cols-1 sm:grid-cols-12 gap-1.5 text-xs">
+            <div class="sm:col-span-2 font-extrabold text-emerald-700 dark:text-emerald-400">${esc(it.waktu || '-')}</div>
+            <div class="sm:col-span-6 font-bold whitespace-pre-line">${esc(it.kegiatan)}</div>
+            <div class="sm:col-span-4 text-sec whitespace-pre-line">${esc(it.keterangan)}</div>
           </div>`).join('')}
       </div>`;
   }
 
-  /* ---------- LOGIN & ROUTING ---------- */
+  /* ---------- LOGIN, PROFIL & WORKSPACE ROUTING ---------- */
   async function doLogin() {
     const username = $('login-username').value.trim();
     const password = $('login-password').value;
@@ -814,10 +1026,9 @@
     try {
       const res = await apiCall({ action: 'login', username, password });
       if (res.status === 'ok' && res.token) {
-        sessionStorage.setItem(SESSION_TOKEN_KEY, res.token);
-        sessionStorage.setItem(SESSION_USER_KEY, JSON.stringify(res.user));
+        saveAuth(res.token, res.user);
         $('login-password').value = '';
-        applyLoggedInUser(res.user);
+        applyLoggedInUser(res.user, true);
         showToast('Selamat datang, ' + res.user.nama);
       } else {
         showToast(res.message || 'Login gagal.');
@@ -825,97 +1036,294 @@
     } catch (err) {
       showToast(err.message);
     } finally {
-      btn.disabled = false; btn.textContent = 'Masuk Sekarang';
+      btn.disabled = false; btn.textContent = 'Masuk ke Portal';
     }
   }
 
-  function applyLoggedInUser(user) {
+  function updateProfileDisplays(user) {
+    $('ws-user-nama').textContent = user.nama;
+    $('ws-user-meta').textContent = `${user.role} • @${user.username}${user.role === 'INSTRUKTUR' ? ' • Kelompok ' + user.kelompok : ''}`;
+    $('header-user-name').textContent = user.nama.split(',')[0];
+    $('header-avatar-fallback').textContent = (user.nama || 'U').slice(0, 2).toUpperCase();
+    $('ws-user-initials').textContent = (user.nama || 'U').slice(0, 2).toUpperCase();
+
+    if (user.fotoUrl) {
+      $('header-avatar').src = user.fotoUrl;
+      $('header-avatar').classList.remove('hidden');
+      $('header-avatar-fallback').classList.add('hidden');
+      $('ws-user-photo').src = user.fotoUrl;
+      $('ws-user-photo').classList.remove('hidden');
+      $('ws-user-initials').classList.add('hidden');
+    } else {
+      $('header-avatar').classList.add('hidden');
+      $('header-avatar-fallback').classList.remove('hidden');
+      $('ws-user-photo').classList.add('hidden');
+      $('ws-user-initials').classList.remove('hidden');
+    }
+  }
+
+  function applyLoggedInUser(user, resetMode = false) {
     currentUser = user;
     $('login-panel').classList.add('hidden');
     $('role-workspace').classList.remove('hidden');
-    $('user-badge').textContent = `${user.nama} (${user.role})`;
-    $('user-badge').classList.remove('hidden');
-    $('btn-logout').classList.remove('hidden');
-    $('portal-nav-label').textContent = user.role === 'ADMIN' ? 'Portal Admin' : (user.role === 'INSTRUKTUR' ? 'Portal Instruktur' : 'Penilaian Akad');
+    $('header-profile-chip').classList.remove('hidden');
+    $('header-profile-chip').classList.add('inline-flex');
+
+    const lbl = user.role === 'ADMIN' ? 'Admin' : (user.role === 'INSTRUKTUR' ? 'Instruktur' : 'Penilai');
+    $('dnav-portal-lbl').textContent = lbl;
+    $('mnav-portal-lbl').textContent = lbl;
+    updateProfileDisplays(user);
 
     $('admin-role-bar').classList.toggle('hidden', user.role !== 'ADMIN');
-    if (user.role === 'ADMIN') switchWorkspaceMode('admin');
-    else if (user.role === 'INSTRUKTUR') switchWorkspaceMode('instruktur');
-    else if (user.role === 'PENILAI_AKAD') switchWorkspaceMode('akad');
+    const ui = getUiState();
+    let mode = ui.wsMode;
+    if (resetMode || !mode) {
+      mode = user.role === 'ADMIN' ? 'admin' : (user.role === 'INSTRUKTUR' ? 'instruktur' : 'akad');
+    }
+    if (user.role === 'INSTRUKTUR') mode = 'instruktur';
+    if (user.role === 'PENILAI_AKAD') mode = 'akad';
+    switchWorkspaceMode(mode, false);
   }
 
   function logoutUser(silent = false) {
     currentUser = null;
-    try { sessionStorage.removeItem(SESSION_TOKEN_KEY); sessionStorage.removeItem(SESSION_USER_KEY); } catch (e) {}
+    try { localStorage.removeItem(STORAGE_AUTH_KEY); } catch (e) {}
     $('login-panel').classList.remove('hidden');
     $('role-workspace').classList.add('hidden');
-    $('user-badge').classList.add('hidden');
-    $('btn-logout').classList.add('hidden');
-    $('portal-nav-label').textContent = 'Login Petugas / Admin';
+    $('header-profile-chip').classList.add('hidden');
+    $('header-profile-chip').classList.remove('inline-flex');
+    $('dnav-portal-lbl').textContent = 'Portal Petugas';
+    $('mnav-portal-lbl').textContent = 'Portal';
     if (!silent) showToast('Anda telah keluar.');
   }
 
-  function switchWorkspaceMode(mode) {
+  function switchWorkspaceMode(mode, persist = true) {
     ['admin', 'instruktur', 'akad'].forEach(m => {
       $('ws-' + m).classList.toggle('hidden', m !== mode);
       const btn = $('ws-btn-' + m);
-      if (btn) btn.className = m === mode ? 'px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white' : 'nav-btn-inactive px-4 py-2 rounded-xl text-xs font-semibold';
+      if (btn) btn.className = m === mode
+        ? 'px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-700 text-white shrink-0'
+        : 'btn-secondary px-3.5 py-2 rounded-xl text-xs font-semibold shrink-0';
     });
+    if (persist) saveUiState({ wsMode: mode });
     if (mode === 'admin') loadAdminAll();
-    if (mode === 'instruktur') loadInstrukturWorkspace();
+    if (mode === 'instruktur') loadInstrukturWorkspace(getUiState().insKelompok || '');
     if (mode === 'akad') loadAkadWorkspace();
   }
 
+  /* ---------- EDIT PROFIL ADMIN & INSTRUKTUR ---------- */
+  function compressProfileImg(file) {
+    return new Promise((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          const max = 360;
+          let w = img.width, h = img.height;
+          if (w > max || h > max) {
+            if (w > h) { h = Math.round(h * max / w); w = max; } else { w = Math.round(w * max / h); h = max; }
+          }
+          const c = document.createElement('canvas');
+          c.width = w; c.height = h;
+          const ctx = c.getContext('2d');
+          ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(c.toDataURL('image/jpeg', 0.78));
+        };
+        img.onerror = reject;
+        img.src = ev.target.result;
+      };
+      r.onerror = reject;
+      r.readAsDataURL(file);
+    });
+  }
+
+  function openProfileModal() {
+    if (!currentUser) return;
+    profileNewPhotoBase64 = '';
+    const previewSrc = currentUser.fotoUrl || '';
+    openModal(
+      'Edit Profil & Foto',
+      `<div class="flex items-center gap-4">
+         <img id="prof-preview" src="${esc(previewSrc)}" class="${previewSrc?'':'hidden'} w-16 h-16 rounded-2xl object-cover border border-slate-300 shrink-0" />
+         <label class="btn-secondary px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer">
+           Pilih / Ganti Foto Profil
+           <input type="file" accept="image/*" class="hidden" onchange="onProfilePhotoPick(event)" />
+         </label>
+       </div>
+       <div>
+         <label class="block font-bold mb-1">Nama Lengkap</label>
+         <input type="text" id="prof-nama" value="${esc(currentUser.nama)}" class="inp w-full rounded-xl px-3 py-2.5 text-xs" />
+       </div>
+       <div>
+         <label class="block font-bold mb-1">Username</label>
+         <input type="text" id="prof-username" value="${esc(currentUser.username)}" class="inp w-full rounded-xl px-3 py-2.5 text-xs" />
+       </div>
+       <div>
+         <label class="block font-bold mb-1">Password Baru (kosongkan jika tidak ingin mengubah)</label>
+         <input type="password" id="prof-password" placeholder="••••••••" class="inp w-full rounded-xl px-3 py-2.5 text-xs" />
+       </div>`,
+      `<button type="button" id="prof-save-btn" onclick="saveMyProfile()" class="btn-primary px-5 py-2.5 rounded-xl text-xs font-bold">Simpan Profil</button>`
+    );
+  }
+
+  async function onProfilePhotoPick(e) {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    try {
+      profileNewPhotoBase64 = await compressProfileImg(file);
+      const img = $('prof-preview');
+      img.src = profileNewPhotoBase64;
+      img.classList.remove('hidden');
+    } catch (err) { showToast('Gagal memproses foto.'); }
+  }
+
+  async function saveMyProfile() {
+    const btn = $('prof-save-btn');
+    btn.disabled = true; btn.textContent = 'Menyimpan...';
+    try {
+      const res = await authCall({
+        action: 'updateMyProfile',
+        nama: $('prof-nama').value.trim(),
+        username: $('prof-username').value.trim(),
+        password: $('prof-password').value.trim(),
+        photoBase64: profileNewPhotoBase64
+      });
+      if (res.status === 'ok') {
+        const auth = getAuth();
+        saveAuth(auth.token, res.user);
+        currentUser = res.user;
+        updateProfileDisplays(res.user);
+        closeModal();
+        showToast(res.message);
+        loadPublicOverview(true);
+      } else {
+        showToast(res.message || 'Gagal menyimpan profil.');
+      }
+    } catch (err) { showToast(err.message); }
+    finally { btn.disabled = false; btn.textContent = 'Simpan Profil'; }
+  }
+
   /* ---------- WORKSPACE: INSTRUKTUR ---------- */
+  function onInstructorGroupChange(val) {
+    saveUiState({ insKelompok: val, insSessionIdx: 0, insSkriningPeserta: '' });
+    loadInstrukturWorkspace(val);
+  }
+
   async function loadInstrukturWorkspace(kelompokParam) {
     try {
       const res = await authCall({ action: 'getInstrukturWorkspace', kelompok: kelompokParam || '' });
       if (res.status !== 'ok') { showToast(res.message || 'Gagal memuat ruang instruktur.'); return; }
       insState = res;
       if (!res.allowedGroups || !res.allowedGroups.length) {
-        $('ins-info-text').textContent = res.message || 'Belum ada kelompok yang ditugaskan oleh Admin.';
+        $('ins-info-text').textContent = res.message || 'Admin belum menetapkan kelompok.';
         $('ins-group-select').innerHTML = '';
-        $('ins-indeks-cards').innerHTML = '<p class="text-xs muted-text">Hubungi Admin untuk pembagian kelompok.</p>';
+        $('ins-indeks-cards').innerHTML = '<div class="card rounded-2xl p-4 text-xs text-mut">Hubungi Admin untuk pembagian kelompok.</div>';
         return;
       }
-      $('ins-info-text').textContent = `Kelompok yang diampu: ${res.allowedGroups.map(g => 'Kelompok ' + g).join(', ')}`;
+
+      $('ins-info-text').textContent = `Kelompok tugas: ${res.allowedGroups.map(g => 'Kelompok ' + g).join(', ')}`;
       $('ins-group-select').innerHTML = res.allowedGroups.map(g => `<option value="${g}" ${g === res.activeGroup ? 'selected' : ''}>Kelompok ${g}</option>`).join('');
-      $('ins-session-select').innerHTML = (res.sessions || []).map(s => `<option value="${s.index}">${s.index + 1}. ${esc(s.title)}</option>`).join('');
+      saveUiState({ insKelompok: res.activeGroup });
+
+      const ui = getUiState();
+      const completed = res.completedSessions || [];
+      const unlockedMax = Number(res.unlockedMax || 0);
+      let selIdx = ui.insSessionIdx !== undefined ? Number(ui.insSessionIdx) : unlockedMax;
+      if (currentUser && currentUser.role !== 'ADMIN' && selIdx > unlockedMax) selIdx = unlockedMax;
+      if (selIdx < 0 || selIdx > 13) selIdx = 0;
+      insState.selectedSessionIdx = selIdx;
+
+      renderInstrukturSessionStepper();
       renderIndeksSessionGrid();
       renderSkriningParticipantList();
+
+      const tab = ui.insTab || 'indeks';
+      switchInstrukturTab(tab, false);
+      if (tab === 'skrining' && ui.insSkriningPeserta) {
+        const idx = (res.skriningParticipants || []).findIndex(p => p.nama === ui.insSkriningPeserta);
+        if (idx >= 0) openSkriningForm(idx, false);
+      }
     } catch (err) { showToast(err.message); }
   }
 
-  function switchInstrukturTab(t) {
+  function switchInstrukturTab(t, persist = true) {
     $('ins-panel-indeks').classList.toggle('hidden', t !== 'indeks');
     $('ins-panel-skrining').classList.toggle('hidden', t !== 'skrining');
-    $('ins-tab-indeks').className = t === 'indeks' ? 'px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white' : 'nav-btn-inactive px-3.5 py-2 rounded-xl text-xs font-semibold';
-    $('ins-tab-skrining').className = t === 'skrining' ? 'px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white' : 'nav-btn-inactive px-3.5 py-2 rounded-xl text-xs font-semibold';
+    $('ins-tab-indeks').className = t === 'indeks' ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-700 text-white' : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-sec';
+    $('ins-tab-skrining').className = t === 'skrining' ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-700 text-white' : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-sec';
+    if (persist) saveUiState({ insTab: t });
+  }
+
+  function renderInstrukturSessionStepper() {
+    if (!insState) return;
+    const completed = insState.completedSessions || [];
+    const unlockedMax = Number(insState.unlockedMax || 0);
+    const isAdmin = currentUser && currentUser.role === 'ADMIN';
+    const doneCount = completed.filter(Boolean).length;
+
+    $('ins-progress-badge').textContent = `${doneCount}/14 Sesi`;
+    $('ins-lock-hint').textContent = isAdmin
+      ? 'Mode Admin: bebas memilih semua sesi.'
+      : (doneCount >= 14 ? 'Semua 14 sesi sudah dinilai!' : `Sesi terbuka s.d. Sesi ${unlockedMax + 1}. Selesaikan & simpan sesi berjalan untuk membuka sesi berikutnya.`);
+
+    $('ins-session-stepper').innerHTML = (insState.sessions || []).map((s, idx) => {
+      const isDone = Boolean(completed[idx]);
+      const isLocked = !isAdmin && idx > unlockedMax;
+      const isSelected = idx === insState.selectedSessionIdx;
+      let cls = 'btn-secondary';
+      if (isSelected) cls = 'bg-emerald-700 text-white border-emerald-700';
+      else if (isDone) cls = 'bg-emerald-50 text-emerald-800 border-emerald-300 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800';
+      else if (isLocked) cls = 'opacity-45 cursor-not-allowed subcard';
+
+      const icon = isDone ? '✓' : (isLocked ? '🔒' : '●');
+      return `<button type="button" onclick="selectIndeksSession(${idx})" class="px-3 py-2 rounded-xl text-xs font-bold border shrink-0 flex items-center gap-1.5 ${cls}">
+        <span>${icon}</span><span>Sesi ${idx + 1}</span>
+      </button>`;
+    }).join('');
+
+    const curS = insState.sessions[insState.selectedSessionIdx];
+    $('ins-active-session-title').textContent = curS ? `Sesi ${curS.index + 1}: ${curS.title}` : '-';
+  }
+
+  function selectIndeksSession(idx) {
+    if (!insState) return;
+    const isAdmin = currentUser && currentUser.role === 'ADMIN';
+    if (!isAdmin && idx > Number(insState.unlockedMax || 0)) {
+      showToast(`Sesi ${idx + 1} masih terkunci! Nilai & simpan Sesi ${Number(insState.unlockedMax || 0) + 1} terlebih dahulu.`);
+      return;
+    }
+    insState.selectedSessionIdx = idx;
+    saveUiState({ insSessionIdx: idx });
+    renderInstrukturSessionStepper();
+    renderIndeksSessionGrid();
   }
 
   function renderIndeksSessionGrid() {
     if (!insState) return;
-    const sIdx = parseInt($('ins-session-select').value || '0', 10);
+    const sIdx = insState.selectedSessionIdx || 0;
     const sessionMeta = insState.sessions[sIdx] || { aspects: ['Keaktifan', 'Etika', 'Kedisiplinan', 'Empati'] };
     const list = insState.indeksParticipants || [];
 
     $('ins-indeks-cards').innerHTML = list.map((pt, pIdx) => {
       const sc = pt.scores[sIdx] || [0, 0, 0, 0];
-      return `<div class="subtle-panel rounded-2xl p-4 space-y-3">
+      return `<div class="card rounded-2xl p-4 space-y-3">
         <div class="flex items-center gap-3">
-          ${pt.photoUrl ? `<img src="${esc(pt.photoUrl)}" class="w-10 h-12 rounded-xl object-cover border border-slate-400/30" />` : `<div class="w-10 h-12 rounded-xl bg-indigo-600/20 flex items-center justify-center text-xs font-bold">${pt.no}</div>`}
+          ${pt.photoUrl
+            ? `<img src="${esc(pt.photoUrl)}" class="w-11 h-12 rounded-xl object-cover border border-slate-200 dark:border-slate-700 shrink-0" />`
+            : `<div class="w-11 h-12 rounded-xl bg-emerald-700 text-white flex items-center justify-center text-xs font-extrabold shrink-0">${pt.no}</div>`}
           <div class="min-w-0 flex-1">
-            <div class="text-sm font-bold truncate">${esc(pt.nama)}</div>
-            <div class="text-[11px] muted-text">Total Akumulasi — Aktif: ${pt.totals.keaktifan} | Etika: ${pt.totals.etika} | Disiplin: ${pt.totals.kedisiplinan} | Empati: ${pt.totals.empati}</div>
+            <div class="text-sm font-extrabold truncate">${esc(pt.nama)}</div>
+            <div class="text-[11px] text-mut">Total Akumulasi — Aktif: ${pt.totals.keaktifan} | Etika: ${pt.totals.etika} | Disiplin: ${pt.totals.kedisiplinan} | Empati: ${pt.totals.empati}</div>
           </div>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
           ${sessionMeta.aspects.map((asp, aIdx) => `
-            <div class="rounded-xl p-2 bg-black/15 dark:bg-black/25 space-y-1">
-              <div class="text-[11px] font-bold heading-accent">${esc(asp)}</div>
+            <div class="subcard rounded-xl p-2.5 space-y-1.5">
+              <div class="text-[11px] font-bold text-sec">${esc(asp)}</div>
               <div class="flex gap-1">
                 ${[0,1,2,3,4,5].map(val => `
-                  <button type="button" onclick="setIndeksScore(${pIdx},${sIdx},${aIdx},${val})" class="score-pill ${sc[aIdx]===val ? (val===0?'active-zero':'active') : ''}">${val}</button>
+                  <button type="button" onclick="setIndeksScore(${pIdx},${sIdx},${aIdx},${val})" class="score-btn flex-1 ${sc[aIdx]===val ? (val===0?'active-zero':'active') : ''}">${val}</button>
                 `).join('')}
               </div>
             </div>`).join('')}
@@ -929,86 +1337,132 @@
     renderIndeksSessionGrid();
   }
   function fillAllIndeksDefault(val) {
-    const sIdx = parseInt($('ins-session-select').value || '0', 10);
+    if (!insState) return;
+    const sIdx = insState.selectedSessionIdx || 0;
     (insState.indeksParticipants || []).forEach(pt => { pt.scores[sIdx] = [val, val, val, val]; });
     renderIndeksSessionGrid();
+    showToast(`Nilai otomatis ${val} diterapkan ke semua peserta sesi ${sIdx + 1}. Klik "Simpan Nilai Sesi Ini" untuk menyimpan.`);
   }
   async function saveIndeksSession() {
     if (!insState) return;
-    const sIdx = parseInt($('ins-session-select').value || '0', 10);
+    const sIdx = insState.selectedSessionIdx || 0;
+    const updates = insState.indeksParticipants.map(pt => ({ nama: pt.nama, scores: pt.scores[sIdx] }));
+    const allZero = updates.every(u => u.scores.every(v => Number(v) === 0));
+    if (allZero && !confirm('Semua nilai pada sesi ini masih 0. Yakin tetap simpan sebagai selesai?')) return;
+
     const btn = $('btn-save-indeks');
     btn.disabled = true; btn.textContent = 'Menyimpan...';
     try {
-      const updates = insState.indeksParticipants.map(pt => ({ nama: pt.nama, scores: pt.scores[sIdx] }));
       const res = await authCall({ action: 'saveIndeksSession', kelompok: insState.activeGroup, sessionIndex: sIdx, updates });
       showToast(res.message || 'Tersimpan.');
-      if (res.status === 'ok') await loadInstrukturWorkspace(insState.activeGroup);
+      if (res.status === 'ok') {
+        const nextIdx = Math.min(13, sIdx + 1);
+        saveUiState({ insSessionIdx: nextIdx });
+        await loadInstrukturWorkspace(insState.activeGroup);
+      }
     } catch (err) { showToast(err.message); }
     finally { btn.disabled = false; btn.textContent = 'Simpan Nilai Sesi Ini'; }
   }
 
+  /* ---------- SKRINING ---------- */
+  async function applyBulkSkriningGroup(score) {
+    if (!insState) return;
+    const scope = $('skr-bulk-scope').value;
+    const labelMap = { ALL: 'Praktik Shalat & Al-Qur\'an', SHALAT: 'Praktik Shalat', QURAN: 'Bacaan Al-Qur\'an' };
+    if (!confirm(`Terapkan nilai ${score} untuk SEMUA peserta Kelompok ${insState.activeGroup} (${labelMap[scope]})?`)) return;
+    try {
+      const res = await authCall({ action: 'saveSkriningGroupBulk', kelompok: insState.activeGroup, scope, score });
+      showToast(res.message);
+      if (res.status === 'ok') await loadInstrukturWorkspace(insState.activeGroup);
+    } catch (err) { showToast(err.message); }
+  }
+
   function renderSkriningParticipantList() {
     const list = insState.skriningParticipants || [];
+    const selectedName = getUiState().insSkriningPeserta || '';
     $('ins-skrining-list').innerHTML = list.map((pt, idx) => `
-      <button type="button" onclick="openSkriningForm(${idx})" class="w-full text-left subtle-panel rounded-xl p-2.5 flex items-center justify-between gap-2 hover:border-indigo-500 transition">
+      <button type="button" onclick="openSkriningForm(${idx})" class="w-full text-left rounded-xl p-2.5 flex items-center justify-between gap-2 border ${pt.nama===selectedName ? 'bg-emerald-50 border-emerald-500 dark:bg-emerald-950/60' : 'subcard'}">
         <span class="text-xs font-bold truncate">${esc(pt.nama)}</span>
-        <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-lg bg-indigo-500/20 heading-accent shrink-0">Skor: ${pt.grandTotal}</span>
+        <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200 shrink-0">${pt.grandTotal}</span>
       </button>`).join('');
   }
 
-  function openSkriningForm(idx) {
+  function openSkriningForm(idx, persist = true) {
     const pt = insState.skriningParticipants[idx];
     if (!pt) return;
+    if (persist) { saveUiState({ insSkriningPeserta: pt.nama }); renderSkriningParticipantList(); }
+
     const shalatCr = insState.shalatCriteria || [];
     const quranCr = insState.quranCriteria || [];
     $('ins-skrining-form-box').innerHTML = `
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-400/20 pb-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3" style="border-color:var(--border-main)">
         <div class="flex items-center gap-3">
-          ${pt.photoUrl ? `<img src="${esc(pt.photoUrl)}" class="w-11 h-14 rounded-xl object-cover" />` : ''}
+          ${pt.photoUrl ? `<img src="${esc(pt.photoUrl)}" class="w-11 h-12 rounded-xl object-cover border border-slate-200 dark:border-slate-700" />` : ''}
           <div>
-            <h3 class="text-base font-extrabold">${esc(pt.nama)}</h3>
-            <p class="text-xs sub-accent font-bold">Total Shalat: <span id="skr-sh-tot">${pt.shalatScores.reduce((a,b)=>a+b,0)}</span> • Total Al-Qur'an: <span id="skr-qr-tot">${pt.quranScores.reduce((a,b)=>a+b,0)}</span></p>
+            <h3 class="text-sm sm:text-base font-extrabold">${esc(pt.nama)}</h3>
+            <p class="text-xs font-bold text-emerald-700 dark:text-emerald-400">Shalat: ${pt.shalatScores.reduce((a,b)=>a+b,0)} • Al-Qur'an: ${pt.quranScores.reduce((a,b)=>a+b,0)}</p>
           </div>
         </div>
-        <button type="button" onclick="saveSkrining(${idx})" class="cta-shimmer px-5 py-2.5 rounded-xl text-xs font-bold">Simpan Skrining</button>
+        <button type="button" onclick="saveSkrining(${idx})" class="btn-primary px-4 py-2.5 rounded-xl text-xs font-bold">Simpan Peserta Ini</button>
       </div>
+
       <div class="space-y-2.5">
-        <h4 class="text-xs font-extrabold uppercase heading-accent">1. Skrining Praktik Shalat (0–5 per kriteria)</h4>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h4 class="text-xs font-extrabold uppercase text-sec">1. Praktik Shalat (0–5)</h4>
+          <div class="flex items-center gap-1">
+            <span class="text-[11px] text-mut mr-1">Set semua:</span>
+            ${[0,1,2,3,4,5].map(v => `<button type="button" onclick="fillSingleSkrining(${idx},'shalat',${v})" class="px-2 py-1 rounded-lg subcard text-[11px] font-bold">${v}</button>`).join('')}
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
           ${shalatCr.map((lbl, cIdx) => `
-            <div class="subtle-panel rounded-xl p-2.5 space-y-1.5">
+            <div class="subcard rounded-xl p-2.5 space-y-1.5">
               <div class="text-xs font-semibold">${cIdx+1}. ${esc(lbl)}</div>
-              <div class="flex gap-1" id="skr-sh-row-${cIdx}">
-                ${[0,1,2,3,4,5].map(v => `<button type="button" onclick="setSkriningVal(${idx},'shalat',${cIdx},${v})" class="score-pill ${pt.shalatScores[cIdx]===v ? (v===0?'active-zero':'active'):''}">${v}</button>`).join('')}
+              <div class="flex gap-1">
+                ${[0,1,2,3,4,5].map(v => `<button type="button" onclick="setSkriningVal(${idx},'shalat',${cIdx},${v})" class="score-btn flex-1 ${pt.shalatScores[cIdx]===v ? (v===0?'active-zero':'active'):''}">${v}</button>`).join('')}
               </div>
             </div>`).join('')}
         </div>
-        <input type="text" id="skr-shalat-note" value="${esc(pt.shalatNote)}" placeholder="Catatan khusus praktik shalat (opsional)..." class="glass-input w-full rounded-xl px-3 py-2 text-xs" />
+        <input type="text" id="skr-shalat-note" value="${esc(pt.shalatNote)}" placeholder="Catatan praktik shalat (opsional)..." class="inp w-full rounded-xl px-3 py-2 text-xs" />
       </div>
-      <div class="space-y-2.5 pt-2 border-t border-slate-400/20">
-        <h4 class="text-xs font-extrabold uppercase sub-accent">2. Skrining Bacaan Al-Qur'an (0–5 per kriteria)</h4>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+
+      <div class="space-y-2.5 pt-2 border-t" style="border-color:var(--border-main)">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h4 class="text-xs font-extrabold uppercase text-sec">2. Bacaan Al-Qur'an (0–5)</h4>
+          <div class="flex items-center gap-1">
+            <span class="text-[11px] text-mut mr-1">Set semua:</span>
+            ${[0,1,2,3,4,5].map(v => `<button type="button" onclick="fillSingleSkrining(${idx},'quran',${v})" class="px-2 py-1 rounded-lg subcard text-[11px] font-bold">${v}</button>`).join('')}
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
           ${quranCr.map((lbl, qIdx) => `
-            <div class="subtle-panel rounded-xl p-2.5 space-y-1.5">
+            <div class="subcard rounded-xl p-2.5 space-y-1.5">
               <div class="text-xs font-semibold">${qIdx+1}. ${esc(lbl)}</div>
-              <div class="flex gap-1" id="skr-qr-row-${qIdx}">
-                ${[0,1,2,3,4,5].map(v => `<button type="button" onclick="setSkriningVal(${idx},'quran',${qIdx},${v})" class="score-pill ${pt.quranScores[qIdx]===v ? (v===0?'active-zero':'active'):''}">${v}</button>`).join('')}
+              <div class="flex gap-1">
+                ${[0,1,2,3,4,5].map(v => `<button type="button" onclick="setSkriningVal(${idx},'quran',${qIdx},${v})" class="score-btn flex-1 ${pt.quranScores[qIdx]===v ? (v===0?'active-zero':'active'):''}">${v}</button>`).join('')}
               </div>
             </div>`).join('')}
         </div>
-        <input type="text" id="skr-quran-note" value="${esc(pt.quranNote)}" placeholder="Catatan khusus bacaan Al-Qur'an (opsional)..." class="glass-input w-full rounded-xl px-3 py-2 text-xs" />
+        <input type="text" id="skr-quran-note" value="${esc(pt.quranNote)}" placeholder="Catatan bacaan Al-Qur'an (opsional)..." class="inp w-full rounded-xl px-3 py-2 text-xs" />
       </div>`;
   }
 
+  function fillSingleSkrining(pIdx, type, val) {
+    const pt = insState.skriningParticipants[pIdx];
+    if (type === 'shalat') pt.shalatScores = pt.shalatScores.map(() => val);
+    else pt.quranScores = pt.quranScores.map(() => val);
+    pt.shalatNote = $('skr-shalat-note').value;
+    pt.quranNote = $('skr-quran-note').value;
+    openSkriningForm(pIdx, false);
+  }
   function setSkriningVal(pIdx, type, cIdx, val) {
     const pt = insState.skriningParticipants[pIdx];
     if (type === 'shalat') pt.shalatScores[cIdx] = val;
     else pt.quranScores[cIdx] = val;
     pt.shalatNote = $('skr-shalat-note').value;
     pt.quranNote = $('skr-quran-note').value;
-    openSkriningForm(pIdx);
+    openSkriningForm(pIdx, false);
   }
-
   async function saveSkrining(idx) {
     const pt = insState.skriningParticipants[idx];
     try {
@@ -1019,9 +1473,9 @@
         shalatScores: pt.shalatScores,
         shalatNote: $('skr-shalat-note').value.trim(),
         quranScores: pt.quranScores,
-        quranNote: $('skr-quran-note').value.trim(),
+        quranNote: $('skr-quran-note').value.trim()
       });
-      showToast(res.message || 'Skrining tersimpan.');
+      showToast(res.message || 'Tersimpan.');
       if (res.status === 'ok') await loadInstrukturWorkspace(insState.activeGroup);
     } catch (err) { showToast(err.message); }
   }
@@ -1032,33 +1486,52 @@
       const res = await authCall({ action: 'getAkadWorkspace' });
       if (res.status !== 'ok') { showToast(res.message); return; }
       akadState = res;
-      $('akad-peserta-count').textContent = res.participants.length;
       const list = res.participants || [];
+      $('akad-peserta-count').textContent = list.length;
       if (!list.length) {
-        $('akad-peserta-list').innerHTML = '<p class="text-xs muted-text">Admin belum menugaskan peserta untuk akun Penilai Anda.</p>';
+        $('akad-peserta-list').innerHTML = '<p class="text-xs text-mut">Admin belum menugaskan peserta untuk akun Penilai Anda.</p>';
         return;
       }
+      const selName = getUiState().akadSelectedPeserta || '';
       $('akad-peserta-list').innerHTML = list.map((pt, idx) => `
-        <button type="button" onclick="openAkadForm(${idx})" class="w-full text-left subtle-panel rounded-xl p-2.5 flex items-center justify-between gap-2 hover:border-indigo-500">
+        <button type="button" onclick="openAkadForm(${idx})" class="w-full text-left rounded-xl p-2.5 flex items-center justify-between gap-2 border ${pt.nama===selName?'bg-emerald-50 border-emerald-500 dark:bg-emerald-950/60':'subcard'}">
           <div class="min-w-0">
             <div class="text-xs font-bold truncate">${esc(pt.nama)}</div>
-            <div class="text-[11px] muted-text">Kelompok ${pt.kelompok}</div>
+            <div class="text-[11px] text-mut">Kelompok ${pt.kelompok}</div>
           </div>
-          <span class="text-[11px] font-bold px-2 py-0.5 rounded-lg ${pt.myGrade ? 'bg-emerald-500/20 text-emerald-400' : 'bg-amber-500/20 sub-accent'}">${pt.myGrade ? 'Nilai: ' + pt.myGrade.rataRata : 'Belum'}</span>
+          <span class="text-[11px] font-bold px-2 py-0.5 rounded-lg ${pt.myGrade ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200' : 'bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200'} shrink-0">${pt.myGrade ? pt.myGrade.rataRata : 'Belum'}</span>
         </button>`).join('');
+
+      if (selName) {
+        const idx = list.findIndex(p => p.nama === selName);
+        if (idx >= 0) openAkadForm(idx, false);
+      }
     } catch (err) { showToast(err.message); }
   }
 
-  let akadDraftScores = {};
-  function openAkadForm(idx) {
+  function openAkadForm(idx, persist = true) {
     const pt = akadState.participants[idx];
+    if (!pt) return;
+    if (persist) { saveUiState({ akadSelectedPeserta: pt.nama }); loadAkadWorkspaceListHighlight(pt.nama); }
     const qs = akadState.questions || [];
     if (!qs.length) {
-      $('akad-scoring-box').innerHTML = '<p class="text-xs sub-accent font-bold">Admin belum menambahkan pertanyaan Akad Amanah.</p>';
+      $('akad-scoring-box').innerHTML = '<p class="text-xs font-bold text-amber-700">Admin belum membuat pertanyaan Akad Amanah.</p>';
       return;
     }
     akadDraftScores = { ...(pt.myGrade?.scores || {}) };
     renderAkadFormHtml(idx);
+  }
+
+  function loadAkadWorkspaceListHighlight(selName) {
+    const list = akadState.participants || [];
+    $('akad-peserta-list').innerHTML = list.map((pt, idx) => `
+      <button type="button" onclick="openAkadForm(${idx})" class="w-full text-left rounded-xl p-2.5 flex items-center justify-between gap-2 border ${pt.nama===selName?'bg-emerald-50 border-emerald-500 dark:bg-emerald-950/60':'subcard'}">
+        <div class="min-w-0">
+          <div class="text-xs font-bold truncate">${esc(pt.nama)}</div>
+          <div class="text-[11px] text-mut">Kelompok ${pt.kelompok}</div>
+        </div>
+        <span class="text-[11px] font-bold px-2 py-0.5 rounded-lg ${pt.myGrade ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200' : 'bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200'} shrink-0">${pt.myGrade ? pt.myGrade.rataRata : 'Belum'}</span>
+      </button>`).join('');
   }
 
   function renderAkadFormHtml(idx) {
@@ -1068,32 +1541,30 @@
     const avg = vals.length ? (vals.reduce((a,b)=>a+Number(b), 0) / qs.length).toFixed(2) : '0.00';
 
     $('akad-scoring-box').innerHTML = `
-      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-400/20 pb-3">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-3" style="border-color:var(--border-main)">
         <div class="flex items-center gap-3">
-          ${pt.photoUrl ? `<img src="${esc(pt.photoUrl)}" class="w-12 h-14 rounded-xl object-cover" />` : ''}
+          ${pt.photoUrl ? `<img src="${esc(pt.photoUrl)}" class="w-12 h-14 rounded-xl object-cover border border-slate-200 dark:border-slate-700" />` : ''}
           <div>
-            <h3 class="text-base font-extrabold">${esc(pt.nama)}</h3>
-            <p class="text-xs sub-accent font-bold">Kelompok ${pt.kelompok} • Rata-Rata Saat Ini: ${avg} / 5.00</p>
+            <h3 class="text-sm sm:text-base font-extrabold">${esc(pt.nama)}</h3>
+            <p class="text-xs font-bold text-emerald-700 dark:text-emerald-400">Kelompok ${pt.kelompok} • Rata-rata: ${avg} / 5.00</p>
           </div>
         </div>
-        <button type="button" onclick="saveAkadScore(${idx})" class="cta-shimmer px-5 py-2.5 rounded-xl text-xs font-bold">Simpan Penilaian</button>
+        <button type="button" onclick="saveAkadScore(${idx})" class="btn-primary px-5 py-2.5 rounded-xl text-xs font-bold">Simpan Nilai</button>
       </div>
       <div class="space-y-3">
         ${qs.map((q, qIdx) => {
           const cur = akadDraftScores[q.id];
-          return `<div class="subtle-panel rounded-2xl p-3.5 space-y-2">
+          return `<div class="subcard rounded-xl p-3 space-y-2">
             <div class="text-xs font-bold">${qIdx+1}. ${esc(q.pertanyaan)}</div>
-            ${q.keterangan ? `<div class="text-[11px] muted-text">${esc(q.keterangan)}</div>` : ''}
-            <div class="flex flex-wrap gap-1.5 pt-1">
-              ${[0,1,2,3,4,5].map(v => `
-                <button type="button" onclick="akadDraftScores['${esc(q.id)}']=${v};renderAkadFormHtml(${idx})" class="score-pill px-3 ${cur===v ? (v===0?'active-zero':'active') : ''}">${v}</button>
-              `).join('')}
+            ${q.keterangan ? `<div class="text-[11px] text-mut">${esc(q.keterangan)}</div>` : ''}
+            <div class="flex gap-1.5">
+              ${[0,1,2,3,4,5].map(v => `<button type="button" onclick="akadDraftScores['${esc(q.id)}']=${v};renderAkadFormHtml(${idx})" class="score-btn flex-1 ${cur===v ? (v===0?'active-zero':'active') : ''}">${v}</button>`).join('')}
             </div>
           </div>`;
         }).join('')}
         <div>
-          <label class="block text-xs font-semibold mb-1">Catatan Penilai (Opsional)</label>
-          <textarea id="akad-catatan-input" rows="2" class="glass-textarea w-full rounded-xl px-3 py-2 text-xs">${esc(pt.myGrade?.catatan || '')}</textarea>
+          <label class="block text-xs font-bold mb-1">Catatan (Opsional)</label>
+          <textarea id="akad-catatan-input" rows="2" class="inp w-full rounded-xl px-3 py-2 text-xs">${esc(pt.myGrade?.catatan || '')}</textarea>
         </div>
       </div>`;
   }
@@ -1114,22 +1585,39 @@
 
   /* ---------- WORKSPACE: ADMIN ---------- */
   async function loadAdminAll() {
+    const ui = getUiState();
+    switchAdminTab(ui.adminTab || 'akun', false);
+    if ($('admin-api-url-input')) $('admin-api-url-input').value = getApiUrl();
     try {
       const res = await authCall({ action: 'adminGetAll' });
       if (res.status !== 'ok') { showToast(res.message); return; }
       adminState = res;
       renderAdminAccounts();
       renderAdminAkadQuestions();
-      renderAdminCbtPanel();
+      selectAdminCbtType(ui.cbtType || 'PRE-TEST', false);
       renderAdminBarcodeLogs();
     } catch (err) { showToast(err.message); }
   }
 
-  function switchAdminTab(t) {
+  function switchAdminTab(t, persist = true) {
     ['akun', 'akad', 'cbt', 'scanner'].forEach(k => {
       $('adm-panel-' + k).classList.toggle('hidden', k !== t);
-      $('adm-tab-' + k).className = k === t ? 'px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white' : 'nav-btn-inactive px-3.5 py-2 rounded-xl text-xs font-semibold';
+      $('adm-tab-' + k).className = k === t
+        ? 'px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-700 text-white shrink-0'
+        : 'px-3.5 py-2 rounded-xl text-xs font-semibold text-sec shrink-0';
     });
+    if (persist) saveUiState({ adminTab: t });
+  }
+
+  function saveAdminApiUrl() {
+    const v = $('admin-api-url-input').value.trim();
+    if (!v) {
+      localStorage.removeItem(STORAGE_API_OVERRIDE);
+      showToast('Kembali ke URL default.');
+    } else {
+      localStorage.setItem(STORAGE_API_OVERRIDE, v);
+      showToast('API URL khusus perangkat Admin ini diperbarui.');
+    }
   }
 
   function onAccRoleChange() {
@@ -1151,28 +1639,31 @@
     const accs = adminState.accounts || [];
     $('adm-acc-count').textContent = accs.length;
     const scCount = accs.filter(a => a.role === 'SCANNER').length;
-    $('scanner-quota-info').textContent = `Slot Akun Barcode Smartphone: ${scCount} / 10 terdaftar`;
+    $('scanner-quota-info').textContent = `Slot Akun Barcode: ${scCount} / 10 terdaftar`;
 
-    $('adm-accounts-tbody').innerHTML = accs.map(a => {
+    $('adm-accounts-list').innerHTML = accs.map(a => {
       const tugas = a.role === 'INSTRUKTUR'
-        ? `Kelompok: <strong>${esc(a.kelompok || '-')}</strong>`
+        ? `Kelompok <strong>${esc(a.kelompok || '-')}</strong>`
         : (a.role === 'PENILAI_AKAD'
-          ? `<strong>${(a.peserta || []).length}</strong> peserta <button type="button" onclick="openAssignPesertaModal('${esc(a.id)}')" class="ml-1 px-2 py-0.5 rounded bg-indigo-600 text-white text-[11px]">Atur Peserta</button>`
-          : (a.role === 'SCANNER' ? (a.deviceId ? `HP: ${esc(a.deviceId.slice(0,8))}...` : 'Belum dipakai') : 'Akses Penuh'));
-      return `<tr>
-        <td class="py-2 px-2 font-bold">${esc(a.nama)}</td>
-        <td class="py-2 px-2"><span class="px-2 py-0.5 rounded-lg subtle-panel font-semibold">${esc(a.role)}</span></td>
-        <td class="py-2 px-2">${esc(a.username)} / <span class="muted-text">${esc(a.password)}</span></td>
-        <td class="py-2 px-2">${tugas}</td>
-        <td class="py-2 px-2">${esc(a.status)}</td>
-        <td class="py-2 px-2">
-          <div class="flex flex-wrap gap-1">
-            <button type="button" onclick="editAccount('${esc(a.id)}')" class="px-2 py-1 rounded bg-amber-500/20 sub-accent font-semibold">Edit</button>
-            ${a.role === 'SCANNER' && a.deviceId ? `<button type="button" onclick="resetScannerDev('${esc(a.id)}')" class="px-2 py-1 rounded bg-cyan-500/20 heading-accent font-semibold">Reset HP</button>` : ''}
-            ${a.id !== 'ADM01' ? `<button type="button" onclick="deleteAccount('${esc(a.id)}')" class="px-2 py-1 rounded bg-rose-500/20 text-rose-400 font-semibold">Hapus</button>` : ''}
+          ? `<strong>${(a.peserta || []).length}</strong> peserta binaan`
+          : (a.role === 'SCANNER' ? (a.deviceId ? `HP: ${esc(a.deviceId.slice(0,8))}...` : 'Belum dipakai HP') : 'Akses Penuh'));
+      return `<div class="subcard rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2.5 min-w-0">
+          ${a.fotoUrl
+            ? `<img src="${esc(a.fotoUrl)}" class="w-9 h-9 rounded-xl object-cover shrink-0" />`
+            : `<div class="w-9 h-9 rounded-xl bg-emerald-700 text-white flex items-center justify-center font-bold text-xs shrink-0">${esc((a.nama||'A').slice(0,2).toUpperCase())}</div>`}
+          <div class="min-w-0">
+            <div class="font-extrabold truncate">${esc(a.nama)} <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-700 ml-1">${esc(a.role)}</span></div>
+            <div class="text-[11px] text-mut">@${esc(a.username)} • PIN/Pass: ${esc(a.password)} • ${tugas}</div>
           </div>
-        </td>
-      </tr>`;
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          ${a.role === 'PENILAI_AKAD' ? `<button type="button" onclick="openAssignPesertaModal('${esc(a.id)}')" class="btn-primary px-2.5 py-1 rounded-lg font-bold">Atur Peserta</button>` : ''}
+          <button type="button" onclick="editAccount('${esc(a.id)}')" class="btn-secondary px-2.5 py-1 rounded-lg font-bold">Edit</button>
+          ${a.role === 'SCANNER' && a.deviceId ? `<button type="button" onclick="resetScannerDev('${esc(a.id)}')" class="btn-secondary px-2.5 py-1 rounded-lg font-bold">Reset HP</button>` : ''}
+          ${a.id !== 'ADM01' ? `<button type="button" onclick="deleteAccount('${esc(a.id)}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 font-bold">Hapus</button>` : ''}
+        </div>
+      </div>`;
     }).join('');
   }
 
@@ -1180,7 +1671,7 @@
     const a = (adminState.accounts || []).find(x => x.id === id);
     if (!a) return;
     $('acc-id').value = a.id;
-    $('acc-form-title').textContent = 'Edit Akun: ' + a.nama;
+    $('acc-form-title').textContent = 'Edit: ' + a.nama;
     $('acc-role').value = a.role;
     $('acc-nama').value = a.nama;
     $('acc-username').value = a.username;
@@ -1206,41 +1697,33 @@
         status: $('acc-status').value
       });
       showToast(res.message);
-      if (res.status === 'ok') { resetAccountForm(); await loadAdminAll(); }
+      if (res.status === 'ok') { resetAccountForm(); await loadAdminAll(); loadPublicOverview(true); }
     } catch (err) { showToast(err.message); }
   }
 
   async function deleteAccount(id) {
     if (!confirm('Hapus akun ini?')) return;
-    try {
-      const res = await authCall({ action: 'adminDeleteAccount', id });
-      showToast(res.message);
-      if (res.status === 'ok') await loadAdminAll();
-    } catch (err) { showToast(err.message); }
+    const res = await authCall({ action: 'adminDeleteAccount', id });
+    showToast(res.message);
+    if (res.status === 'ok') await loadAdminAll();
   }
 
   async function resetScannerDev(id) {
-    try {
-      const res = await authCall({ action: 'adminResetScannerDevice', id });
-      showToast(res.message);
-      if (res.status === 'ok') await loadAdminAll();
-    } catch (err) { showToast(err.message); }
+    const res = await authCall({ action: 'adminResetScannerDevice', id });
+    showToast(res.message);
+    if (res.status === 'ok') await loadAdminAll();
   }
 
   async function quickCreate10Scanners() {
     const cur = (adminState.accounts || []).filter(a => a.role === 'SCANNER').length;
-    if (cur >= 10) { showToast('10 akun scanner sudah terdaftar semua.'); return; }
+    if (cur >= 10) { showToast('10 akun scanner sudah terdaftar.'); return; }
     if (!confirm(`Buat otomatis ${10 - cur} akun Scanner Barcode (scanner01..scanner10, PIN: BA2026)?`)) return;
     for (let i = 1; i <= 10; i++) {
       const uname = 'scanner' + String(i).padStart(2, '0');
-      const exists = (adminState.accounts || []).some(a => a.username.toLowerCase() === uname);
-      if (exists) continue;
-      await authCall({
-        action: 'adminSaveAccount', role: 'SCANNER', nama: 'Petugas Barcode ' + i,
-        username: uname, password: 'BA2026', kelompok: '', peserta: [], status: 'Aktif'
-      });
+      if ((adminState.accounts || []).some(a => a.username.toLowerCase() === uname)) continue;
+      await authCall({ action: 'adminSaveAccount', role: 'SCANNER', nama: 'Petugas Barcode ' + i, username: uname, password: 'BA2026', kelompok: '', peserta: [], status: 'Aktif' });
     }
-    showToast('Slot akun Scanner Barcode selesai didaftarkan.');
+    showToast('Slot Scanner Barcode selesai didaftarkan.');
     await loadAdminAll();
   }
 
@@ -1248,31 +1731,23 @@
     const acc = (adminState.accounts || []).find(a => a.id === accId);
     if (!acc) return;
     const selected = new Set(acc.peserta || []);
-    const parts = adminState.participants || [];
     const byKel = {};
-    parts.forEach(p => { (byKel[p.kelompok] = byKel[p.kelompok] || []).push(p); });
-
-    const html = `
-      <div class="flex flex-wrap gap-1.5 pb-2">
-        ${[1,2,3,4,5,6].map(k => `<button type="button" onclick="toggleAssignGroup(${k})" class="nav-btn-inactive px-2.5 py-1 rounded-lg font-bold">Pilih Kelompok ${k}</button>`).join('')}
-        <button type="button" onclick="document.querySelectorAll('.assign-pt-cb').forEach(c=>c.checked=false)" class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-400 font-bold">Kosongkan</button>
-      </div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-80 overflow-y-auto">
-        ${Object.keys(byKel).sort().map(k => `
-          <div class="subtle-panel rounded-xl p-2.5 space-y-1">
-            <div class="font-bold heading-accent">Kelompok ${k}</div>
-            ${byKel[k].map(p => `
-              <label class="flex items-center gap-2 cursor-pointer">
-                <input type="checkbox" class="assign-pt-cb accent-indigo-600" data-kel="${k}" value="${esc(p.nama)}" ${selected.has(p.nama)?'checked':''} />
-                <span>${esc(p.nama)}</span>
-              </label>`).join('')}
-          </div>`).join('')}
-      </div>`;
+    (adminState.participants || []).forEach(p => { (byKel[p.kelompok] = byKel[p.kelompok] || []).push(p); });
 
     openModal(
-      `Atur Peserta Penilaian Akad Amanah: ${acc.nama}`,
-      html,
-      `<button type="button" onclick="saveAssignPeserta('${esc(acc.id)}')" class="cta-shimmer px-4 py-2 rounded-xl text-xs font-bold">Simpan Penugasan</button>`
+      `Atur Peserta Akad Amanah: ${acc.nama}`,
+      `<div class="flex flex-wrap gap-1.5 pb-2">
+         ${[1,2,3,4,5,6].map(k => `<button type="button" onclick="toggleAssignGroup(${k})" class="btn-secondary px-2.5 py-1 rounded-lg font-bold">Kelompok ${k}</button>`).join('')}
+         <button type="button" onclick="document.querySelectorAll('.assign-pt-cb').forEach(c=>c.checked=false)" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 font-bold">Kosongkan</button>
+       </div>
+       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-80 overflow-y-auto">
+         ${Object.keys(byKel).sort().map(k => `
+           <div class="subcard rounded-xl p-2.5 space-y-1">
+             <div class="font-bold text-emerald-700 dark:text-emerald-400">Kelompok ${k}</div>
+             ${byKel[k].map(p => `<label class="flex items-center gap-2 cursor-pointer py-0.5"><input type="checkbox" class="assign-pt-cb accent-emerald-700" data-kel="${k}" value="${esc(p.nama)}" ${selected.has(p.nama)?'checked':''} /><span>${esc(p.nama)}</span></label>`).join('')}
+           </div>`).join('')}
+       </div>`,
+      `<button type="button" onclick="saveAssignPeserta('${esc(acc.id)}')" class="btn-primary px-4 py-2 rounded-xl text-xs font-bold">Simpan Penugasan</button>`
     );
   }
   function toggleAssignGroup(k) {
@@ -1292,21 +1767,21 @@
     if (res.status === 'ok') await loadAdminAll();
   }
 
-  /* ---------- ADMIN: SOAL AKAD AMANAH ---------- */
+  /* ---------- ADMIN: AKAD QUESTIONS ---------- */
   function renderAdminAkadQuestions() {
     const qs = adminState.akadQuestions || [];
     $('adm-akad-q-list').innerHTML = qs.length ? qs.map((q, idx) => `
-      <div class="subtle-panel rounded-2xl p-3.5 space-y-2">
+      <div class="subcard rounded-xl p-3 space-y-2">
         <div class="flex items-center justify-between gap-2">
-          <span class="text-xs font-extrabold heading-accent">Pertanyaan #${idx + 1}</span>
+          <span class="text-xs font-extrabold">Pertanyaan #${idx + 1}</span>
           <div class="flex items-center gap-2 text-xs">
-            <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" ${q.aktif!==false?'checked':''} onchange="adminState.akadQuestions[${idx}].aktif=this.checked" class="accent-indigo-600" /> Aktif</label>
-            <button type="button" onclick="adminState.akadQuestions.splice(${idx},1);renderAdminAkadQuestions()" class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-400 font-bold">Hapus</button>
+            <label class="inline-flex items-center gap-1"><input type="checkbox" ${q.aktif!==false?'checked':''} onchange="adminState.akadQuestions[${idx}].aktif=this.checked" class="accent-emerald-700" /> Aktif</label>
+            <button type="button" onclick="adminState.akadQuestions.splice(${idx},1);renderAdminAkadQuestions()" class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 font-bold">Hapus</button>
           </div>
         </div>
-        <input type="text" value="${esc(q.pertanyaan)}" oninput="adminState.akadQuestions[${idx}].pertanyaan=this.value" placeholder="Tulis pertanyaan Akad Amanah..." class="glass-input w-full rounded-xl px-3 py-2 text-xs font-semibold" />
-        <input type="text" value="${esc(q.keterangan || '')}" oninput="adminState.akadQuestions[${idx}].keterangan=this.value" placeholder="Panduan penilaian / indikator 0-5 (opsional)..." class="glass-input w-full rounded-xl px-3 py-1.5 text-xs" />
-      </div>`).join('') : '<p class="text-xs muted-text">Belum ada pertanyaan. Klik "+ Tambah Pertanyaan".</p>';
+        <input type="text" value="${esc(q.pertanyaan)}" oninput="adminState.akadQuestions[${idx}].pertanyaan=this.value" placeholder="Tulis pertanyaan..." class="inp w-full rounded-xl px-3 py-2 text-xs font-semibold" />
+        <input type="text" value="${esc(q.keterangan || '')}" oninput="adminState.akadQuestions[${idx}].keterangan=this.value" placeholder="Panduan penilaian 0-5 (opsional)..." class="inp w-full rounded-xl px-3 py-1.5 text-xs" />
+      </div>`).join('') : '<p class="text-xs text-mut">Belum ada pertanyaan.</p>';
   }
   function addAkadQuestionRow() {
     adminState.akadQuestions.push({ id: 'Q' + Date.now().toString(36).slice(-4), pertanyaan: '', keterangan: '', aktif: true });
@@ -1319,17 +1794,20 @@
     if (res.status === 'ok') await loadAdminAll();
   }
 
-  /* ---------- ADMIN: CBT PRE-TEST & POST-TEST ---------- */
-  function selectAdminCbtType(t) {
+  /* ---------- ADMIN: CBT ---------- */
+  let activeCbtType = 'PRE-TEST';
+  function selectAdminCbtType(t, persist = true) {
     activeCbtType = t;
-    $('adm-cbt-btn-pre').className = t === 'PRE-TEST' ? 'px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white' : 'nav-btn-inactive px-4 py-2 rounded-xl text-xs font-semibold';
-    $('adm-cbt-btn-post').className = t === 'POST-TEST' ? 'px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white' : 'nav-btn-inactive px-4 py-2 rounded-xl text-xs font-semibold';
+    if (persist) saveUiState({ cbtType: t });
+    $('adm-cbt-btn-pre').className = t === 'PRE-TEST' ? 'px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-700 text-white' : 'btn-secondary px-3.5 py-2 rounded-xl text-xs font-semibold';
+    $('adm-cbt-btn-post').className = t === 'POST-TEST' ? 'px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-700 text-white' : 'btn-secondary px-3.5 py-2 rounded-xl text-xs font-semibold';
     renderAdminCbtPanel();
   }
   function getActiveCbtArr() {
     return activeCbtType === 'PRE-TEST' ? adminState.cbtQuestions.preTest : adminState.cbtQuestions.postTest;
   }
   function renderAdminCbtPanel() {
+    if (!adminState) return;
     const cfg = adminState.cbtConfig[activeCbtType] || {};
     $('cbt-cfg-status').value = cfg.status || 'TUTUP';
     $('cbt-cfg-judul').value = cfg.judul || activeCbtType;
@@ -1341,25 +1819,25 @@
     const qs = getActiveCbtArr();
     $('adm-cbt-count').textContent = qs.length;
     $('adm-cbt-questions-list').innerHTML = qs.length ? qs.map((q, idx) => `
-      <div class="subtle-panel rounded-2xl p-3.5 space-y-2.5">
+      <div class="subcard rounded-xl p-3 space-y-2">
         <div class="flex items-center justify-between gap-2">
-          <span class="text-xs font-extrabold heading-accent">Soal No. ${idx + 1} (${activeCbtType})</span>
+          <span class="text-xs font-extrabold">Soal No. ${idx + 1} (${activeCbtType})</span>
           <div class="flex items-center gap-2 text-xs">
-            <button type="button" onclick="addCbtOption(${idx})" class="nav-btn-inactive px-2 py-0.5 rounded font-semibold">+ Opsi</button>
-            <button type="button" onclick="getActiveCbtArr().splice(${idx},1);renderAdminCbtPanel()" class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-400 font-bold">Hapus</button>
+            <button type="button" onclick="addCbtOption(${idx})" class="btn-secondary px-2 py-0.5 rounded font-semibold">+ Opsi</button>
+            <button type="button" onclick="getActiveCbtArr().splice(${idx},1);renderAdminCbtPanel()" class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 font-bold">Hapus</button>
           </div>
         </div>
-        <textarea rows="2" oninput="getActiveCbtArr()[${idx}].pertanyaan=this.value" placeholder="Tulis pertanyaan soal..." class="glass-textarea w-full rounded-xl px-3 py-2 text-xs">${esc(q.pertanyaan)}</textarea>
+        <textarea rows="2" oninput="getActiveCbtArr()[${idx}].pertanyaan=this.value" placeholder="Tulis pertanyaan..." class="inp w-full rounded-xl px-3 py-2 text-xs">${esc(q.pertanyaan)}</textarea>
         <div class="space-y-1.5">
           ${(q.opsi || []).map((op, oIdx) => `
             <div class="flex items-center gap-2">
-              <input type="radio" name="kunci-${activeCbtType}-${idx}" ${Number(q.kunci)===oIdx?'checked':''} onchange="getActiveCbtArr()[${idx}].kunci=${oIdx}" class="accent-emerald-500" title="Jadikan Kunci Jawaban" />
-              <span class="text-xs font-bold w-5">${String.fromCharCode(65 + oIdx)}.</span>
-              <input type="text" value="${esc(op)}" oninput="getActiveCbtArr()[${idx}].opsi[${oIdx}]=this.value" placeholder="Isi pilihan jawaban..." class="glass-input flex-1 rounded-xl px-3 py-1.5 text-xs" />
-              ${q.opsi.length > 2 ? `<button type="button" onclick="removeCbtOption(${idx},${oIdx})" class="text-rose-400 text-xs font-bold px-1.5">&times;</button>` : ''}
+              <input type="radio" name="kunci-${activeCbtType}-${idx}" ${Number(q.kunci)===oIdx?'checked':''} onchange="getActiveCbtArr()[${idx}].kunci=${oIdx}" class="accent-emerald-700" />
+              <span class="text-xs font-bold w-4">${String.fromCharCode(65 + oIdx)}.</span>
+              <input type="text" value="${esc(op)}" oninput="getActiveCbtArr()[${idx}].opsi[${oIdx}]=this.value" class="inp flex-1 rounded-xl px-3 py-1.5 text-xs" />
+              ${q.opsi.length > 2 ? `<button type="button" onclick="removeCbtOption(${idx},${oIdx})" class="text-rose-600 font-bold px-1.5">&times;</button>` : ''}
             </div>`).join('')}
         </div>
-      </div>`).join('') : '<p class="text-xs muted-text">Belum ada soal. Klik "+ Tambah 1 Soal" atau "Import Massal".</p>';
+      </div>`).join('') : '<p class="text-xs text-mut">Belum ada soal. Klik "+ 1 Soal" atau "Import Massal".</p>';
 
     const resList = adminState.cbtResults || [];
     $('adm-cbt-res-count').textContent = resList.length;
@@ -1369,69 +1847,54 @@
         <td class="py-1.5 px-2 font-bold">${esc(r.jenis)}</td>
         <td class="py-1.5 px-2 font-bold">${esc(r.nama)}</td>
         <td class="py-1.5 px-2">${r.benar}/${r.totalSoal}</td>
-        <td class="py-1.5 px-2 font-extrabold heading-accent">${r.nilai}</td>
-        <td class="py-1.5 px-2"><button type="button" onclick="resetCbtAttempt('${esc(r.jenis)}','${esc(r.nama)}')" class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-400 font-semibold">Reset</button></td>
-      </tr>`).join('') || '<tr><td colspan="6" class="py-4 text-center muted-text">Belum ada peserta yang submit.</td></tr>';
+        <td class="py-1.5 px-2 font-extrabold">${r.nilai}</td>
+        <td class="py-1.5 px-2"><button type="button" onclick="resetCbtAttempt('${esc(r.jenis)}','${esc(r.nama)}')" class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 font-bold">Reset</button></td>
+      </tr>`).join('') || '<tr><td colspan="6" class="py-4 text-center text-mut">Belum ada yang submit.</td></tr>';
   }
-
   function addCbtQuestion() {
     getActiveCbtArr().push({ id: '', pertanyaan: '', opsi: ['', '', '', ''], kunci: 0, aktif: true });
     renderAdminCbtPanel();
   }
   function addCbtOption(qIdx) {
     const arr = getActiveCbtArr()[qIdx].opsi;
-    if (arr.length >= 6) { showToast('Maksimal 6 opsi (A-F) per soal.'); return; }
-    arr.push('');
-    renderAdminCbtPanel();
+    if (arr.length >= 6) { showToast('Maksimal 6 opsi.'); return; }
+    arr.push(''); renderAdminCbtPanel();
   }
   function removeCbtOption(qIdx, oIdx) {
-    const q = getActiveCbtArr()[qIdx];
-    q.opsi.splice(oIdx, 1);
-    if (q.kunci >= q.opsi.length) q.kunci = 0;
-    renderAdminCbtPanel();
+    const q = getActiveCbtArr()[qIdx]; q.opsi.splice(oIdx, 1);
+    if (q.kunci >= q.opsi.length) q.kunci = 0; renderAdminCbtPanel();
   }
-
   async function saveAdminCbtConfig() {
     const res = await authCall({
-      action: 'adminSaveCbtConfig',
-      jenis: activeCbtType,
-      status: $('cbt-cfg-status').value,
-      judul: $('cbt-cfg-judul').value.trim(),
-      durasi: $('cbt-cfg-durasi').value,
-      skorMaks: $('cbt-cfg-skormaks').value,
-      acak: $('cbt-cfg-acak').checked ? 'YA' : 'TIDAK',
-      izinkanUlang: $('cbt-cfg-ulang').checked ? 'YA' : 'TIDAK'
+      action: 'adminSaveCbtConfig', jenis: activeCbtType, status: $('cbt-cfg-status').value,
+      judul: $('cbt-cfg-judul').value.trim(), durasi: $('cbt-cfg-durasi').value, skorMaks: $('cbt-cfg-skormaks').value,
+      acak: $('cbt-cfg-acak').checked ? 'YA' : 'TIDAK', izinkanUlang: $('cbt-cfg-ulang').checked ? 'YA' : 'TIDAK'
     });
     showToast(res.message);
     if (res.status === 'ok') { await loadAdminAll(); loadPublicOverview(true); }
   }
-
   async function saveAdminCbtQuestions() {
     const res = await authCall({ action: 'adminSaveCbtQuestions', jenis: activeCbtType, questions: getActiveCbtArr() });
     showToast(res.message);
     if (res.status === 'ok') await loadAdminAll();
   }
-
   async function resetCbtAttempt(jenis, nama) {
     if (!confirm(`Reset hasil ${jenis} untuk ${nama}?`)) return;
     const res = await authCall({ action: 'adminResetCbtAttempt', jenis, nama });
     showToast(res.message);
     if (res.status === 'ok') await loadAdminAll();
   }
-
   function openBulkImportModal() {
     openModal(
-      `Import Massal Soal ${activeCbtType} (Bisa sampai 100+ soal)`,
-      `<p class="muted-text">Tempel data dari <strong>Excel / Google Sheets</strong> (dipisahkan Tab) dengan format per baris:<br><code>Pertanyaan [TAB] Opsi A [TAB] Opsi B [TAB] Opsi C [TAB] Opsi D [TAB] Opsi E (opsional) [TAB] Kunci (A/B/C/D/E atau 1-5)</code></p>
-       <textarea id="bulk-cbt-text" rows="10" placeholder="Siapakah pendiri Muhammadiyah?\tKH. Ahmad Dahlan\tKH. Hasyim Asy'ari\tBuya Hamka\tJenderal Sudirman\tA" class="glass-textarea w-full rounded-xl p-3 text-xs font-mono"></textarea>
-       <label class="inline-flex items-center gap-2 font-semibold"><input type="checkbox" id="bulk-replace-check" class="accent-rose-500" /> Ganti seluruh soal lama (jika tidak dicentang, soal akan ditambahkan di akhir)</label>`,
-      `<button type="button" onclick="applyBulkImport()" class="cta-shimmer px-4 py-2 rounded-xl text-xs font-bold">Proses Import</button>`
+      `Import Massal Soal ${activeCbtType}`,
+      `<p class="text-mut">Tempel dari Excel/Sheets (dipisah Tab) per baris:<br><code>Pertanyaan [TAB] A [TAB] B [TAB] C [TAB] D [TAB] Kunci (A/B/C/D)</code></p>
+       <textarea id="bulk-cbt-text" rows="8" class="inp w-full rounded-xl p-3 text-xs font-mono"></textarea>
+       <label class="inline-flex items-center gap-2 font-bold"><input type="checkbox" id="bulk-replace-check" class="accent-rose-600" /> Ganti semua soal lama</label>`,
+      `<button type="button" onclick="applyBulkImport()" class="btn-primary px-4 py-2 rounded-xl text-xs font-bold">Impor</button>`
     );
   }
   function applyBulkImport() {
-    const raw = $('bulk-cbt-text').value.trim();
-    if (!raw) return;
-    const lines = raw.split(/\r?\n/).filter(l => l.trim());
+    const lines = $('bulk-cbt-text').value.trim().split(/\r?\n/).filter(l => l.trim());
     const parsed = [];
     lines.forEach(line => {
       const cols = line.split('\t').map(c => c.trim());
@@ -1440,160 +1903,101 @@
       const kunciRaw = cols[cols.length - 1].toUpperCase();
       const opsi = cols.slice(1, cols.length - 1).filter(Boolean);
       if (opsi.length < 2) return;
-      let kunci = 0;
-      if (/^[A-F]$/.test(kunciRaw)) kunci = kunciRaw.charCodeAt(0) - 65;
-      else if (/^[1-6]$/.test(kunciRaw)) kunci = parseInt(kunciRaw, 10) - 1;
+      let kunci = /^[A-F]$/.test(kunciRaw) ? kunciRaw.charCodeAt(0) - 65 : (/^[1-6]$/.test(kunciRaw) ? parseInt(kunciRaw, 10) - 1 : 0);
       if (kunci < 0 || kunci >= opsi.length) kunci = 0;
       parsed.push({ id: '', pertanyaan, opsi, kunci, aktif: true });
     });
-    if (!parsed.length) { showToast('Format baris tidak terbaca. Pastikan dipisah Tab dari Excel.'); return; }
+    if (!parsed.length) { showToast('Format tidak terbaca.'); return; }
     if ($('bulk-replace-check').checked) {
-      if (activeCbtType === 'PRE-TEST') adminState.cbtQuestions.preTest = parsed;
-      else adminState.cbtQuestions.postTest = parsed;
-    } else {
-      getActiveCbtArr().push(...parsed);
-    }
-    closeModal();
-    renderAdminCbtPanel();
-    showToast(`${parsed.length} soal diimpor ke editor. Jangan lupa klik "Simpan Daftar Soal".`);
+      if (activeCbtType === 'PRE-TEST') adminState.cbtQuestions.preTest = parsed; else adminState.cbtQuestions.postTest = parsed;
+    } else getActiveCbtArr().push(...parsed);
+    closeModal(); renderAdminCbtPanel();
+    showToast(`${parsed.length} soal ditambahkan. Klik Simpan Soal untuk menyimpan.`);
   }
 
-  /* ---------- ADMIN: QR CARDS, FACE PRECOMPUTE & PRESENSI ---------- */
+  /* ---------- ADMIN: QR, FACE & PRESENSI ---------- */
   function openQrPrintOverlay() {
     const list = (adminState && adminState.participants) || publicData.final || [];
     $('qr-cards-container').innerHTML = list.map(p => {
-      const qr = qrcode(0, 'M');
-      qr.addData(p.nama);
-      qr.make();
-      return `<div class="qr-card">
-        <div>${qr.createSvgTag(3, 2)}</div>
-        <div>
-          <div style="font-size:10px;font-weight:800;color:#4338ca;text-transform:uppercase">Baitul Arqam 2026 • Kelompok ${p.kelompok}</div>
-          <div style="font-size:14px;font-weight:800;margin:2px 0">${esc(p.nama)}</div>
-          <div style="font-size:10px;color:#475569">No. Peserta #${p.no}</div>
-        </div>
-      </div>`;
+      const qr = qrcode(0, 'M'); qr.addData(p.nama); qr.make();
+      return `<div class="qr-card"><div>${qr.createSvgTag(3, 2)}</div><div>
+        <div style="font-size:10px;font-weight:800;color:#047857;text-transform:uppercase">Baitul Arqam 2026 • Kelompok ${p.kelompok}</div>
+        <div style="font-size:14px;font-weight:800;margin:2px 0">${esc(p.nama)}</div>
+        <div style="font-size:10px;color:#475569">No. #${p.no}</div></div></div>`;
     }).join('');
     $('qr-print-overlay').classList.remove('hidden');
-  }
-
-  async function loadScriptOnce(src) {
-    if (window.faceapi) return;
-    await new Promise((resolve, reject) => {
-      const s = document.createElement('script');
-      s.src = src;
-      s.onload = resolve;
-      s.onerror = () => reject(new Error('Gagal memuat library Face Recognition.'));
-      document.head.appendChild(s);
-    });
   }
 
   async function runFacePrecompute() {
     const btn = $('btn-precompute-face');
     const st = $('face-precompute-status');
     const log = $('face-precompute-log');
-    btn.disabled = true;
-    log.classList.remove('hidden');
-    log.innerHTML = '';
-
+    btn.disabled = true; log.classList.remove('hidden'); log.innerHTML = '';
     try {
-      st.textContent = 'Memuat model AI pengenal wajah...';
-      await loadScriptOnce('https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.14/dist/face-api.js');
+      st.textContent = 'Memuat model AI...';
+      if (!window.faceapi) {
+        await new Promise((res, rej) => {
+          const s = document.createElement('script');
+          s.src = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.14/dist/face-api.js';
+          s.onload = res; s.onerror = rej; document.head.appendChild(s);
+        });
+      }
       await Promise.all([
         faceapi.nets.tinyFaceDetector.loadFromUri(FACE_MODEL_URL),
         faceapi.nets.faceLandmark68Net.loadFromUri(FACE_MODEL_URL),
         faceapi.nets.faceRecognitionNet.loadFromUri(FACE_MODEL_URL)
       ]);
-
-      let offset = 0;
-      const limit = 5;
-      let total = 1;
-      let okCount = 0;
-
+      let offset = 0, limit = 5, total = 1, okCount = 0;
       while (offset < total) {
-        st.textContent = `Mengunduh & memproses foto ${offset + 1}...`;
+        st.textContent = `Memproses ${offset + 1}...`;
         const batch = await authCall({ action: 'adminGetPhotoBatchForFace', offset, limit });
         total = batch.total || 0;
         const entries = [];
-
         for (const item of (batch.items || [])) {
-          if (!item.dataUrl) {
-            log.innerHTML += `<div class="text-amber-400">• ${esc(item.nama)}: Foto tidak ditemukan di Drive</div>`;
-            continue;
-          }
+          if (!item.dataUrl) { log.innerHTML += `<div>• ${esc(item.nama)}: Foto tidak ada</div>`; continue; }
           try {
-            const img = await new Promise((res, rej) => {
-              const i = new Image();
-              i.onload = () => res(i);
-              i.onerror = rej;
-              i.src = item.dataUrl;
-            });
-            const det = await faceapi.detectSingleFace(img, new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.35 }))
-              .withFaceLandmarks()
-              .withFaceDescriptor();
+            const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = item.dataUrl; });
+            const det = await faceapi.detectSingleFace(img, new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.35 })).withFaceLandmarks().withFaceDescriptor();
             if (det && det.descriptor) {
               entries.push({ nama: item.nama, descriptor: Array.from(det.descriptor).map(v => Math.round(v * 10000) / 10000) });
-              okCount++;
-              log.innerHTML += `<div class="text-emerald-400">✓ ${esc(item.nama)}: Wajah terdeteksi</div>`;
-            } else {
-              log.innerHTML += `<div class="text-rose-400">× ${esc(item.nama)}: Wajah tidak terdeteksi di foto</div>`;
-            }
-          } catch (e) {
-            log.innerHTML += `<div class="text-rose-400">× ${esc(item.nama)}: Error proses gambar</div>`;
-          }
+              okCount++; log.innerHTML += `<div class="text-emerald-700">✓ ${esc(item.nama)}</div>`;
+            } else log.innerHTML += `<div class="text-rose-600">× ${esc(item.nama)}: Wajah tak terdeteksi</div>`;
+          } catch (e) {}
         }
-        if (entries.length) {
-          await authCall({ action: 'adminSaveFaceDescriptors', entries });
-        }
-        offset += limit;
-        log.scrollTop = log.scrollHeight;
+        if (entries.length) await authCall({ action: 'adminSaveFaceDescriptors', entries });
+        offset += limit; log.scrollTop = log.scrollHeight;
       }
-      st.textContent = `Selesai! ${okCount} wajah siap untuk Scan Muka.`;
-      showToast(`Selesai memproses ${okCount} data wajah.`);
-    } catch (err) {
-      st.textContent = 'Gagal: ' + err.message;
-      showToast(err.message);
-    } finally {
-      btn.disabled = false;
-    }
+      st.textContent = `Selesai (${okCount} wajah)`;
+    } catch (err) { st.textContent = 'Gagal: ' + err.message; }
+    finally { btn.disabled = false; }
   }
 
   function renderAdminBarcodeLogs() {
     const logs = (adminState && adminState.recentBarcodes) || [];
     $('adm-barcode-log-box').innerHTML = logs.length ? `
       <table class="w-full text-left border-collapse">
-        <thead><tr class="border-b border-slate-400/25 heading-accent"><th class="py-2 px-2">Waktu Catat</th><th class="py-2 px-2">Nama Peserta</th><th class="py-2 px-2">Tanggal</th><th class="py-2 px-2">Jam</th><th class="py-2 px-2">Mode</th><th class="py-2 px-2">Petugas</th></tr></thead>
-        <tbody class="divide-y divide-slate-400/15">
-          ${logs.map(l => `<tr><td class="py-1.5 px-2">${esc(l.timestamp)}</td><td class="py-1.5 px-2 font-bold">${esc(l.nama)}</td><td class="py-1.5 px-2">${esc(l.tanggal)}</td><td class="py-1.5 px-2">${esc(l.waktu)}</td><td class="py-1.5 px-2">${esc(l.mode)}</td><td class="py-1.5 px-2">${esc(l.scannerNama || l.scannerUser)}</td></tr>`).join('')}
-        </tbody>
-      </table>` : '<p class="muted-text">Belum ada aktivitas scan presensi.</p>';
+        <thead><tr class="border-b text-mut" style="border-color:var(--border-main)"><th class="py-2 px-2">Waktu</th><th class="py-2 px-2">Peserta</th><th class="py-2 px-2">Tanggal</th><th class="py-2 px-2">Jam</th><th class="py-2 px-2">Mode</th><th class="py-2 px-2">Petugas</th></tr></thead>
+        <tbody class="divide-y divide-slate-200 dark:divide-slate-800">${logs.map(l => `<tr><td class="py-1.5 px-2">${esc(l.timestamp)}</td><td class="py-1.5 px-2 font-bold">${esc(l.nama)}</td><td class="py-1.5 px-2">${esc(l.tanggal)}</td><td class="py-1.5 px-2">${esc(l.waktu)}</td><td class="py-1.5 px-2">${esc(l.mode)}</td><td class="py-1.5 px-2">${esc(l.scannerNama || l.scannerUser)}</td></tr>`).join('')}</tbody>
+      </table>` : '<p class="text-mut">Belum ada log scan.</p>';
   }
-
   async function loadPresensiRecap(tgl) {
-    try {
-      const res = await authCall({ action: 'adminGetPresensiRecap', tanggal: tgl });
-      if (res.status !== 'ok') { showToast(res.message); return; }
-      $('adm-barcode-log-box').innerHTML = `
-        <div class="font-bold sub-accent pb-2">${esc(res.sheet)}</div>
-        <table class="w-full text-left border-collapse text-[11px]">
-          <thead><tr class="border-b border-slate-400/25 heading-accent"><th class="py-1.5 px-2">Nama</th>${res.headers.map(h=>`<th class="py-1.5 px-2">${esc(h)}</th>`).join('')}</tr></thead>
-          <tbody class="divide-y divide-slate-400/15">
-            ${res.rows.map(r => `<tr><td class="py-1.5 px-2 font-bold">${esc(r.nama)}</td>${r.cells.map(c=>`<td class="py-1.5 px-2">${esc(c)}</td>`).join('')}</tr>`).join('')}
-          </tbody>
-        </table>`;
-    } catch (err) { showToast(err.message); }
+    const res = await authCall({ action: 'adminGetPresensiRecap', tanggal: tgl });
+    if (res.status !== 'ok') { showToast(res.message); return; }
+    $('adm-barcode-log-box').innerHTML = `<div class="font-bold pb-2">${esc(res.sheet)}</div><table class="w-full text-left border-collapse text-[11px]"><thead><tr class="border-b" style="border-color:var(--border-main)"><th class="py-1.5 px-2">Nama</th>${res.headers.map(h=>`<th class="py-1.5 px-2">${esc(h)}</th>`).join('')}</tr></thead><tbody class="divide-y divide-slate-200 dark:divide-slate-800">${res.rows.map(r => `<tr><td class="py-1.5 px-2 font-bold">${esc(r.nama)}</td>${r.cells.map(c=>`<td class="py-1.5 px-2">${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
   }
 
   /* ---------- INIT ---------- */
   (function init() {
-    if (localStorage.getItem(STORAGE_THEME_KEY) === 'light') {
-      document.documentElement.classList.remove('dark');
-      $('theme-label').textContent = 'Mode Gelap';
+    applyTheme(localStorage.getItem(STORAGE_THEME_KEY) === 'dark');
+    const ui = getUiState();
+    if (ui.finalSearch) $('final-search').value = ui.finalSearch;
+    if (ui.finalKel) $('final-filter-kel').value = ui.finalKel;
+
+    const auth = getAuth();
+    if (auth && auth.user) {
+      applyLoggedInUser(auth.user, false);
     }
-    try {
-      const savedUser = sessionStorage.getItem(SESSION_USER_KEY);
-      if (savedUser && getToken()) applyLoggedInUser(JSON.parse(savedUser));
-    } catch (e) {}
+    switchTab(ui.tab || 'dashboard', false);
     loadPublicOverview(true);
   })();
 </script>
