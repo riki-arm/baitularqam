@@ -526,7 +526,17 @@
                   <option value="Nonaktif">Nonaktif</option>
                 </select>
               </div>
-              <button type="button" onclick="saveAdminAccount()" class="btn-primary w-full py-2.5 rounded-xl text-xs font-bold">Simpan Akun</button>
+              <div class="subcard rounded-xl p-2.5 flex items-center gap-3">
+                <img id="acc-photo-preview" src="" class="hidden w-11 h-11 rounded-xl object-cover border border-slate-300 shrink-0" />
+                <div class="flex-1 min-w-0">
+                  <label class="btn-secondary inline-block px-3 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer">
+                    Pilih Foto Akun
+                    <input type="file" id="acc-photo-input" accept="image/*" class="hidden" onchange="onAccountPhotoPick(event)" />
+                  </label>
+                  <div id="acc-photo-status" class="text-[11px] text-mut mt-1">Opsional (tampil di aplikasi)</div>
+                </div>
+              </div>
+              <button type="button" id="acc-save-btn" onclick="saveAdminAccount()" class="btn-primary w-full py-2.5 rounded-xl text-xs font-bold">Simpan Akun</button>
               <p id="scanner-quota-info" class="text-xs font-bold text-amber-700 dark:text-amber-400"></p>
             </div>
 
@@ -723,7 +733,17 @@
   let insState = null;
   let akadState = null;
   let profileNewPhotoBase64 = '';
+  let accNewPhotoBase64 = '';
   let akadDraftScores = {};
+
+  function driveImgFallback(img) {
+    if (!img || img.dataset.fbDone) return;
+    img.dataset.fbDone = '1';
+    const m = String(img.src || '').match(/\/d\/([a-zA-Z0-9_-]+)/);
+    if (m && m[1]) {
+      img.src = 'https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w400';
+    }
+  }
 
   function $(id) { return document.getElementById(id); }
   function esc(s) {
@@ -904,17 +924,34 @@
       <div class="flex justify-between"><span>PRE-TEST:</span><strong class="${pre.status==='BUKA'?'text-emerald-700 dark:text-emerald-400':'text-amber-700 dark:text-amber-400'}">${esc(pre.status || 'TUTUP')}</strong></div>
       <div class="flex justify-between"><span>POST-TEST:</span><strong class="${post.status==='BUKA'?'text-emerald-700 dark:text-emerald-400':'text-amber-700 dark:text-amber-400'}">${esc(post.status || 'TUTUP')}</strong></div>`;
 
+    const adm = publicData.adminProfile;
     const insList = publicData.instructors || [];
-    $('dash-instructors-grid').innerHTML = insList.map(ins => `
+    const cards = [];
+    if (adm && adm.nama) {
+      cards.push(`
+      <div class="subcard rounded-xl p-3 flex items-center gap-3 border-l-4 border-l-amber-600">
+        ${adm.fotoUrl
+          ? `<img src="${esc(adm.fotoUrl)}" onerror="driveImgFallback(this)" alt="${esc(adm.nama)}" class="w-11 h-11 rounded-xl object-cover border border-slate-200 dark:border-slate-700 shrink-0" />`
+          : `<div class="w-11 h-11 rounded-xl bg-amber-700 text-white flex items-center justify-center font-extrabold text-sm shrink-0">${esc((adm.nama||'A').slice(0,2).toUpperCase())}</div>`}
+        <div class="min-w-0">
+          <div class="text-xs font-extrabold truncate">${esc(adm.nama)}</div>
+          <div class="text-[11px] font-bold text-amber-700 dark:text-amber-400">Admin Utama</div>
+        </div>
+      </div>`);
+    }
+    insList.forEach(ins => {
+      cards.push(`
       <div class="subcard rounded-xl p-3 flex items-center gap-3">
         ${ins.fotoUrl
-          ? `<img src="${esc(ins.fotoUrl)}" alt="${esc(ins.nama)}" class="w-11 h-11 rounded-xl object-cover border border-slate-200 dark:border-slate-700 shrink-0" />`
+          ? `<img src="${esc(ins.fotoUrl)}" onerror="driveImgFallback(this)" alt="${esc(ins.nama)}" class="w-11 h-11 rounded-xl object-cover border border-slate-200 dark:border-slate-700 shrink-0" />`
           : `<div class="w-11 h-11 rounded-xl bg-emerald-700 text-white flex items-center justify-center font-extrabold text-sm shrink-0">${esc((ins.nama||'I').slice(0,2).toUpperCase())}</div>`}
         <div class="min-w-0">
           <div class="text-xs font-extrabold truncate">${esc(ins.nama)}</div>
           <div class="text-[11px] text-mut">Instruktur Kelompok ${esc(ins.kelompok || '-')}</div>
         </div>
-      </div>`).join('') || '<p class="text-xs text-mut">Memuat daftar instruktur...</p>';
+      </div>`);
+    });
+    $('dash-instructors-grid').innerHTML = cards.length ? cards.join('') : '<p class="text-xs text-mut">Memuat daftar pengurus...</p>';
   }
 
   function onFinalFilterChange() {
@@ -1048,6 +1085,10 @@
     $('ws-user-initials').textContent = (user.nama || 'U').slice(0, 2).toUpperCase();
 
     if (user.fotoUrl) {
+      $('header-avatar').dataset.fbDone = '';
+      $('ws-user-photo').dataset.fbDone = '';
+      $('header-avatar').onerror = function () { driveImgFallback(this); };
+      $('ws-user-photo').onerror = function () { driveImgFallback(this); };
       $('header-avatar').src = user.fotoUrl;
       $('header-avatar').classList.remove('hidden');
       $('header-avatar-fallback').classList.add('hidden');
@@ -1145,7 +1186,7 @@
     openModal(
       'Edit Profil & Foto',
       `<div class="flex items-center gap-4">
-         <img id="prof-preview" src="${esc(previewSrc)}" class="${previewSrc?'':'hidden'} w-16 h-16 rounded-2xl object-cover border border-slate-300 shrink-0" />
+         <img id="prof-preview" src="${esc(previewSrc)}" onerror="driveImgFallback(this)" class="${previewSrc?'':'hidden'} w-16 h-16 rounded-2xl object-cover border border-slate-300 shrink-0" />
          <label class="btn-secondary px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer">
            Pilih / Ganti Foto Profil
            <input type="file" accept="image/*" class="hidden" onchange="onProfilePhotoPick(event)" />
@@ -1170,17 +1211,25 @@
   async function onProfilePhotoPick(e) {
     const file = e.target.files && e.target.files[0];
     if (!file) return;
+    const btn = $('prof-save-btn');
+    if (btn) { btn.disabled = true; btn.textContent = 'Memproses foto...'; }
     try {
       profileNewPhotoBase64 = await compressProfileImg(file);
       const img = $('prof-preview');
       img.src = profileNewPhotoBase64;
       img.classList.remove('hidden');
-    } catch (err) { showToast('Gagal memproses foto.'); }
+      showToast('Foto siap diunggah. Klik "Simpan Profil" untuk menyimpan.');
+    } catch (err) {
+      profileNewPhotoBase64 = '';
+      showToast('Gagal memproses foto. Pastikan format gambar JPG/PNG.');
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = 'Simpan Profil'; }
+    }
   }
 
   async function saveMyProfile() {
     const btn = $('prof-save-btn');
-    btn.disabled = true; btn.textContent = 'Menyimpan...';
+    btn.disabled = true; btn.textContent = 'Menyimpan ke Drive & Sheets...';
     try {
       const res = await authCall({
         action: 'updateMyProfile',
@@ -1194,8 +1243,12 @@
         saveAuth(auth.token, res.user);
         currentUser = res.user;
         updateProfileDisplays(res.user);
-        closeModal();
-        showToast(res.message);
+        if (res.photoSaved === false) {
+          showToast('PERINGATAN: ' + (res.photoError || res.message));
+        } else {
+          closeModal();
+          showToast(res.message);
+        }
         loadPublicOverview(true);
       } else {
         showToast(res.message || 'Gagal menyimpan profil.');
@@ -1632,7 +1685,33 @@
     $('acc-password').value = '';
     $('acc-kelompok').value = '';
     $('acc-status').value = 'Aktif';
+    accNewPhotoBase64 = '';
+    if ($('acc-photo-input')) $('acc-photo-input').value = '';
+    if ($('acc-photo-preview')) { $('acc-photo-preview').src = ''; $('acc-photo-preview').classList.add('hidden'); }
+    if ($('acc-photo-status')) $('acc-photo-status').textContent = 'Opsional (tampil di aplikasi)';
     onAccRoleChange();
+  }
+
+  async function onAccountPhotoPick(e) {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const st = $('acc-photo-status');
+    const btn = $('acc-save-btn');
+    if (st) st.textContent = 'Memproses foto...';
+    if (btn) btn.disabled = true;
+    try {
+      accNewPhotoBase64 = await compressProfileImg(file);
+      const prev = $('acc-photo-preview');
+      prev.src = accNewPhotoBase64;
+      prev.classList.remove('hidden');
+      if (st) st.textContent = 'Foto siap diunggah ✓';
+    } catch (err) {
+      accNewPhotoBase64 = '';
+      if (st) st.textContent = 'Gagal memproses foto';
+      showToast('Gagal memproses foto.');
+    } finally {
+      if (btn) btn.disabled = false;
+    }
   }
 
   function renderAdminAccounts() {
@@ -1650,7 +1729,7 @@
       return `<div class="subcard rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
         <div class="flex items-center gap-2.5 min-w-0">
           ${a.fotoUrl
-            ? `<img src="${esc(a.fotoUrl)}" class="w-9 h-9 rounded-xl object-cover shrink-0" />`
+            ? `<img src="${esc(a.fotoUrl)}" onerror="driveImgFallback(this)" class="w-9 h-9 rounded-xl object-cover shrink-0" />`
             : `<div class="w-9 h-9 rounded-xl bg-emerald-700 text-white flex items-center justify-center font-bold text-xs shrink-0">${esc((a.nama||'A').slice(0,2).toUpperCase())}</div>`}
           <div class="min-w-0">
             <div class="font-extrabold truncate">${esc(a.nama)} <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-700 ml-1">${esc(a.role)}</span></div>
@@ -1678,12 +1757,27 @@
     $('acc-password').value = a.password;
     $('acc-kelompok').value = a.kelompok;
     $('acc-status').value = a.status;
+    accNewPhotoBase64 = '';
+    if ($('acc-photo-input')) $('acc-photo-input').value = '';
+    const prev = $('acc-photo-preview');
+    if (a.fotoUrl && prev) {
+      prev.dataset.fbDone = '';
+      prev.onerror = function () { driveImgFallback(this); };
+      prev.src = a.fotoUrl;
+      prev.classList.remove('hidden');
+      if ($('acc-photo-status')) $('acc-photo-status').textContent = 'Foto sudah ada (pilih file untuk ganti)';
+    } else if (prev) {
+      prev.src = ''; prev.classList.add('hidden');
+      if ($('acc-photo-status')) $('acc-photo-status').textContent = 'Belum ada foto';
+    }
     onAccRoleChange();
   }
 
   async function saveAdminAccount() {
     const editId = $('acc-id').value;
     const existing = editId ? (adminState.accounts || []).find(x => x.id === editId) : null;
+    const btn = $('acc-save-btn');
+    if (btn) { btn.disabled = true; btn.textContent = 'Menyimpan...'; }
     try {
       const res = await authCall({
         action: 'adminSaveAccount',
@@ -1694,11 +1788,13 @@
         password: $('acc-password').value.trim(),
         kelompok: $('acc-kelompok').value.trim(),
         peserta: existing ? existing.peserta : [],
-        status: $('acc-status').value
+        status: $('acc-status').value,
+        photoBase64: accNewPhotoBase64
       });
       showToast(res.message);
       if (res.status === 'ok') { resetAccountForm(); await loadAdminAll(); loadPublicOverview(true); }
     } catch (err) { showToast(err.message); }
+    finally { if (btn) { btn.disabled = false; btn.textContent = 'Simpan Akun'; } }
   }
 
   async function deleteAccount(id) {
