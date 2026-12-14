@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Scanner Presensi — Baitul Arqam 2026</title>
+  <link id="dynamic-favicon" rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23047857'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='20' font-family='sans-serif' font-weight='bold'%3EQR%3C/text%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -24,9 +25,12 @@
 <body class="min-h-screen pb-8">
   <header class="sticky top-0 z-30 card border-x-0 border-t-0 rounded-none">
     <div class="max-w-xl mx-auto px-3 h-14 flex items-center justify-between gap-2">
-      <div class="min-w-0">
-        <div class="text-[10px] font-bold uppercase text-emerald-700 dark:text-emerald-400">Presensi 21–23 Des 2026</div>
-        <h1 class="text-sm font-extrabold truncate">Scanner Barcode &amp; Wajah</h1>
+      <div class="flex items-center gap-2 min-w-0">
+        <img id="sc-logo" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23047857'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='20' font-family='sans-serif' font-weight='bold'%3EQR%3C/text%3E%3C/svg%3E" class="w-8 h-8 rounded-lg object-cover border border-slate-200 dark:border-slate-700 shrink-0" />
+        <div class="min-w-0">
+          <div id="sc-brand-title" class="text-[10px] font-bold uppercase text-emerald-700 dark:text-emerald-400 truncate">Presensi 21–23 Des 2026</div>
+          <h1 class="text-sm font-extrabold truncate">Scanner Barcode &amp; Wajah</h1>
+        </div>
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
         <button type="button" onclick="toggleTheme()" class="btn-secondary px-2.5 py-1.5 rounded-xl text-xs font-bold"><span id="theme-icon">☾</span></button>
@@ -51,7 +55,10 @@
         </div>
         <div>
           <label class="block text-xs font-bold mb-1">PIN / Password</label>
-          <input type="password" id="sc-pin" onkeydown="if(event.key==='Enter') activateScanner()" placeholder="Masukkan PIN..." class="inp w-full rounded-xl px-3.5 py-3 text-sm" />
+          <div class="relative">
+            <input type="password" id="sc-pin" onkeydown="if(event.key==='Enter') activateScanner()" placeholder="Masukkan PIN..." class="inp w-full rounded-xl pl-3.5 pr-16 py-3 text-sm" />
+            <button type="button" onclick="togglePwdVis('sc-pin', this)" class="absolute right-2 top-1/2 -translate-y-1/2 btn-secondary px-2.5 py-1 rounded-lg text-[11px] font-bold">Lihat</button>
+          </div>
         </div>
         <div class="text-[11px] text-mut">Device ID: <code id="sc-device-id-label"></code></div>
         <button type="button" id="sc-activate-btn" onclick="activateScanner()" class="btn-primary w-full py-3 rounded-xl text-sm font-bold">Aktifkan &amp; Mulai Scan</button>
@@ -367,9 +374,31 @@
       $('sc-clock').textContent = wib.toTimeString().slice(0, 8) + ' WIB';
     }, 1000);
 
+    function togglePwdVis(id, btn) {
+      const inp = $(id); if (!inp) return;
+      const show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password';
+      if (btn) btn.textContent = show ? 'Tutup' : 'Lihat';
+    }
+
+    async function loadScannerBranding() {
+      try {
+        const res = await apiCall({ action: 'publicOverview' });
+        if (res.status !== 'ok') return;
+        const cfg = res.appConfig || {};
+        if (cfg.title) { document.title = 'Scanner — ' + cfg.title; $('sc-brand-title').textContent = cfg.title; }
+        const logoUrl = cfg.logoUrl || res.logoDataUrl;
+        if (logoUrl) {
+          $('sc-logo').src = logoUrl;
+          const fav = $('dynamic-favicon'); fav.removeAttribute('type'); fav.href = logoUrl;
+        }
+      } catch (e) {}
+    }
+
     (function init() {
       applyTheme(localStorage.getItem(STORAGE_THEME_KEY) === 'dark');
       $('sc-device-id-label').textContent = getDeviceId();
+      loadScannerBranding();
       try {
         const tok = getToken(), u = JSON.parse(localStorage.getItem(SC_USER_KEY) || 'null');
         if (tok && u) enterWorkspace(u);
