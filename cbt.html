@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>CBT Pre-Test &amp; Post-Test — Baitul Arqam 2026</title>
+  <link id="dynamic-favicon" rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23047857'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='20' font-family='sans-serif' font-weight='bold'%3ECBT%3C/text%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script>tailwind.config = { darkMode: 'class' };</script>
@@ -36,7 +37,7 @@
       <div class="flex items-center gap-2.5 min-w-0">
         <img id="cbt-logo" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23047857'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='20' font-family='sans-serif' font-weight='bold'%3ECBT%3C/text%3E%3C/svg%3E" class="w-8 h-8 rounded-lg object-cover border border-slate-200 dark:border-slate-700 shrink-0" />
         <div class="min-w-0">
-          <div class="text-[10px] font-bold uppercase text-emerald-700 dark:text-emerald-400">Baitul Arqam 2026</div>
+          <div id="cbt-brand-title" class="text-[10px] font-bold uppercase text-emerald-700 dark:text-emerald-400 truncate">Baitul Arqam 2026</div>
           <h1 class="text-sm font-extrabold truncate">CBT Pre-Test &amp; Post-Test</h1>
         </div>
       </div>
@@ -205,7 +206,16 @@
       try {
         const res = await apiCall({ action: 'publicOverview' });
         if (res.status !== 'ok') return;
-        if (res.logoDataUrl) $('cbt-logo').src = res.logoDataUrl;
+        const cfg = res.appConfig || {};
+        if (cfg.title) {
+          document.title = 'CBT — ' + cfg.title;
+          $('cbt-brand-title').textContent = cfg.title;
+        }
+        const logoUrl = cfg.logoUrl || res.logoDataUrl;
+        if (logoUrl) {
+          $('cbt-logo').src = logoUrl;
+          const fav = $('dynamic-favicon'); fav.removeAttribute('type'); fav.href = logoUrl;
+        }
         allParticipants = res.final || [];
         filterParticipantSelect();
 
