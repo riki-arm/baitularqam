@@ -110,22 +110,33 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    /* Print QR */
-    #qr-print-overlay {
+    /* Print QR & Laporan */
+    #qr-print-overlay, #report-print-overlay {
       position: fixed; inset: 0; z-index: 65; overflow: auto; background: #E2E8F0; color: #0F172A; padding: 0 12px 32px;
     }
-    #qr-print-overlay.hidden { display: none; }
+    #qr-print-overlay.hidden, #report-print-overlay.hidden { display: none; }
     .qr-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8mm; max-width: 190mm; margin: 16px auto; }
     .qr-card {
       background: #fff; border: 1.5px solid #1E293B; border-radius: 10px; padding: 10px 14px;
       display: flex; align-items: center; gap: 12px; break-inside: avoid; page-break-inside: avoid;
     }
-    @media (max-width: 640px) { .qr-grid { grid-template-columns: 1fr; } }
+    .rep-paper {
+      background: #fff; color: #0F172A; max-width: 210mm; margin: 16px auto; padding: 14mm 15mm;
+      border-radius: 8px; box-shadow: 0 4px 20px rgba(15, 23, 42, 0.12); font-size: 11px; line-height: 1.4;
+    }
+    .rep-sec { margin-top: 14px; break-inside: auto; }
+    .rep-sec h3 { font-size: 13px; font-weight: 800; color: #065F46; border-bottom: 1.5px solid #047857; padding-bottom: 3px; margin-bottom: 8px; }
+    .rep-tbl { width: 100%; border-collapse: collapse; font-size: 10px; margin-bottom: 10px; }
+    .rep-tbl th, .rep-tbl td { border: 1px solid #CBD5E1; padding: 4px 6px; text-align: left; }
+    .rep-tbl th { background: #F1F5F9; font-weight: 700; }
+    .rep-tbl tr { break-inside: avoid; page-break-inside: avoid; }
+    @media (max-width: 640px) { .qr-grid { grid-template-columns: 1fr; } .rep-paper { padding: 12px; } }
     @media print {
       body > #app-shell, #toast-box, #modal-backdrop, #mobile-bottom-nav { display: none !important; }
-      #qr-print-overlay { position: static !important; background: #fff !important; padding: 0 !important; }
+      #qr-print-overlay, #report-print-overlay { position: static !important; background: #fff !important; padding: 0 !important; }
       .no-print { display: none !important; }
       .qr-grid { grid-template-columns: repeat(2, 1fr); max-width: 100%; margin: 0; gap: 6mm; }
+      .rep-paper { max-width: 100%; margin: 0; padding: 8mm; box-shadow: none !important; border-radius: 0; }
       * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     }
   </style>
@@ -139,8 +150,8 @@
       <div class="flex items-center gap-2.5 min-w-0">
         <img id="brand-logo-img" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23047857'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='22' font-family='sans-serif' font-weight='bold'%3EBA%3C/text%3E%3C/svg%3E" alt="Logo" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl object-cover border border-slate-200 dark:border-slate-700 shrink-0" />
         <div class="min-w-0">
-          <div class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 truncate">PPDA Garut • 21–23 Des 2026</div>
-          <h1 class="text-sm sm:text-base font-extrabold leading-tight truncate">Baitul Arqam 2026</h1>
+          <div id="brand-subtitle" class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 truncate">PPDA Garut • 21–23 Des 2026</div>
+          <h1 id="brand-title" class="text-sm sm:text-base font-extrabold leading-tight truncate">Baitul Arqam 2026</h1>
         </div>
       </div>
 
@@ -243,7 +254,10 @@
             <h2 class="text-base font-extrabold">Final &amp; Peringkat Peserta</h2>
             <p class="text-xs text-mut">Diurutkan otomatis dari total poin tertinggi (#1 dan seterusnya)</p>
           </div>
-          <button type="button" onclick="loadPublicOverview(false)" class="btn-secondary self-start sm:self-auto px-3 py-1.5 rounded-xl text-xs font-bold">Segarkan Nilai</button>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="printPublicFinal()" class="btn-secondary px-3 py-1.5 rounded-xl text-xs font-bold">Cetak / PDF</button>
+            <button type="button" onclick="loadPublicOverview(false)" class="btn-secondary px-3 py-1.5 rounded-xl text-xs font-bold">Segarkan Nilai</button>
+          </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
           <input type="text" id="final-search" oninput="onFinalFilterChange()" placeholder="Cari nama, tutor, atau level..." class="inp rounded-xl px-3.5 py-2.5 text-xs sm:col-span-2" />
@@ -321,7 +335,10 @@
           </div>
           <div>
             <label for="login-password" class="block text-xs font-bold mb-1">Password</label>
-            <input type="password" id="login-password" autocomplete="current-password" onkeydown="if(event.key==='Enter') doLogin()" placeholder="Masukkan password..." class="inp w-full rounded-xl px-3.5 py-3 text-sm" />
+            <div class="relative">
+              <input type="password" id="login-password" autocomplete="current-password" onkeydown="if(event.key==='Enter') doLogin()" placeholder="Masukkan password..." class="inp w-full rounded-xl pl-3.5 pr-16 py-3 text-sm" />
+              <button type="button" onclick="togglePwdVis('login-password', this)" class="absolute right-2 top-1/2 -translate-y-1/2 btn-secondary px-2.5 py-1 rounded-lg text-[11px] font-bold">Lihat</button>
+            </div>
           </div>
           <button type="button" id="login-submit-btn" onclick="doLogin()" class="btn-primary w-full py-3 rounded-xl text-sm font-bold">Masuk ke Portal</button>
         </div>
@@ -478,10 +495,12 @@
         <!-- ==================== WORKSPACE: ADMIN ==================== -->
         <div id="ws-admin" class="hidden space-y-4">
           <div class="card rounded-2xl p-1.5 flex gap-1 overflow-x-auto no-scrollbar">
-            <button type="button" onclick="switchAdminTab('akun')" id="adm-tab-akun" class="px-3.5 py-2 rounded-xl text-xs font-bold shrink-0">Akun &amp; Penugasan</button>
-            <button type="button" onclick="switchAdminTab('akad')" id="adm-tab-akad" class="px-3.5 py-2 rounded-xl text-xs font-semibold shrink-0">Soal Akad Amanah</button>
-            <button type="button" onclick="switchAdminTab('cbt')" id="adm-tab-cbt" class="px-3.5 py-2 rounded-xl text-xs font-semibold shrink-0">CBT Pre/Post-Test</button>
-            <button type="button" onclick="switchAdminTab('scanner')" id="adm-tab-scanner" class="px-3.5 py-2 rounded-xl text-xs font-semibold shrink-0">QR, Wajah, Presensi &amp; API</button>
+            <button type="button" onclick="switchAdminTab('akun')" id="adm-tab-akun" class="px-3.5 py-2 rounded-xl text-xs font-bold shrink-0">Akun</button>
+            <button type="button" onclick="switchAdminTab('peserta')" id="adm-tab-peserta" class="px-3.5 py-2 rounded-xl text-xs font-semibold shrink-0">Peserta &amp; Nilai</button>
+            <button type="button" onclick="switchAdminTab('akad')" id="adm-tab-akad" class="px-3.5 py-2 rounded-xl text-xs font-semibold shrink-0">Soal Akad</button>
+            <button type="button" onclick="switchAdminTab('cbt')" id="adm-tab-cbt" class="px-3.5 py-2 rounded-xl text-xs font-semibold shrink-0">Soal CBT</button>
+            <button type="button" onclick="switchAdminTab('rundown')" id="adm-tab-rundown" class="px-3.5 py-2 rounded-xl text-xs font-semibold shrink-0">Rundown</button>
+            <button type="button" onclick="switchAdminTab('scanner')" id="adm-tab-scanner" class="px-3.5 py-2 rounded-xl text-xs font-semibold shrink-0">Aplikasi, QR &amp; Laporan</button>
           </div>
 
           <!-- ADMIN TAB 1: AKUN -->
@@ -512,7 +531,10 @@
                 </div>
                 <div>
                   <label class="block text-xs font-bold mb-1">Password / PIN</label>
-                  <input type="text" id="acc-password" placeholder="BA2026" class="inp w-full rounded-xl px-3 py-2.5 text-xs" />
+                  <div class="relative">
+                    <input type="password" id="acc-password" placeholder="BA2026" class="inp w-full rounded-xl pl-3 pr-14 py-2.5 text-xs" />
+                    <button type="button" onclick="togglePwdVis('acc-password', this)" class="absolute right-1.5 top-1/2 -translate-y-1/2 btn-secondary px-2 py-0.5 rounded text-[10px] font-bold">Lihat</button>
+                  </div>
                 </div>
               </div>
               <div id="acc-kelompok-wrap" class="hidden">
@@ -546,6 +568,45 @@
                 <button type="button" onclick="quickCreate10Scanners()" class="btn-secondary px-3 py-1.5 rounded-xl text-xs font-bold">Buat Cepat 10 Scanner</button>
               </div>
               <div id="adm-accounts-list" class="space-y-2"></div>
+            </div>
+          </div>
+
+          <!-- ADMIN TAB 1B: PESERTA & EDIT NILAI -->
+          <div id="adm-panel-peserta" class="hidden space-y-4">
+            <div class="card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm sm:text-base font-extrabold">Kelola Peserta, Akad Amanah, Pre-Test &amp; Post-Test</h3>
+                <p class="text-xs text-mut">Edit nama peserta (sinkron otomatis ke semua sheet) atau ubah langsung nilai CBT &amp; Akad Amanah.</p>
+              </div>
+              <div class="flex gap-1.5 subcard p-1 rounded-xl">
+                <button type="button" onclick="switchPesertaSubTab('nama')" id="adm-ps-btn-nama" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-700 text-white">Nama Peserta</button>
+                <button type="button" onclick="switchPesertaSubTab('cbt')" id="adm-ps-btn-cbt" class="px-3 py-1.5 rounded-lg text-xs font-semibold">Pre/Post-Test</button>
+                <button type="button" onclick="switchPesertaSubTab('akad')" id="adm-ps-btn-akad" class="px-3 py-1.5 rounded-lg text-xs font-semibold">Akad Amanah</button>
+              </div>
+            </div>
+
+            <!-- Sub-panel Nama Peserta -->
+            <div id="adm-ps-panel-nama" class="card rounded-2xl p-4 space-y-3">
+              <input type="text" id="adm-ps-search" oninput="renderAdminParticipantsEditor()" placeholder="Cari nama peserta atau kelompok..." class="inp w-full sm:w-72 rounded-xl px-3.5 py-2 text-xs" />
+              <div id="adm-ps-list" class="grid grid-cols-1 md:grid-cols-2 gap-2.5 max-h-[60vh] overflow-y-auto"></div>
+            </div>
+
+            <!-- Sub-panel Edit Nilai CBT Langsung -->
+            <div id="adm-ps-panel-cbt" class="hidden card rounded-2xl p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <input type="text" id="adm-cbt-score-search" oninput="renderAdminDirectCbtScores()" placeholder="Cari peserta..." class="inp w-full sm:w-64 rounded-xl px-3.5 py-2 text-xs" />
+                <button type="button" onclick="saveAdminDirectCbtScores()" class="btn-primary px-4 py-2 rounded-xl text-xs font-bold">Simpan Perubahan Pre/Post-Test</button>
+              </div>
+              <div id="adm-direct-cbt-list" class="space-y-2 max-h-[60vh] overflow-y-auto"></div>
+            </div>
+
+            <!-- Sub-panel Edit Nilai Akad Amanah Langsung -->
+            <div id="adm-ps-panel-akad" class="hidden card rounded-2xl p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <input type="text" id="adm-akad-score-search" oninput="renderAdminDirectAkadScores()" placeholder="Cari peserta..." class="inp w-full sm:w-64 rounded-xl px-3.5 py-2 text-xs" />
+                <button type="button" onclick="saveAdminDirectAkadScores()" class="btn-primary px-4 py-2 rounded-xl text-xs font-bold">Simpan Perubahan Akad Amanah</button>
+              </div>
+              <div id="adm-direct-akad-list" class="space-y-2 max-h-[60vh] overflow-y-auto"></div>
             </div>
           </div>
 
@@ -620,8 +681,68 @@
             </div>
           </div>
 
-          <!-- ADMIN TAB 4: QR, WAJAH, PRESENSI & API URL (HANYA ADMIN) -->
+          <!-- ADMIN TAB 3B: EDITOR RUNDOWN -->
+          <div id="adm-panel-rundown" class="hidden card rounded-2xl p-4 sm:p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3" style="border-color:var(--border-main)">
+              <div>
+                <h3 class="text-sm sm:text-base font-extrabold">Editor Rundown Kegiatan</h3>
+                <p class="text-xs text-mut">Edit jadwal kegiatan 3 hari; perubahan langsung tampil ke seluruh peserta.</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="addAdminRundownRow()" class="btn-secondary px-3 py-2 rounded-xl text-xs font-bold">+ Tambah Kegiatan</button>
+                <button type="button" id="btn-save-rundown" onclick="saveAdminRundown()" class="btn-primary px-4 py-2 rounded-xl text-xs font-bold">Simpan Rundown</button>
+              </div>
+            </div>
+            <div id="adm-rundown-day-tabs" class="flex gap-1.5 overflow-x-auto no-scrollbar"></div>
+            <div>
+              <label class="block text-xs font-bold mb-1">Judul Hari</label>
+              <input type="text" id="adm-rundown-day-title" oninput="adminState.rundown[adminRundownDay].title=this.value" class="inp w-full rounded-xl px-3.5 py-2.5 text-xs font-bold" />
+            </div>
+            <div id="adm-rundown-items" class="space-y-2.5 max-h-[55vh] overflow-y-auto pr-1"></div>
+          </div>
+
+          <!-- ADMIN TAB 4: APLIKASI, QR, WAJAH, PRESENSI & LAPORAN -->
           <div id="adm-panel-scanner" class="hidden space-y-4">
+            <!-- Branding Aplikasi: Logo, Favicon, Nama & Title -->
+            <div class="card rounded-2xl p-4 space-y-3 border-l-4 border-l-emerald-700">
+              <div>
+                <h3 class="text-sm font-extrabold">Identitas Aplikasi (Logo, Favicon, Nama &amp; Title)</h3>
+                <p class="text-xs text-mut">Berlaku untuk seluruh halaman (Portal Utama, CBT, dan Aplikasi Barcode).</p>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div>
+                  <label class="block font-bold mb-1">Nama / Title Aplikasi</label>
+                  <input type="text" id="brand-cfg-title" placeholder="Baitul Arqam 2026" class="inp w-full rounded-xl px-3 py-2.5" />
+                </div>
+                <div>
+                  <label class="block font-bold mb-1">Subjudul / Keterangan</label>
+                  <input type="text" id="brand-cfg-subtitle" placeholder="PPDA Garut • 21–23 Des 2026" class="inp w-full rounded-xl px-3 py-2.5" />
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-3 subcard rounded-xl p-3">
+                <div class="flex items-center gap-3">
+                  <img id="brand-cfg-preview" src="" onerror="driveImgFallback(this)" class="w-11 h-11 rounded-xl object-cover border border-slate-300" />
+                  <div>
+                    <label class="btn-secondary inline-block px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">
+                      Pilih Logo &amp; Favicon Baru
+                      <input type="file" id="brand-cfg-logo-input" accept="image/*" class="hidden" onchange="onBrandLogoPick(event)" />
+                    </label>
+                    <div id="brand-cfg-logo-status" class="text-[11px] text-mut mt-0.5">Format PNG/JPG</div>
+                  </div>
+                </div>
+                <button type="button" id="btn-save-branding" onclick="saveAppBranding()" class="btn-primary px-4 py-2.5 rounded-xl text-xs font-bold">Simpan Identitas Aplikasi</button>
+              </div>
+            </div>
+
+            <!-- Cetak / Simpan PDF Laporan Kegiatan -->
+            <div class="card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 border-l-4 border-l-amber-600">
+              <div>
+                <h3 class="text-sm font-extrabold">Laporan Kegiatan Lengkap (Print / Save PDF)</h3>
+                <p class="text-xs text-mut">Gabungkan Dashboard, Peringkat Final, CBT, Akad Amanah, Presensi 3 Hari, dan Rundown dalam 1 laporan PDF siap cetak.</p>
+              </div>
+              <button type="button" onclick="openReportBuilderModal()" class="btn-primary px-4 py-2.5 rounded-xl text-xs font-bold shrink-0">Cetak / Simpan PDF Laporan</button>
+            </div>
+
             <!-- Pengaturan API URL khusus Admin -->
             <div class="card rounded-2xl p-4 space-y-2 border-l-4 border-l-slate-700">
               <div class="flex items-center justify-between gap-2">
@@ -715,6 +836,18 @@
   <div id="qr-cards-container" class="qr-grid"></div>
 </div>
 
+<!-- PRINT OVERLAY LAPORAN KEGIATAN PDF -->
+<div id="report-print-overlay" class="hidden">
+  <div class="no-print sticky top-0 z-10 bg-white border-b border-slate-200 px-4 py-3 -mx-3 flex flex-wrap items-center justify-between gap-2">
+    <div class="text-sm font-extrabold text-slate-900">Pratinjau Laporan Kegiatan (Pilih "Save as PDF" saat mencetak)</div>
+    <div class="flex gap-2">
+      <button type="button" onclick="window.print()" class="btn-primary px-4 py-2 rounded-xl text-xs font-bold">Print / Save PDF</button>
+      <button type="button" onclick="document.getElementById('report-print-overlay').classList.add('hidden')" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-200 text-slate-800">Tutup</button>
+    </div>
+  </div>
+  <div id="report-print-content" class="rep-paper"></div>
+</div>
+
 <div id="toast-box" class="hidden fixed top-16 sm:top-auto sm:bottom-5 left-3 right-3 sm:left-auto sm:right-5 sm:max-w-md z-[70] card px-4 py-3 rounded-2xl border-l-4 border-l-emerald-700 text-xs font-bold shadow-lg"></div>
 
 <script>
@@ -734,7 +867,40 @@
   let akadState = null;
   let profileNewPhotoBase64 = '';
   let accNewPhotoBase64 = '';
+  let brandNewLogoBase64 = '';
+  let adminRundownDay = 0;
   let akadDraftScores = {};
+
+  function togglePwdVis(inputId, btn) {
+    const inp = $(inputId);
+    if (!inp) return;
+    const isHidden = inp.type === 'password';
+    inp.type = isHidden ? 'text' : 'password';
+    if (btn) btn.textContent = isHidden ? 'Tutup' : 'Lihat';
+  }
+
+  function applyAppBranding(cfg) {
+    if (!cfg) return;
+    if (cfg.title) {
+      document.title = cfg.title + ' — Sistem Indeks & Evaluasi';
+      if ($('brand-title')) $('brand-title').textContent = cfg.title;
+    }
+    if (cfg.subtitle && $('brand-subtitle')) {
+      $('brand-subtitle').textContent = cfg.subtitle;
+    }
+    if (cfg.logoUrl) {
+      if ($('brand-logo-img')) {
+        $('brand-logo-img').dataset.fbDone = '';
+        $('brand-logo-img').onerror = function () { driveImgFallback(this); };
+        $('brand-logo-img').src = cfg.logoUrl;
+      }
+      const fav = $('dynamic-favicon');
+      if (fav) {
+        fav.removeAttribute('type');
+        fav.href = cfg.logoUrl;
+      }
+    }
+  }
 
   function driveImgFallback(img) {
     if (!img || img.dataset.fbDone) return;
@@ -846,10 +1012,7 @@
       const json = await apiCall({ action: 'publicOverview' });
       if (json.status === 'ok') {
         publicData = json;
-        if (json.logoDataUrl) {
-          $('brand-logo-img').src = json.logoDataUrl;
-          $('dynamic-favicon').href = json.logoDataUrl;
-        }
+        applyAppBranding(json.appConfig || { logoUrl: json.logoDataUrl });
         computeRankedFinal();
         renderDashboard();
         renderFinalView();
@@ -1202,7 +1365,10 @@
        </div>
        <div>
          <label class="block font-bold mb-1">Password Baru (kosongkan jika tidak ingin mengubah)</label>
-         <input type="password" id="prof-password" placeholder="••••••••" class="inp w-full rounded-xl px-3 py-2.5 text-xs" />
+         <div class="relative">
+           <input type="password" id="prof-password" placeholder="••••••••" class="inp w-full rounded-xl pl-3 pr-16 py-2.5 text-xs" />
+           <button type="button" onclick="togglePwdVis('prof-password', this)" class="absolute right-1.5 top-1/2 -translate-y-1/2 btn-secondary px-2 py-1 rounded-lg text-[10px] font-bold">Lihat</button>
+         </div>
        </div>`,
       `<button type="button" id="prof-save-btn" onclick="saveMyProfile()" class="btn-primary px-5 py-2.5 rounded-xl text-xs font-bold">Simpan Profil</button>`
     );
@@ -1645,19 +1811,31 @@
       const res = await authCall({ action: 'adminGetAll' });
       if (res.status !== 'ok') { showToast(res.message); return; }
       adminState = res;
+      if (res.appConfig) {
+        applyAppBranding(res.appConfig);
+        if ($('brand-cfg-title')) $('brand-cfg-title').value = res.appConfig.title || '';
+        if ($('brand-cfg-subtitle')) $('brand-cfg-subtitle').value = res.appConfig.subtitle || '';
+        if ($('brand-cfg-preview') && res.appConfig.logoUrl) $('brand-cfg-preview').src = res.appConfig.logoUrl;
+      }
       renderAdminAccounts();
+      renderAdminParticipantsEditor();
+      renderAdminDirectCbtScores();
+      renderAdminDirectAkadScores();
       renderAdminAkadQuestions();
       selectAdminCbtType(ui.cbtType || 'PRE-TEST', false);
+      renderAdminRundownEditor();
       renderAdminBarcodeLogs();
     } catch (err) { showToast(err.message); }
   }
 
   function switchAdminTab(t, persist = true) {
-    ['akun', 'akad', 'cbt', 'scanner'].forEach(k => {
-      $('adm-panel-' + k).classList.toggle('hidden', k !== t);
-      $('adm-tab-' + k).className = k === t
-        ? 'px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-700 text-white shrink-0'
-        : 'px-3.5 py-2 rounded-xl text-xs font-semibold text-sec shrink-0';
+    ['akun', 'peserta', 'akad', 'cbt', 'rundown', 'scanner'].forEach(k => {
+      if ($('adm-panel-' + k)) $('adm-panel-' + k).classList.toggle('hidden', k !== t);
+      if ($('adm-tab-' + k)) {
+        $('adm-tab-' + k).className = k === t
+          ? 'px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-700 text-white shrink-0'
+          : 'px-3.5 py-2 rounded-xl text-xs font-semibold text-sec shrink-0';
+      }
     });
     if (persist) saveUiState({ adminTab: t });
   }
@@ -2080,6 +2258,311 @@
     const res = await authCall({ action: 'adminGetPresensiRecap', tanggal: tgl });
     if (res.status !== 'ok') { showToast(res.message); return; }
     $('adm-barcode-log-box').innerHTML = `<div class="font-bold pb-2">${esc(res.sheet)}</div><table class="w-full text-left border-collapse text-[11px]"><thead><tr class="border-b" style="border-color:var(--border-main)"><th class="py-1.5 px-2">Nama</th>${res.headers.map(h=>`<th class="py-1.5 px-2">${esc(h)}</th>`).join('')}</tr></thead><tbody class="divide-y divide-slate-200 dark:divide-slate-800">${res.rows.map(r => `<tr><td class="py-1.5 px-2 font-bold">${esc(r.nama)}</td>${r.cells.map(c=>`<td class="py-1.5 px-2">${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  }
+
+  /* ---------- ADMIN: EDIT PESERTA & NILAI LANGSUNG ---------- */
+  function switchPesertaSubTab(sub) {
+    ['nama', 'cbt', 'akad'].forEach(s => {
+      $('adm-ps-panel-' + s).classList.toggle('hidden', s !== sub);
+      $('adm-ps-btn-' + s).className = s === sub ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-700 text-white' : 'px-3 py-1.5 rounded-lg text-xs font-semibold';
+    });
+  }
+
+  function renderAdminParticipantsEditor() {
+    if (!adminState) return;
+    const q = ($('adm-ps-search').value || '').toLowerCase();
+    const list = (adminState.participants || []).filter(p => `${p.nama} k${p.kelompok}`.toLowerCase().includes(q));
+    $('adm-ps-list').innerHTML = list.map(p => `
+      <div class="subcard rounded-xl p-3 flex items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2.5 min-w-0">
+          ${p.photoUrl ? `<img src="${esc(p.photoUrl)}" onerror="driveImgFallback(this)" class="w-9 h-10 rounded-lg object-cover shrink-0" />` : `<div class="w-9 h-10 rounded-lg bg-emerald-700 text-white flex items-center justify-center font-bold shrink-0">${p.no}</div>`}
+          <div class="min-w-0">
+            <div class="font-extrabold truncate">${esc(p.nama)}</div>
+            <div class="text-[11px] text-mut">Kelompok ${p.kelompok}${p.tutor ? ' • ' + esc(p.tutor) : ''}</div>
+          </div>
+        </div>
+        <button type="button" onclick="openRenameParticipantModal('${esc(p.nama)}')" class="btn-secondary px-3 py-1.5 rounded-lg font-bold shrink-0">Edit Nama</button>
+      </div>`).join('') || '<p class="text-xs text-mut">Tidak ada data.</p>';
+  }
+
+  function openRenameParticipantModal(oldName) {
+    openModal(
+      'Ubah Nama Peserta',
+      `<p class="text-mut">Perubahan nama akan diperbarui otomatis di seluruh sheet (<code>FINAL</code>, <code>Presensi 21-23</code>, <code>Kelompok</code>, <code>Akad Amanah</code>, <code>Pre/Post-Test</code>, <code>BARCODE</code>, dan <code>AKUN</code>).</p>
+       <div><label class="block font-bold mb-1">Nama Lama</label><input type="text" value="${esc(oldName)}" disabled class="inp w-full rounded-xl px-3 py-2 text-xs opacity-60" /></div>
+       <div><label class="block font-bold mb-1">Nama Baru</label><input type="text" id="rename-new-input" value="${esc(oldName)}" class="inp w-full rounded-xl px-3 py-2.5 text-xs font-bold" /></div>`,
+      `<button type="button" id="btn-rename-save" onclick="submitRenameParticipant('${esc(oldName)}')" class="btn-primary px-4 py-2 rounded-xl text-xs font-bold">Simpan Perubahan Nama</button>`
+    );
+  }
+  async function submitRenameParticipant(oldName) {
+    const newName = $('rename-new-input').value.trim();
+    if (!newName) { showToast('Nama baru wajib diisi.'); return; }
+    const btn = $('btn-rename-save'); btn.disabled = true; btn.textContent = 'Memperbarui semua sheet...';
+    try {
+      const res = await authCall({ action: 'adminRenameParticipant', oldName, newName });
+      showToast(res.message);
+      if (res.status === 'ok') { closeModal(); await loadAdminAll(); loadPublicOverview(true); }
+    } catch (err) { showToast(err.message); }
+    finally { btn.disabled = false; btn.textContent = 'Simpan Perubahan Nama'; }
+  }
+
+  function renderAdminDirectCbtScores() {
+    if (!adminState) return;
+    const q = ($('adm-cbt-score-search').value || '').toLowerCase();
+    const list = (adminState.prePostRekap || []).filter(p => p.nama.toLowerCase().includes(q));
+    $('adm-direct-cbt-list').innerHTML = list.map((p, idx) => `
+      <div class="subcard rounded-xl p-2.5 grid grid-cols-1 sm:grid-cols-12 gap-2 items-center text-xs">
+        <div class="sm:col-span-6 font-bold truncate">${p.no}. ${esc(p.nama)}</div>
+        <div class="sm:col-span-3 flex items-center gap-1.5">
+          <span class="text-[11px] text-mut w-14">Pre-Test:</span>
+          <input type="number" step="0.01" value="${p.preTest}" oninput="updateDirectCbtVal('${esc(p.nama)}','preTest',this.value)" class="inp flex-1 rounded-lg px-2 py-1.5 font-bold" />
+        </div>
+        <div class="sm:col-span-3 flex items-center gap-1.5">
+          <span class="text-[11px] text-mut w-14">Post-Test:</span>
+          <input type="number" step="0.01" value="${p.postTest}" oninput="updateDirectCbtVal('${esc(p.nama)}','postTest',this.value)" class="inp flex-1 rounded-lg px-2 py-1.5 font-bold" />
+        </div>
+      </div>`).join('');
+  }
+  function updateDirectCbtVal(nama, field, val) {
+    const it = (adminState.prePostRekap || []).find(x => x.nama === nama);
+    if (it) it[field] = Number(val || 0);
+  }
+  async function saveAdminDirectCbtScores() {
+    const res = await authCall({ action: 'adminSaveDirectScores', mode: 'CBT', items: adminState.prePostRekap || [] });
+    showToast(res.message);
+    if (res.status === 'ok') { loadPublicOverview(true); await loadAdminAll(); }
+  }
+
+  function renderAdminDirectAkadScores() {
+    if (!adminState) return;
+    const q = ($('adm-akad-score-search').value || '').toLowerCase();
+    const list = (adminState.akadRekap || []).filter(p => p.nama.toLowerCase().includes(q));
+    $('adm-direct-akad-list').innerHTML = list.map(p => `
+      <div class="subcard rounded-xl p-2.5 flex items-center justify-between gap-2 text-xs">
+        <div class="font-bold truncate">${p.no}. ${esc(p.nama)}</div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span class="text-[11px] text-mut">Nilai (0–5):</span>
+          <input type="number" min="0" max="5" step="0.01" value="${p.nilai}" oninput="updateDirectAkadVal('${esc(p.nama)}',this.value)" class="inp w-20 rounded-lg px-2.5 py-1.5 font-bold text-center" />
+        </div>
+      </div>`).join('');
+  }
+  function updateDirectAkadVal(nama, val) {
+    const it = (adminState.akadRekap || []).find(x => x.nama === nama);
+    if (it) it.nilai = Math.min(5, Math.max(0, Number(val || 0)));
+  }
+  async function saveAdminDirectAkadScores() {
+    const res = await authCall({ action: 'adminSaveDirectScores', mode: 'AKAD', items: adminState.akadRekap || [] });
+    showToast(res.message);
+    if (res.status === 'ok') { loadPublicOverview(true); await loadAdminAll(); }
+  }
+
+  /* ---------- ADMIN: EDITOR RUNDOWN ---------- */
+  function renderAdminRundownEditor() {
+    if (!adminState || !adminState.rundown) return;
+    const days = adminState.rundown;
+    if (!days.length) return;
+    if (adminRundownDay >= days.length) adminRundownDay = 0;
+
+    $('adm-rundown-day-tabs').innerHTML = days.map((d, idx) => `
+      <button type="button" onclick="adminRundownDay=${idx};renderAdminRundownEditor()" class="${idx===adminRundownDay ? 'px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-700 text-white shrink-0' : 'btn-secondary px-3.5 py-2 rounded-xl text-xs font-semibold shrink-0'}">${esc(d.title.split(':')[0])}</button>
+    `).join('');
+
+    const day = days[adminRundownDay];
+    $('adm-rundown-day-title').value = day.title;
+    $('adm-rundown-items').innerHTML = day.items.map((it, i) => `
+      <div class="subcard rounded-xl p-3 space-y-2 text-xs">
+        <div class="flex items-center gap-2">
+          <input type="text" value="${esc(it.no)}" oninput="adminState.rundown[adminRundownDay].items[${i}].no=this.value" placeholder="No" class="inp w-14 rounded-lg px-2 py-1.5 text-center font-bold" />
+          <input type="text" value="${esc(it.waktu)}" oninput="adminState.rundown[adminRundownDay].items[${i}].waktu=this.value" placeholder="08.00-09.00" class="inp w-32 rounded-lg px-2.5 py-1.5 font-bold" />
+          <button type="button" onclick="adminState.rundown[adminRundownDay].items.splice(${i},1);renderAdminRundownEditor()" class="ml-auto px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 font-bold">Hapus</button>
+        </div>
+        <textarea rows="2" oninput="adminState.rundown[adminRundownDay].items[${i}].kegiatan=this.value" placeholder="Nama kegiatan..." class="inp w-full rounded-lg px-2.5 py-1.5 font-semibold">${esc(it.kegiatan)}</textarea>
+        <input type="text" value="${esc(it.keterangan)}" oninput="adminState.rundown[adminRundownDay].items[${i}].keterangan=this.value" placeholder="Keterangan / Pemateri / Fasilitator..." class="inp w-full rounded-lg px-2.5 py-1.5" />
+      </div>`).join('');
+  }
+  function addAdminRundownRow() {
+    if (!adminState || !adminState.rundown || !adminState.rundown[adminRundownDay]) return;
+    adminState.rundown[adminRundownDay].items.push({ no: '', waktu: '', kegiatan: '', keterangan: '' });
+    renderAdminRundownEditor();
+  }
+  async function saveAdminRundown() {
+    const btn = $('btn-save-rundown'); btn.disabled = true; btn.textContent = 'Menyimpan...';
+    try {
+      const res = await authCall({ action: 'adminSaveRundown', days: adminState.rundown });
+      showToast(res.message);
+      if (res.status === 'ok') loadPublicOverview(true);
+    } catch (err) { showToast(err.message); }
+    finally { btn.disabled = false; btn.textContent = 'Simpan Rundown'; }
+  }
+
+  /* ---------- ADMIN: BRANDING (LOGO, FAVICON, NAMA & TITLE) ---------- */
+  async function onBrandLogoPick(e) {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    $('brand-cfg-logo-status').textContent = 'Memproses logo...';
+    try {
+      const isPng = file.type === 'image/png';
+      brandNewLogoBase64 = await new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = ev => {
+          const img = new Image();
+          img.onload = () => {
+            const max = 256;
+            let w = img.width, h = img.height;
+            if (w > max || h > max) { if (w > h) { h = Math.round(h * max / w); w = max; } else { w = Math.round(w * max / h); h = max; } }
+            const c = document.createElement('canvas'); c.width = w; c.height = h;
+            const ctx = c.getContext('2d');
+            if (!isPng) { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h); }
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(c.toDataURL(isPng ? 'image/png' : 'image/jpeg', 0.9));
+          };
+          img.onerror = reject; img.src = ev.target.result;
+        };
+        r.onerror = reject; r.readAsDataURL(file);
+      });
+      $('brand-cfg-preview').src = brandNewLogoBase64;
+      $('brand-cfg-logo-status').textContent = 'Logo siap disimpan ✓';
+    } catch (err) {
+      brandNewLogoBase64 = '';
+      $('brand-cfg-logo-status').textContent = 'Gagal memproses logo';
+    }
+  }
+  async function saveAppBranding() {
+    const btn = $('btn-save-branding'); btn.disabled = true; btn.textContent = 'Menyimpan...';
+    try {
+      const res = await authCall({
+        action: 'adminSaveAppBranding',
+        title: $('brand-cfg-title').value.trim(),
+        subtitle: $('brand-cfg-subtitle').value.trim(),
+        logoBase64: brandNewLogoBase64
+      });
+      showToast(res.message);
+      if (res.status === 'ok' && res.appConfig) {
+        brandNewLogoBase64 = '';
+        applyAppBranding(res.appConfig);
+        loadPublicOverview(true);
+      }
+    } catch (err) { showToast(err.message); }
+    finally { btn.disabled = false; btn.textContent = 'Simpan Identitas Aplikasi'; }
+  }
+
+  /* ---------- PRINT / SAVE PDF LAPORAN ---------- */
+  function printPublicFinal() {
+    const cfg = publicData.appConfig || { title: 'Baitul Arqam 2026', subtitle: 'PPDA Garut', logoUrl: '' };
+    const rows = rankedFinal.map(r => `
+      <tr>
+        <td>#${r.rank}</td><td><b>${esc(r.nama)}</b></td><td>K${r.kelompok}</td>
+        <td>${r.presensiMateri}</td><td>${r.presensiIbadah}</td><td>${r.keaktifan}</td>
+        <td>${r.etika}</td><td>${r.kedisiplinan}</td><td>${r.empati}</td>
+        <td>${r.prePostTest}</td><td>${r.skrining}</td><td>${r.akadAmanah}</td>
+        <td><b>${r.totalPoint}</b></td><td>${esc(r.level)}</td>
+      </tr>`).join('');
+    $('report-print-content').innerHTML = `
+      <div style="display:flex;align-items:center;gap:12px;border-bottom:2px solid #047857;padding-bottom:10px">
+        ${cfg.logoUrl ? `<img src="${esc(cfg.logoUrl)}" style="width:48px;height:48px;object-fit:contain" />` : ''}
+        <div>
+          <div style="font-size:10px;font-weight:800;color:#047857;text-transform:uppercase">${esc(cfg.subtitle)}</div>
+          <div style="font-size:18px;font-weight:800">LAPORAN PERINGKAT FINAL — ${esc(cfg.title)}</div>
+        </div>
+      </div>
+      <div class="rep-sec">
+        <table class="rep-tbl">
+          <thead><tr><th>Rank</th><th>Nama Peserta</th><th>Kel</th><th>Materi</th><th>Ibadah</th><th>Aktif</th><th>Etika</th><th>Disiplin</th><th>Empati</th><th>CBT</th><th>Skrining</th><th>Akad</th><th>Total</th><th>Level</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>`;
+    $('report-print-overlay').classList.remove('hidden');
+  }
+
+  function openReportBuilderModal() {
+    openModal(
+      'Cetak / Simpan PDF Laporan Kegiatan',
+      `<p class="text-mut">Pilih bagian yang akan dimasukkan ke laporan kegiatan (saat mencetak, pilih tujuan <strong>Save as PDF</strong>):</p>
+       <div class="space-y-2 font-semibold">
+         <label class="flex items-center gap-2"><input type="checkbox" id="rep-sec-dash" checked class="accent-emerald-700" /> Ringkasan Dashboard &amp; Capaian Aspek</label>
+         <label class="flex items-center gap-2"><input type="checkbox" id="rep-sec-final" checked class="accent-emerald-700" /> Peringkat Final Seluruh Peserta (47 Orang)</label>
+         <label class="flex items-center gap-2"><input type="checkbox" id="rep-sec-cbt" checked class="accent-emerald-700" /> Rekap Nilai Pre-Test &amp; Post-Test</label>
+         <label class="flex items-center gap-2"><input type="checkbox" id="rep-sec-akad" checked class="accent-emerald-700" /> Rekap Nilai Akad Amanah</label>
+         <label class="flex items-center gap-2"><input type="checkbox" id="rep-sec-pres" checked class="accent-emerald-700" /> Rekap Presensi 21, 22, 23 Desember 2026</label>
+         <label class="flex items-center gap-2"><input type="checkbox" id="rep-sec-rundown" checked class="accent-emerald-700" /> Rundown Kegiatan 3 Hari</label>
+       </div>`,
+      `<button type="button" id="btn-gen-rep" onclick="generateFullReport()" class="btn-primary px-5 py-2.5 rounded-xl text-xs font-bold">Buat Pratinjau Laporan PDF</button>`
+    );
+  }
+
+  async function generateFullReport() {
+    const btn = $('btn-gen-rep'); btn.disabled = true; btn.textContent = 'Menyiapkan Laporan...';
+    try {
+      const rep = await authCall({ action: 'adminGetFullReport' });
+      if (rep.status !== 'ok') { showToast(rep.message || 'Gagal memuat laporan.'); return; }
+      const cfg = rep.appConfig || { title: 'Baitul Arqam 2026', subtitle: 'PPDA Garut', logoUrl: '' };
+      const ranked = (rep.final || []).slice().sort((a,b) => b.totalPoint - a.totalPoint || b.akadAmanah - a.akadAmanah);
+
+      let html = `
+        <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #047857;padding-bottom:10px">
+          <div style="display:flex;align-items:center;gap:12px">
+            ${cfg.logoUrl ? `<img src="${esc(cfg.logoUrl)}" style="width:52px;height:52px;object-fit:contain" />` : ''}
+            <div>
+              <div style="font-size:10px;font-weight:800;color:#047857;text-transform:uppercase">${esc(cfg.subtitle)}</div>
+              <div style="font-size:18px;font-weight:800">LAPORAN KEGIATAN — ${esc(cfg.title)}</div>
+              <div style="font-size:10px;color:#475569">Dicetak pada: ${esc(rep.generatedAt)}</div>
+            </div>
+          </div>
+        </div>`;
+
+      if ($('rep-sec-dash').checked) {
+        const asps = rep.dashboard?.aspects || [];
+        html += `<div class="rep-sec"><h3>I. Ringkasan Capaian Aspek Penilaian</h3>
+          <table class="rep-tbl"><thead><tr><th>No</th><th>Aspek</th><th>Min</th><th>Maks</th><th>Capaian</th><th>Predikat</th></tr></thead><tbody>
+          ${asps.map(a => `<tr><td>${a.no}</td><td>${esc(a.aspek)}</td><td>${a.minTarget}</td><td>${a.maxTarget}</td><td>${Math.round((a.capaian||0)*100)}%</td><td>${esc(a.predikat)}</td></tr>`).join('')}
+          </tbody></table></div>`;
+      }
+
+      if ($('rep-sec-final').checked) {
+        html += `<div class="rep-sec"><h3>II. Peringkat Final Peserta</h3>
+          <table class="rep-tbl"><thead><tr><th>Rank</th><th>Nama Peserta</th><th>Kel</th><th>Materi</th><th>Ibadah</th><th>Aktif</th><th>Etika</th><th>Disiplin</th><th>Empati</th><th>CBT</th><th>Skrining</th><th>Akad</th><th>Total</th><th>Level</th></tr></thead><tbody>
+          ${ranked.map((r, i) => `<tr><td>#${i+1}</td><td><b>${esc(r.nama)}</b></td><td>K${r.kelompok}</td><td>${r.presensiMateri}</td><td>${r.presensiIbadah}</td><td>${r.keaktifan}</td><td>${r.etika}</td><td>${r.kedisiplinan}</td><td>${r.empati}</td><td>${r.prePostTest}</td><td>${r.skrining}</td><td>${r.akadAmanah}</td><td><b>${r.totalPoint}</b></td><td>${esc(r.level)}</td></tr>`).join('')}
+          </tbody></table></div>`;
+      }
+
+      if ($('rep-sec-cbt').checked) {
+        html += `<div class="rep-sec"><h3>III. Rekap Nilai Pre-Test &amp; Post-Test</h3>
+          <table class="rep-tbl"><thead><tr><th>No</th><th>Nama Peserta</th><th>Pre-Test</th><th>Post-Test</th><th>Selisih</th></tr></thead><tbody>
+          ${(rep.prePost || []).map(p => `<tr><td>${p.no}</td><td>${esc(p.nama)}</td><td>${p.preTest}</td><td>${p.postTest}</td><td>${(p.postTest - p.preTest).toFixed(2)}</td></tr>`).join('')}
+          </tbody></table></div>`;
+      }
+
+      if ($('rep-sec-akad').checked) {
+        html += `<div class="rep-sec"><h3>IV. Rekap Nilai Akad Amanah</h3>
+          <table class="rep-tbl"><thead><tr><th>No</th><th>Nama Peserta</th><th>Nilai Rata-Rata (0–5)</th></tr></thead><tbody>
+          ${(rep.akad || []).map(a => `<tr><td>${a.no}</td><td>${esc(a.nama)}</td><td><b>${a.nilai}</b></td></tr>`).join('')}
+          </tbody></table></div>`;
+      }
+
+      if ($('rep-sec-pres').checked) {
+        [rep.presensi?.d21, rep.presensi?.d22, rep.presensi?.d23].forEach((pr, pIdx) => {
+          if (!pr || pr.status !== 'ok') return;
+          html += `<div class="rep-sec"><h3>V.${pIdx+1} ${esc(pr.sheet)}</h3>
+            <table class="rep-tbl"><thead><tr><th>Nama</th>${pr.headers.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>
+            ${pr.rows.map(r => `<tr><td>${esc(r.nama)}</td>${r.cells.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}
+            </tbody></table></div>`;
+        });
+      }
+
+      if ($('rep-sec-rundown').checked) {
+        (rep.rundown || []).forEach(day => {
+          html += `<div class="rep-sec"><h3>${esc(day.title)}</h3>
+            <table class="rep-tbl"><thead><tr><th>No</th><th>Waktu</th><th>Kegiatan</th><th>Keterangan</th></tr></thead><tbody>
+            ${day.items.map(it => `<tr><td>${esc(it.no)}</td><td>${esc(it.waktu)}</td><td>${esc(it.kegiatan)}</td><td>${esc(it.keterangan)}</td></tr>`).join('')}
+            </tbody></table></div>`;
+        });
+      }
+
+      $('report-print-content').innerHTML = html;
+      closeModal();
+      $('report-print-overlay').classList.remove('hidden');
+    } catch (err) { showToast(err.message); }
+    finally { btn.disabled = false; btn.textContent = 'Buat Pratinjau Laporan PDF'; }
   }
 
   /* ---------- INIT ---------- */
