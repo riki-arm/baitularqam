@@ -72,22 +72,29 @@
           <span>Petugas: <strong id="sc-active-name" class="text-emerald-700 dark:text-emerald-400">-</strong></span>
           <span id="sc-clock" class="font-mono font-bold text-amber-700 dark:text-amber-400">--:--:--</span>
         </div>
-        <div class="grid grid-cols-2 gap-2 text-xs">
+        <div id="sc-active-session-banner" class="subcard rounded-xl px-3 py-2 text-xs">
+          <div class="font-bold text-mut">Memuat jadwal presensi...</div>
+        </div>
+        <div class="grid grid-cols-3 gap-2 text-xs">
           <div>
-            <label class="block text-[11px] text-mut mb-0.5">Tanggal Presensi</label>
-            <select id="sc-target-date" onchange="saveScannerUi()" class="inp w-full rounded-xl px-2.5 py-2 font-bold">
-              <option value="AUTO">Otomatis Hari Ini</option>
-              <option value="2026-12-21">21 Des 2026</option>
-              <option value="2026-12-22">22 Des 2026</option>
-              <option value="2026-12-23">23 Des 2026</option>
+            <label class="block text-[11px] text-mut mb-0.5">Tanggal</label>
+            <select id="sc-target-date" onchange="saveScannerUi();updateActiveSessionBanner()" class="inp w-full rounded-xl px-2 py-2 font-bold text-[11px]">
+              <option value="AUTO">Otomatis</option>
+              <option value="2026-12-21">21 Des</option>
+              <option value="2026-12-22">22 Des</option>
+              <option value="2026-12-23">23 Des</option>
             </select>
           </div>
           <div>
             <label class="block text-[11px] text-mut mb-0.5">Kamera</label>
-            <select id="sc-facing" onchange="saveScannerUi();restartActiveCamera()" class="inp w-full rounded-xl px-2.5 py-2 font-bold">
-              <option value="environment">Kamera Belakang</option>
-              <option value="user">Kamera Depan</option>
+            <select id="sc-facing" onchange="saveScannerUi();restartActiveCamera()" class="inp w-full rounded-xl px-2 py-2 font-bold text-[11px]">
+              <option value="environment">Belakang</option>
+              <option value="user">Depan</option>
             </select>
+          </div>
+          <div>
+            <label class="block text-[11px] text-mut mb-0.5">Jam Uji (Opsional)</label>
+            <input type="text" id="sc-sim-time" oninput="updateActiveSessionBanner()" placeholder="Live WIB" class="inp w-full rounded-xl px-2 py-2 font-mono font-bold text-[11px]" />
           </div>
         </div>
       </div>
@@ -127,10 +134,11 @@
 
       <div id="last-scan-card" class="hidden card rounded-2xl p-3.5 border-l-4 border-l-emerald-700 flex items-center justify-between gap-2">
         <div class="min-w-0">
-          <div class="text-[11px] font-bold text-emerald-700 dark:text-emerald-400" id="last-scan-meta">Tercatat</div>
+          <div class="text-[11px] font-extrabold" id="last-scan-meta">Tercatat</div>
           <div class="text-sm font-extrabold truncate" id="last-scan-name">-</div>
+          <div class="text-[11px] font-medium mt-0.5" id="last-scan-detail"></div>
         </div>
-        <div class="text-xs font-mono font-bold text-amber-700 dark:text-amber-400 shrink-0" id="last-scan-time">--:--:--</div>
+        <div class="text-xs font-mono font-bold shrink-0" id="last-scan-time">--:--:--</div>
       </div>
 
       <div class="card rounded-2xl p-3.5 space-y-2">
@@ -143,7 +151,7 @@
     </section>
   </main>
 
-  <div id="toast-box" class="hidden fixed bottom-4 left-3 right-3 z-50 card px-4 py-3 rounded-2xl border-l-4 border-l-emerald-700 text-xs font-bold shadow-lg"></div>
+  <div id="toast-box" class="hidden fixed bottom-4 left-3 right-3 z-50 px-4 py-3 rounded-2xl border-l-4 text-xs font-bold shadow-lg transition-colors"></div>
 
   <script>
     const DEFAULT_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwNq63_UX7X_bXAkFyCWlKqHtBSfbLJn7SfCyckVU7wwVVgdiKKFsVcRdNrMchY94QUsg/exec';
@@ -154,13 +162,31 @@
     const SC_UI_KEY = 'ba2026_scanner_ui_v2';
     const FACE_MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.14/model/';
 
-    let participants = [], faceDescriptors = [], faceMatcher = null, currentMode = 'barcode';
+    let participants = [], presensiConfig = [], faceDescriptors = [], faceMatcher = null, currentMode = 'barcode';
     let html5Qr = null, faceStream = null, faceLoopTimer = null, faceApiLoaded = false;
     let lastMatchedCandidate = null, scanCooldown = {}, isSubmittingScan = false;
 
     function $(id) { return document.getElementById(id); }
     function esc(s) { return String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
-    function showToast(msg) { const b = $('toast-box'); b.textContent = msg; b.classList.remove('hidden'); clearTimeout(window._tS); window._tS = setTimeout(() => b.classList.add('hidden'), 4500); }
+    function showToast(msg, type) {
+      const b = $('toast-box');
+      if (!b) return;
+      const t = type || (/gagal|error|salah|tolak|terkunci/i.test(String(msg)) ? 'error' : (/terlambat|tunggu|peringatan/i.test(String(msg)) ? 'warn' : (/sudah|jadwal/i.test(String(msg)) ? 'info' : 'success')));
+      b.className = 'fixed bottom-4 left-3 right-3 z-50 px-4 py-3 rounded-2xl border-l-4 text-xs font-bold shadow-lg';
+      if (t === 'error' || t === 'red') {
+        b.style.background = '#FEF2F2'; b.style.color = '#991B1B'; b.style.borderColor = '#DC2626';
+      } else if (t === 'warn' || t === 'yellow') {
+        b.style.background = '#FFFBEB'; b.style.color = '#92400E'; b.style.borderColor = '#D97706';
+      } else if (t === 'info' || t === 'blue') {
+        b.style.background = '#EFF6FF'; b.style.color = '#1E40AF'; b.style.borderColor = '#2563EB';
+      } else {
+        b.style.background = '#ECFDF5'; b.style.color = '#065F46'; b.style.borderColor = '#047857';
+      }
+      b.textContent = msg;
+      b.classList.remove('hidden');
+      clearTimeout(window._tS);
+      window._tS = setTimeout(() => b.classList.add('hidden'), 5000);
+    }
     function applyTheme(dark) { document.documentElement.classList.toggle('dark', dark); $('theme-icon').textContent = dark ? '☀' : '☾'; }
     function toggleTheme() { const d = !document.documentElement.classList.contains('dark'); applyTheme(d); localStorage.setItem(STORAGE_THEME_KEY, d ? 'dark' : 'light'); }
     function getDeviceId() {
@@ -180,14 +206,86 @@
       return json;
     }
 
-    function playBeep(ok = true) {
+    function playBeep(kind = 'ok') {
       try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
         const osc = ctx.createOscillator(), g = ctx.createGain();
-        osc.frequency.value = ok ? 880 : 300; g.gain.value = 0.15;
+        const freq = kind === 'ok' ? 880 : (kind === 'warn' ? 560 : (kind === 'info' ? 660 : 240));
+        const dur = kind === 'error' ? 360 : (kind === 'warn' ? 220 : 140);
+        osc.frequency.value = freq; g.gain.value = 0.15;
         osc.connect(g); g.connect(ctx.destination); osc.start();
-        setTimeout(() => { osc.stop(); ctx.close(); }, ok ? 140 : 280);
+        setTimeout(() => { osc.stop(); ctx.close(); }, dur);
       } catch (e) {}
+    }
+
+    function timeToSec(str) {
+      const m = String(str || '').trim().match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
+      if (!m) return -1;
+      return parseInt(m[1], 10) * 3600 + parseInt(m[2], 10) * 60 + (m[3] ? parseInt(m[3], 10) : 0);
+    }
+
+    function getEffectiveScanDateTime() {
+      const wib = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Jakarta' }));
+      const yyyy = wib.getFullYear(), mm = String(wib.getMonth() + 1).padStart(2, '0'), dd = String(wib.getDate()).padStart(2, '0');
+      const hh = String(wib.getHours()).padStart(2, '0'), min = String(wib.getMinutes()).padStart(2, '0'), sec = String(wib.getSeconds()).padStart(2, '0');
+      const sel = $('sc-target-date') ? $('sc-target-date').value : 'AUTO';
+      const tanggalStr = sel === 'AUTO' ? `${yyyy}-${mm}-${dd}` : sel;
+      const simRaw = ($('sc-sim-time')?.value || '').trim();
+      let waktuStr = `${hh}:${min}:${sec}`;
+      let isSim = false;
+      if (/^\d{2}:\d{2}(:\d{2})?$/.test(simRaw)) {
+        waktuStr = simRaw.length === 5 ? simRaw + ':00' : simRaw;
+        isSim = true;
+      }
+      return { tanggalStr, waktuStr, isSim };
+    }
+
+    function updateActiveSessionBanner() {
+      const banner = $('sc-active-session-banner');
+      if (!banner) return;
+      if (!presensiConfig.length) {
+        banner.innerHTML = '<div class="font-bold text-mut">Belum ada aturan jadwal presensi.</div>';
+        return;
+      }
+      const { tanggalStr, waktuStr, isSim } = getEffectiveScanDateTime();
+      const daySessions = presensiConfig.filter(s => s.tanggal === tanggalStr);
+      if (!daySessions.length) {
+        banner.style.background = ''; banner.style.borderColor = '';
+        banner.innerHTML = `<div class="font-bold text-mut">Tanggal ${esc(tanggalStr)} bukan jadwal presensi. Pilih tanggal 21/22/23 Des untuk uji coba.</div>`;
+        return;
+      }
+      const scanSec = timeToSec(waktuStr);
+      let active = null;
+      for (let i = 0; i < daySessions.length; i++) {
+        const cur = daySessions[i], next = daySessions[i + 1];
+        const sStart = timeToSec(cur.jamMulai);
+        let sEnd = timeToSec(cur.batasTerlambat);
+        if (next && cur.batasTerlambat === next.jamMulai) sEnd = sEnd - 1;
+        if (scanSec >= sStart && scanSec <= sEnd) { active = cur; break; }
+      }
+      if (!active) {
+        banner.style.background = ''; banner.style.borderColor = '';
+        banner.innerHTML = `<div class="font-bold text-mut">Di luar jam sesi (${esc(tanggalStr)} ${esc(waktuStr.slice(0, 5))}${isSim ? ' UJI' : ''}). Sesi hari ini: ${esc(daySessions[0].jamMulai)} – ${esc(daySessions[daySessions.length - 1].batasTerlambat)}</div>`;
+        return;
+      }
+      const isLate = scanSec > timeToSec(active.batasTepat);
+      if (isLate) {
+        banner.style.background = '#FFFBEB'; banner.style.color = '#92400E'; banner.style.borderColor = '#F59E0B';
+        banner.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-extrabold">SESI AKTIF: ${esc(active.nama)}</span>
+            <span class="px-2 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-extrabold shrink-0">TERLAMBAT (+${active.poinTerlambat})</span>
+          </div>
+          <div class="text-[11px] mt-0.5">Batas Tepat: ${esc(active.batasTepat)} • Batas Akhir: ${esc(active.batasTerlambat)} • Alpha: ${active.poinAbsent} poin</div>`;
+      } else {
+        banner.style.background = '#ECFDF5'; banner.style.color = '#065F46'; banner.style.borderColor = '#10B981';
+        banner.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-extrabold">SESI AKTIF: ${esc(active.nama)}</span>
+            <span class="px-2 py-0.5 rounded-full bg-emerald-700 text-white text-[10px] font-extrabold shrink-0">TEPAT WAKTU (+${active.poinTepat})</span>
+          </div>
+          <div class="text-[11px] mt-0.5">Tepat Waktu s.d. ${esc(active.batasTepat)} • Telat (+${active.poinTerlambat}) s.d. ${esc(active.batasTerlambat)}</div>`;
+      }
     }
 
     async function activateScanner() {
@@ -223,27 +321,43 @@
 
     function logoutScanner(silent = false) {
       stopAllCameras();
+      const tok = getToken();
+      if (!silent && tok) {
+        fetch(DEFAULT_APPS_SCRIPT_URL, { method: 'POST', redirect: 'follow', body: JSON.stringify({ action: 'logout', token: tok }) }).catch(() => {});
+      }
       localStorage.removeItem(SC_TOKEN_KEY); localStorage.removeItem(SC_USER_KEY);
       $('sc-workspace').classList.add('hidden'); $('btn-logout-sc').classList.add('hidden'); $('sc-login-box').classList.remove('hidden');
-      if (!silent) showToast('Akun scanner keluar.');
+      if (!silent) showToast('Akun scanner keluar.', 'info');
     }
 
     async function bootstrapScannerData() {
       try {
         const res = await apiCall({ action: 'scannerBootstrap', token: getToken() });
-        if (res.status !== 'ok') { showToast(res.message); return; }
-        participants = res.participants || []; faceDescriptors = res.faces || [];
+        if (res.status !== 'ok') { showToast(res.message, 'error'); return; }
+        participants = res.participants || [];
+        presensiConfig = res.presensiConfig || [];
+        faceDescriptors = res.faces || [];
         renderManualList(); renderRecentLogs(res.recentLogs || []);
+        updateActiveSessionBanner();
         if (faceApiLoaded && faceDescriptors.length) buildFaceMatcher();
-      } catch (err) { showToast(err.message); }
+      } catch (err) { showToast(err.message, 'error'); }
     }
 
     function renderRecentLogs(logs) {
-      $('sc-recent-logs').innerHTML = logs.length ? logs.map(l => `
+      $('sc-recent-logs').innerHTML = logs.length ? logs.map(l => {
+        const ket = String(l.statusKet || '');
+        let badge = '';
+        if (/TEPAT/i.test(ket)) badge = `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">TEPAT (+${l.poin})</span>`;
+        else if (/TERLAMBAT/i.test(ket)) badge = `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">TELAT (+${l.poin})</span>`;
+        return `
         <div class="subcard rounded-xl px-3 py-2 flex items-center justify-between gap-2">
-          <div class="min-w-0"><div class="font-bold truncate">${esc(l.nama)}</div><div class="text-[11px] text-mut">${esc(l.mode)} • ${esc(l.scannerNama || l.scannerUser)}</div></div>
+          <div class="min-w-0">
+            <div class="font-bold truncate">${esc(l.nama)} ${badge}</div>
+            <div class="text-[11px] text-mut truncate">${esc(l.sessionNama || '-')} • ${esc(l.mode)} • ${esc(l.scannerNama || l.scannerUser)}</div>
+          </div>
           <div class="font-mono text-[11px] font-bold text-amber-700 dark:text-amber-400 shrink-0">${esc(l.waktu)}</div>
-        </div>`).join('') : '<p class="text-mut">Belum ada scan.</p>';
+        </div>`;
+      }).join('') : '<p class="text-mut">Belum ada scan.</p>';
     }
 
     function renderManualList() {
@@ -342,36 +456,76 @@
     }
     function confirmMatchedFace() { if (lastMatchedCandidate) submitScan(lastMatchedCandidate, 'SCAN_MUKA'); }
 
-    async function submitScan(namaPeserta, mode, force = false) {
+    function paintLastScanCard(theme, meta, name, detail, timeStr) {
+      const card = $('last-scan-card');
+      card.classList.remove('hidden');
+      const styles = {
+        green: { bg: '#ECFDF5', fg: '#065F46', border: '#047857' },
+        yellow: { bg: '#FFFBEB', fg: '#92400E', border: '#D97706' },
+        red: { bg: '#FEF2F2', fg: '#991B1B', border: '#DC2626' },
+        blue: { bg: '#EFF6FF', fg: '#1E40AF', border: '#2563EB' }
+      }[theme || 'green'];
+      card.style.background = styles.bg;
+      card.style.color = styles.fg;
+      card.style.borderColor = styles.border;
+      card.style.borderLeftColor = styles.border;
+      $('last-scan-meta').textContent = meta;
+      $('last-scan-name').textContent = name;
+      $('last-scan-detail').textContent = detail || '';
+      $('last-scan-time').textContent = timeStr || '--:--:--';
+    }
+
+    async function submitScan(namaPeserta, mode) {
       if (isSubmittingScan) return;
       isSubmittingScan = true;
-      const wib = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Jakarta' }));
-      const yyyy = wib.getFullYear(), mm = String(wib.getMonth() + 1).padStart(2, '0'), dd = String(wib.getDate()).padStart(2, '0');
-      const hh = String(wib.getHours()).padStart(2, '0'), min = String(wib.getMinutes()).padStart(2, '0'), sec = String(wib.getSeconds()).padStart(2, '0');
-      const sel = $('sc-target-date').value;
-      const tanggalStr = sel === 'AUTO' ? `${yyyy}-${mm}-${dd}` : sel;
-      const waktuStr = `${hh}:${min}:${sec}`;
+      const { tanggalStr, waktuStr } = getEffectiveScanDateTime();
 
       try {
-        const res = await apiCall({ action: 'recordAttendance', token: getToken(), namaPeserta, tanggalStr, waktuStr, mode, force });
+        const res = await apiCall({ action: 'recordAttendance', token: getToken(), namaPeserta, tanggalStr, waktuStr, mode });
         if (res.status === 'ok') {
-          playBeep(true);
-          $('last-scan-card').classList.remove('hidden');
-          $('last-scan-meta').textContent = `${mode} • Kelompok ${res.kelompok} • ${res.tanggal}`;
-          $('last-scan-name').textContent = res.nama;
-          $('last-scan-time').textContent = res.waktu;
-          showToast(res.message); bootstrapScannerData();
-        } else if (res.status === 'duplicate_recent') {
-          playBeep(false);
-          if (confirm(res.message + '\n\nTetap catat presensi lagi?')) { isSubmittingScan = false; return submitScan(namaPeserta, mode, true); }
-        } else { playBeep(false); showToast(res.message || 'Gagal mencatat.'); }
-      } catch (err) { playBeep(false); showToast(err.message); }
+          const isYellow = res.color === 'yellow' || res.statusLabel === 'TERLAMBAT';
+          playBeep(isYellow ? 'warn' : 'ok');
+          paintLastScanCard(
+            isYellow ? 'yellow' : 'green',
+            `${res.statusLabel || 'TERCATAT'} (+${res.poin} poin) • ${res.sessionNama || mode}`,
+            res.nama,
+            `Kelompok ${res.kelompok} • ${res.tanggal}`,
+            res.waktu
+          );
+          showToast(res.message, isYellow ? 'warn' : 'success');
+          bootstrapScannerData();
+        } else if (res.status === 'already_present') {
+          playBeep('info');
+          paintLastScanCard(
+            'blue',
+            `SUDAH ABSEN • ${res.sessionNama || ''}`,
+            res.nama || namaPeserta,
+            'Double absen pada sesi yang sama ditolak otomatis.',
+            res.waktu || waktuStr
+          );
+          showToast(res.message, 'info');
+        } else if (res.status === 'blocked_prev_absent') {
+          playBeep('error');
+          paintLastScanCard(
+            'red',
+            `TERKUNCI MERAH • ${res.sessionNama || ''}`,
+            res.nama || namaPeserta,
+            `Tidak absen pada ${res.prevSessionNama || 'sesi sebelumnya'}. Hubungi Panitia untuk buka sesi.`,
+            res.waktu || waktuStr
+          );
+          showToast(res.message, 'error');
+        } else {
+          playBeep('warn');
+          showToast(res.message || 'Gagal mencatat.', res.color === 'red' ? 'error' : (res.color === 'blue' ? 'info' : 'warn'));
+        }
+      } catch (err) { playBeep('error'); showToast(err.message, 'error'); }
       finally { isSubmittingScan = false; }
     }
 
     setInterval(() => {
       const wib = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Jakarta' }));
       $('sc-clock').textContent = wib.toTimeString().slice(0, 8) + ' WIB';
+      updateActiveSessionBanner();
     }, 1000);
 
     function togglePwdVis(id, btn) {
