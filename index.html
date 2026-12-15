@@ -312,7 +312,7 @@
             <h2 class="text-base font-extrabold">Rundown Kegiatan</h2>
             <p class="text-xs text-mut">21–23 Desember 2026 • PP Darul Arqam Muhammadiyah Garut</p>
           </div>
-          <div id="rundown-day-tabs" class="flex gap-1.5 overflow-x-auto no-scrollbar"></div>
+          <div id="rundown-day-tabs" class="grid grid-cols-3 gap-1.5 w-full sm:w-auto"></div>
         </div>
         <div id="rundown-content" class="space-y-2.5"></div>
       </div>
@@ -369,10 +369,10 @@
         </div>
 
         <!-- Admin Mode Switcher -->
-        <div id="admin-role-bar" class="hidden flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-          <button type="button" onclick="switchWorkspaceMode('admin')" id="ws-btn-admin" class="px-3.5 py-2 rounded-xl text-xs font-bold shrink-0">Panel Admin</button>
-          <button type="button" onclick="switchWorkspaceMode('instruktur')" id="ws-btn-instruktur" class="px-3.5 py-2 rounded-xl text-xs font-semibold shrink-0">Penilaian Instruktur</button>
-          <button type="button" onclick="switchWorkspaceMode('akad')" id="ws-btn-akad" class="px-3.5 py-2 rounded-xl text-xs font-semibold shrink-0">Penilaian Akad Amanah</button>
+        <div id="admin-role-bar" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-1.5">
+          <button type="button" onclick="switchWorkspaceMode('admin')" id="ws-btn-admin" class="px-3.5 py-2.5 rounded-xl text-xs font-bold">Panel Admin</button>
+          <button type="button" onclick="switchWorkspaceMode('instruktur')" id="ws-btn-instruktur" class="px-3.5 py-2.5 rounded-xl text-xs font-semibold">Penilaian Instruktur</button>
+          <button type="button" onclick="switchWorkspaceMode('akad')" id="ws-btn-akad" class="px-3.5 py-2.5 rounded-xl text-xs font-semibold">Penilaian Akad Amanah</button>
         </div>
 
         <!-- ==================== WORKSPACE: INSTRUKTUR ==================== -->
@@ -394,7 +394,7 @@
 
           <!-- INDEKS SUB-PANEL -->
           <div id="ins-panel-indeks" class="space-y-4">
-            <!-- Session Stepper (Sequential Lock) -->
+            <!-- Session Dropdown (Sequential Lock) -->
             <div class="card rounded-2xl p-4 space-y-3">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
@@ -403,10 +403,12 @@
                 </div>
                 <span id="ins-progress-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 dark:bg-emerald-950 dark:text-emerald-300 dark:border-emerald-800">0/14 Sesi</span>
               </div>
-              <div id="ins-session-stepper" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
-              <div class="subcard rounded-xl p-3">
-                <div class="text-[11px] text-mut font-semibold">Sesi Terpilih:</div>
-                <div id="ins-active-session-title" class="text-sm font-extrabold mt-0.5">-</div>
+              <div class="flex flex-col sm:flex-row gap-2">
+                <select id="ins-session-select" onchange="selectIndeksSession(Number(this.value))" class="inp flex-1 rounded-xl px-3.5 py-2.5 text-xs font-bold"></select>
+                <div class="grid grid-cols-2 gap-1.5 sm:w-44">
+                  <button type="button" id="ins-prev-sess-btn" onclick="stepIndeksSession(-1)" class="btn-secondary px-3 py-2 rounded-xl text-xs font-bold">&larr; Sesi Prev</button>
+                  <button type="button" id="ins-next-sess-btn" onclick="stepIndeksSession(1)" class="btn-secondary px-3 py-2 rounded-xl text-xs font-bold">Sesi Next &rarr;</button>
+                </div>
               </div>
             </div>
 
@@ -494,13 +496,13 @@
 
         <!-- ==================== WORKSPACE: ADMIN ==================== -->
         <div id="ws-admin" class="hidden space-y-4">
-          <div class="card rounded-2xl p-1.5 flex gap-1 overflow-x-auto no-scrollbar">
-            <button type="button" onclick="switchAdminTab('akun')" id="adm-tab-akun" class="px-3.5 py-2 rounded-xl text-xs font-bold shrink-0">Akun</button>
-            <button type="button" onclick="switchAdminTab('peserta')" id="adm-tab-peserta" class="px-3.5 py-2 rounded-xl text-xs font-semibold shrink-0">Peserta &amp; Nilai</button>
-            <button type="button" onclick="switchAdminTab('akad')" id="adm-tab-akad" class="px-3.5 py-2 rounded-xl text-xs font-semibold shrink-0">Soal Akad</button>
-            <button type="button" onclick="switchAdminTab('cbt')" id="adm-tab-cbt" class="px-3.5 py-2 rounded-xl text-xs font-semibold shrink-0">Soal CBT</button>
-            <button type="button" onclick="switchAdminTab('rundown')" id="adm-tab-rundown" class="px-3.5 py-2 rounded-xl text-xs font-semibold shrink-0">Rundown</button>
-            <button type="button" onclick="switchAdminTab('scanner')" id="adm-tab-scanner" class="px-3.5 py-2 rounded-xl text-xs font-semibold shrink-0">Aplikasi, QR &amp; Laporan</button>
+          <div class="card rounded-2xl p-2 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1.5">
+            <button type="button" onclick="switchAdminTab('akun')" id="adm-tab-akun" class="px-3 py-2 rounded-xl text-xs font-bold">Akun</button>
+            <button type="button" onclick="switchAdminTab('peserta')" id="adm-tab-peserta" class="px-3 py-2 rounded-xl text-xs font-semibold">Peserta &amp; Nilai</button>
+            <button type="button" onclick="switchAdminTab('akad')" id="adm-tab-akad" class="px-3 py-2 rounded-xl text-xs font-semibold">Soal Akad</button>
+            <button type="button" onclick="switchAdminTab('cbt')" id="adm-tab-cbt" class="px-3 py-2 rounded-xl text-xs font-semibold">Soal CBT</button>
+            <button type="button" onclick="switchAdminTab('rundown')" id="adm-tab-rundown" class="px-3 py-2 rounded-xl text-xs font-semibold">Rundown</button>
+            <button type="button" onclick="switchAdminTab('scanner')" id="adm-tab-scanner" class="px-3 py-2 rounded-xl text-xs font-semibold">Aplikasi &amp; Presensi</button>
           </div>
 
           <!-- ADMIN TAB 1: AKUN -->
@@ -672,12 +674,7 @@
 
             <div class="card rounded-2xl p-4 space-y-3">
               <h3 class="text-sm font-extrabold">Peserta Sudah Submit CBT (<span id="adm-cbt-res-count">0</span>)</h3>
-              <div class="overflow-x-auto max-h-64 overflow-y-auto">
-                <table class="w-full text-left border-collapse text-xs">
-                  <thead><tr class="border-b text-mut" style="border-color:var(--border-main)"><th class="py-2 px-2">Waktu</th><th class="py-2 px-2">Tes</th><th class="py-2 px-2">Nama</th><th class="py-2 px-2">Benar</th><th class="py-2 px-2">Nilai</th><th class="py-2 px-2">Aksi</th></tr></thead>
-                  <tbody id="adm-cbt-results-tbody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
-                </table>
-              </div>
+              <div id="adm-cbt-results-list" class="space-y-2 max-h-72 overflow-y-auto"></div>
             </div>
           </div>
 
@@ -693,7 +690,7 @@
                 <button type="button" id="btn-save-rundown" onclick="saveAdminRundown()" class="btn-primary px-4 py-2 rounded-xl text-xs font-bold">Simpan Rundown</button>
               </div>
             </div>
-            <div id="adm-rundown-day-tabs" class="flex gap-1.5 overflow-x-auto no-scrollbar"></div>
+            <div id="adm-rundown-day-tabs" class="grid grid-cols-3 gap-1.5"></div>
             <div>
               <label class="block text-xs font-bold mb-1">Judul Hari</label>
               <input type="text" id="adm-rundown-day-title" oninput="adminState.rundown[adminRundownDay].title=this.value" class="inp w-full rounded-xl px-3.5 py-2.5 text-xs font-bold" />
@@ -775,17 +772,60 @@
               </div>
             </div>
 
+            <!-- Pengaturan Waktu & Poin Presensi Materi / Ibadah -->
+            <div class="card rounded-2xl p-4 space-y-3 border-l-4 border-l-emerald-700">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-sm font-extrabold">Pengaturan Jadwal &amp; Poin Presensi (Materi &amp; Ibadah)</h3>
+                  <p class="text-xs text-mut">Atur jam mulai, batas toleransi tepat waktu (hijau), batas terlambat (kuning), dan poin (termasuk minus). Perubahan langsung menyinkronkan rumus Google Sheets.</p>
+                </div>
+                <button type="button" id="btn-save-pres-cfg" onclick="savePresensiConfig()" class="btn-primary px-4 py-2 rounded-xl text-xs font-bold">Simpan Aturan Presensi</button>
+              </div>
+              <div class="grid grid-cols-3 gap-1.5">
+                <button type="button" onclick="selectPresensiCfgDate('2026-12-21')" id="pres-cfg-day-21" class="px-3 py-2 rounded-xl text-xs font-bold bg-emerald-700 text-white">21 Des</button>
+                <button type="button" onclick="selectPresensiCfgDate('2026-12-22')" id="pres-cfg-day-22" class="btn-secondary px-3 py-2 rounded-xl text-xs font-semibold">22 Des</button>
+                <button type="button" onclick="selectPresensiCfgDate('2026-12-23')" id="pres-cfg-day-23" class="btn-secondary px-3 py-2 rounded-xl text-xs font-semibold">23 Des</button>
+              </div>
+              <div id="adm-pres-cfg-list" class="space-y-2.5 max-h-96 overflow-y-auto pr-1"></div>
+            </div>
+
+            <!-- Buka Akses Presensi Peserta (Terkunci Merah) -->
+            <div class="card rounded-2xl p-4 space-y-3 border-l-4 border-l-rose-600">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-sm font-extrabold">Peserta Terkunci Merah (Tidak Absen Sesi Sebelumnya)</h3>
+                  <p class="text-xs text-mut">Peserta yang tidak absen pada sesi sebelumnya akan ditolak merah saat scan sampai Panitia/Admin membukakan akses sesinya di sini.</p>
+                </div>
+                <button type="button" onclick="refreshPresensiControls()" class="btn-secondary px-3 py-1.5 rounded-xl text-xs font-bold">Segarkan</button>
+              </div>
+              <div id="adm-pres-blocked-list" class="space-y-2"></div>
+              <div class="subcard rounded-xl p-3 space-y-2">
+                <div class="text-xs font-bold">Buka Kunci Manual Peserta untuk Sesi Tertentu:</div>
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 text-xs">
+                  <select id="unlock-date-sel" onchange="populateUnlockSessions()" class="inp rounded-xl px-2.5 py-2 font-semibold">
+                    <option value="2026-12-21">21 Des 2026</option>
+                    <option value="2026-12-22">22 Des 2026</option>
+                    <option value="2026-12-23">23 Des 2026</option>
+                  </select>
+                  <select id="unlock-session-sel" class="inp rounded-xl px-2.5 py-2 font-semibold"></select>
+                  <select id="unlock-peserta-sel" class="inp rounded-xl px-2.5 py-2 font-semibold"></select>
+                  <button type="button" onclick="manualUnlockPresensi()" class="btn-primary px-3 py-2 rounded-xl font-bold">Buka Akses Sesi</button>
+                </div>
+              </div>
+            </div>
+
             <div class="card rounded-2xl p-4 space-y-3">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <h3 class="text-sm font-extrabold">Log &amp; Rekap Presensi</h3>
+                <h3 class="text-sm font-extrabold">Log &amp; Rekap Presensi (Bisa Hapus Langsung)</h3>
                 <div class="flex flex-wrap gap-1.5">
                   <button type="button" onclick="renderAdminBarcodeLogs()" class="btn-secondary px-2.5 py-1.5 rounded-lg text-xs font-bold">Log Scan</button>
                   <button type="button" onclick="loadPresensiRecap('2026-12-21')" class="btn-secondary px-2.5 py-1.5 rounded-lg text-xs font-bold">21 Des</button>
                   <button type="button" onclick="loadPresensiRecap('2026-12-22')" class="btn-secondary px-2.5 py-1.5 rounded-lg text-xs font-bold">22 Des</button>
                   <button type="button" onclick="loadPresensiRecap('2026-12-23')" class="btn-secondary px-2.5 py-1.5 rounded-lg text-xs font-bold">23 Des</button>
+                  <button type="button" onclick="openClearPresensiModal()" class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold">Hapus Masal</button>
                 </div>
               </div>
-              <div id="adm-barcode-log-box" class="overflow-x-auto max-h-80 overflow-y-auto text-xs"></div>
+              <div id="adm-barcode-log-box" class="space-y-2 max-h-96 overflow-y-auto text-xs"></div>
             </div>
           </div>
         </div>
@@ -857,7 +897,6 @@
   const STORAGE_AUTH_KEY = 'ba2026_auth_v2';
   const STORAGE_UI_KEY = 'ba2026_ui_state_v2';
   const FACE_MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.14/model/';
-  const TOKEN_MAX_AGE_MS = 7.5 * 3600 * 1000;
 
   let publicData = { dashboard: { aspects: [], totalTarget: {}, levels: [] }, final: [], rundown: [], instructors: [], cbtStatus: {} };
   let rankedFinal = [];
@@ -869,6 +908,7 @@
   let accNewPhotoBase64 = '';
   let brandNewLogoBase64 = '';
   let adminRundownDay = 0;
+  let presensiCfgDate = '2026-12-21';
   let akadDraftScores = {};
 
   function togglePwdVis(inputId, btn) {
@@ -915,8 +955,23 @@
   function esc(s) {
     return String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
   }
-  function showToast(msg) {
+  function showToast(msg, type) {
     const b = $('toast-box');
+    let t = type;
+    if (!t) {
+      const low = String(msg || '').toLowerCase();
+      if (low.includes('gagal') || low.includes('error') || low.includes('terkunci') || low.includes('peringatan') || low.includes('ditolak') || low.includes('salah')) t = 'error';
+      else if (low.includes('terlambat') || low.includes('belum') || low.includes('wajib')) t = 'warn';
+      else if (low.includes('berhasil') || low.includes('tersimpan') || low.includes('selamat datang') || low.includes('dibuka')) t = 'success';
+      else t = 'info';
+    }
+    const styles = {
+      success: 'bg-emerald-50 border-emerald-300 border-l-emerald-600 text-emerald-950 dark:bg-emerald-950 dark:border-emerald-700 dark:text-emerald-100',
+      warn: 'bg-amber-50 border-amber-300 border-l-amber-500 text-amber-950 dark:bg-amber-950 dark:border-amber-700 dark:text-amber-100',
+      error: 'bg-rose-50 border-rose-300 border-l-rose-600 text-rose-950 dark:bg-rose-950 dark:border-rose-700 dark:text-rose-100',
+      info: 'bg-sky-50 border-sky-300 border-l-sky-600 text-sky-950 dark:bg-sky-950 dark:border-sky-700 dark:text-sky-100'
+    };
+    b.className = `fixed top-16 sm:top-auto sm:bottom-5 left-3 right-3 sm:left-auto sm:right-5 sm:max-w-md z-[70] px-4 py-3 rounded-2xl border border-l-4 text-xs font-bold shadow-lg ${styles[t] || styles.info}`;
     b.textContent = msg;
     b.classList.remove('hidden');
     clearTimeout(window._tTimer);
@@ -934,11 +989,7 @@
   function getAuth() {
     try {
       const raw = JSON.parse(localStorage.getItem(STORAGE_AUTH_KEY) || 'null');
-      if (!raw || !raw.token || !raw.savedAt) return null;
-      if (Date.now() - raw.savedAt > TOKEN_MAX_AGE_MS) {
-        localStorage.removeItem(STORAGE_AUTH_KEY);
-        return null;
-      }
+      if (!raw || !raw.token) return null;
       return raw;
     } catch (e) { return null; }
   }
@@ -1137,12 +1188,15 @@
       return `${r.nama} ${r.tutor} ${r.level}`.toLowerCase().includes(q);
     });
 
-    // Mobile Cards
+    // Mobile Cards (dengan foto peserta)
     $('final-mobile-cards').innerHTML = rows.length ? rows.map((r, idx) => `
       <div class="card rounded-2xl p-3.5 space-y-2.5">
-        <div class="flex items-start justify-between gap-2">
-          <div class="flex items-start gap-2.5 min-w-0">
-            <div class="pt-0.5 shrink-0">${rankBadgeHtml(r.rank)}</div>
+        <div class="flex items-center justify-between gap-2.5">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="shrink-0">${rankBadgeHtml(r.rank)}</div>
+            ${r.photoUrl
+              ? `<img src="${esc(r.photoUrl)}" onerror="driveImgFallback(this)" alt="${esc(r.nama)}" class="w-11 h-12 rounded-xl object-cover border border-slate-200 dark:border-slate-700 shrink-0" />`
+              : `<div class="w-11 h-12 rounded-xl bg-emerald-700 text-white flex items-center justify-center font-extrabold text-xs shrink-0">${esc((r.nama||'P').slice(0,2).toUpperCase())}</div>`}
             <div class="min-w-0">
               <div class="text-sm font-extrabold leading-snug">${esc(r.nama)}</div>
               <div class="text-[11px] text-mut">Kelompok ${r.kelompok}${r.tutor ? ' • ' + esc(r.tutor) : ''}</div>
@@ -1150,7 +1204,7 @@
           </div>
           <div class="text-right shrink-0">
             <div class="text-base font-extrabold text-emerald-700 dark:text-emerald-400">${r.totalPoint}</div>
-            <div class="text-[10px] text-mut font-semibold">Total Poin</div>
+            <div class="text-[10px] text-mut font-semibold">Poin</div>
           </div>
         </div>
         <div class="flex items-center justify-between gap-2 pt-1 border-t" style="border-color:var(--border-main)">
@@ -1170,10 +1224,17 @@
         </div>
       </div>`).join('') : '<div class="card rounded-2xl p-6 text-center text-xs text-mut">Data tidak ditemukan.</div>';
 
-    // Desktop Table
+    // Desktop Table (dengan foto peserta)
     $('final-desktop-tbody').innerHTML = rows.length ? rows.map(r => `<tr>
       <td class="py-2.5 px-3">${rankBadgeHtml(r.rank)}</td>
-      <td class="py-2.5 px-3 font-bold">${esc(r.nama)}</td>
+      <td class="py-2 px-3">
+        <div class="flex items-center gap-2.5">
+          ${r.photoUrl
+            ? `<img src="${esc(r.photoUrl)}" onerror="driveImgFallback(this)" class="w-8 h-9 rounded-lg object-cover border border-slate-200 dark:border-slate-700 shrink-0" />`
+            : `<div class="w-8 h-9 rounded-lg bg-emerald-700 text-white flex items-center justify-center font-bold text-[10px] shrink-0">${esc((r.nama||'P').slice(0,2).toUpperCase())}</div>`}
+          <span class="font-bold">${esc(r.nama)}</span>
+        </div>
+      </td>
       <td class="py-2.5 px-2"><span class="px-2 py-0.5 rounded-md subcard font-bold">K${r.kelompok}</span></td>
       <td class="py-2.5 px-2">${r.presensiMateri}</td>
       <td class="py-2.5 px-2">${r.presensiIbadah}</td>
@@ -1200,7 +1261,7 @@
     if (dayIdx >= days.length) dayIdx = 0;
 
     $('rundown-day-tabs').innerHTML = days.map((d, idx) => `
-      <button type="button" onclick="saveUiState({rundownDay:${idx}});renderRundown()" class="${idx===dayIdx ? 'px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-700 text-white shrink-0' : 'btn-secondary px-3.5 py-2 rounded-xl text-xs font-semibold shrink-0'}">${esc(d.title.split(':')[0])}</button>
+      <button type="button" onclick="saveUiState({rundownDay:${idx}});renderRundown()" class="${idx===dayIdx ? 'px-3 py-2 rounded-xl text-xs font-bold bg-emerald-700 text-white' : 'btn-secondary px-3 py-2 rounded-xl text-xs font-semibold'}">${esc(d.title.split(':')[0])}</button>
     `).join('');
 
     const day = days[dayIdx];
@@ -1290,6 +1351,10 @@
   }
 
   function logoutUser(silent = false) {
+    const auth = getAuth();
+    if (auth && auth.token && !silent) {
+      apiCall({ action: 'logout', token: auth.token }).catch(() => {});
+    }
     currentUser = null;
     try { localStorage.removeItem(STORAGE_AUTH_KEY); } catch (e) {}
     $('login-panel').classList.remove('hidden');
@@ -1298,7 +1363,7 @@
     $('header-profile-chip').classList.remove('inline-flex');
     $('dnav-portal-lbl').textContent = 'Portal Petugas';
     $('mnav-portal-lbl').textContent = 'Portal';
-    if (!silent) showToast('Anda telah keluar.');
+    if (!silent) showToast('Anda telah keluar.', 'info');
   }
 
   function switchWorkspaceMode(mode, persist = true) {
@@ -1306,8 +1371,8 @@
       $('ws-' + m).classList.toggle('hidden', m !== mode);
       const btn = $('ws-btn-' + m);
       if (btn) btn.className = m === mode
-        ? 'px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-700 text-white shrink-0'
-        : 'btn-secondary px-3.5 py-2 rounded-xl text-xs font-semibold shrink-0';
+        ? 'px-3.5 py-2.5 rounded-xl text-xs font-bold bg-emerald-700 text-white'
+        : 'btn-secondary px-3.5 py-2.5 rounded-xl text-xs font-semibold';
     });
     if (persist) saveUiState({ wsMode: mode });
     if (mode === 'admin') loadAdminAll();
@@ -1486,30 +1551,32 @@
       ? 'Mode Admin: bebas memilih semua sesi.'
       : (doneCount >= 14 ? 'Semua 14 sesi sudah dinilai!' : `Sesi terbuka s.d. Sesi ${unlockedMax + 1}. Selesaikan & simpan sesi berjalan untuk membuka sesi berikutnya.`);
 
-    $('ins-session-stepper').innerHTML = (insState.sessions || []).map((s, idx) => {
+    const sel = $('ins-session-select');
+    sel.innerHTML = (insState.sessions || []).map((s, idx) => {
       const isDone = Boolean(completed[idx]);
       const isLocked = !isAdmin && idx > unlockedMax;
-      const isSelected = idx === insState.selectedSessionIdx;
-      let cls = 'btn-secondary';
-      if (isSelected) cls = 'bg-emerald-700 text-white border-emerald-700';
-      else if (isDone) cls = 'bg-emerald-50 text-emerald-800 border-emerald-300 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800';
-      else if (isLocked) cls = 'opacity-45 cursor-not-allowed subcard';
-
-      const icon = isDone ? '✓' : (isLocked ? '🔒' : '●');
-      return `<button type="button" onclick="selectIndeksSession(${idx})" class="px-3 py-2 rounded-xl text-xs font-bold border shrink-0 flex items-center gap-1.5 ${cls}">
-        <span>${icon}</span><span>Sesi ${idx + 1}</span>
-      </button>`;
+      const prefix = isDone ? '✓' : (isLocked ? '🔒' : '●');
+      const suffix = isLocked ? ' (Terkunci)' : (isDone ? ' (Selesai)' : '');
+      return `<option value="${idx}" ${isLocked ? 'disabled' : ''} ${idx === insState.selectedSessionIdx ? 'selected' : ''}>${prefix} Sesi ${idx + 1}: ${esc(s.title)}${suffix}</option>`;
     }).join('');
+    sel.value = String(insState.selectedSessionIdx);
 
-    const curS = insState.sessions[insState.selectedSessionIdx];
-    $('ins-active-session-title').textContent = curS ? `Sesi ${curS.index + 1}: ${curS.title}` : '-';
+    $('ins-prev-sess-btn').disabled = insState.selectedSessionIdx <= 0;
+    const nextIdx = insState.selectedSessionIdx + 1;
+    $('ins-next-sess-btn').disabled = nextIdx > 13 || (!isAdmin && nextIdx > unlockedMax);
+  }
+
+  function stepIndeksSession(delta) {
+    if (!insState) return;
+    selectIndeksSession((insState.selectedSessionIdx || 0) + delta);
   }
 
   function selectIndeksSession(idx) {
-    if (!insState) return;
+    if (!insState || idx < 0 || idx > 13) return;
     const isAdmin = currentUser && currentUser.role === 'ADMIN';
     if (!isAdmin && idx > Number(insState.unlockedMax || 0)) {
-      showToast(`Sesi ${idx + 1} masih terkunci! Nilai & simpan Sesi ${Number(insState.unlockedMax || 0) + 1} terlebih dahulu.`);
+      showToast(`Sesi ${idx + 1} masih terkunci! Nilai & simpan Sesi ${Number(insState.unlockedMax || 0) + 1} terlebih dahulu.`, 'error');
+      renderInstrukturSessionStepper();
       return;
     }
     insState.selectedSessionIdx = idx;
@@ -1809,7 +1876,7 @@
     if ($('admin-api-url-input')) $('admin-api-url-input').value = getApiUrl();
     try {
       const res = await authCall({ action: 'adminGetAll' });
-      if (res.status !== 'ok') { showToast(res.message); return; }
+      if (res.status !== 'ok') { showToast(res.message, 'error'); return; }
       adminState = res;
       if (res.appConfig) {
         applyAppBranding(res.appConfig);
@@ -1824,8 +1891,11 @@
       renderAdminAkadQuestions();
       selectAdminCbtType(ui.cbtType || 'PRE-TEST', false);
       renderAdminRundownEditor();
+      renderAdminPresensiConfig();
+      renderAdminPresensiBlocked();
+      populateUnlockControls();
       renderAdminBarcodeLogs();
-    } catch (err) { showToast(err.message); }
+    } catch (err) { showToast(err.message, 'error'); }
   }
 
   function switchAdminTab(t, persist = true) {
@@ -1833,8 +1903,8 @@
       if ($('adm-panel-' + k)) $('adm-panel-' + k).classList.toggle('hidden', k !== t);
       if ($('adm-tab-' + k)) {
         $('adm-tab-' + k).className = k === t
-          ? 'px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-700 text-white shrink-0'
-          : 'px-3.5 py-2 rounded-xl text-xs font-semibold text-sec shrink-0';
+          ? 'px-2.5 py-2 rounded-xl text-xs font-bold bg-emerald-700 text-white text-center'
+          : 'px-2.5 py-2 rounded-xl text-xs font-semibold text-sec text-center';
       }
     });
     if (persist) saveUiState({ adminTab: t });
@@ -2115,15 +2185,14 @@
 
     const resList = adminState.cbtResults || [];
     $('adm-cbt-res-count').textContent = resList.length;
-    $('adm-cbt-results-tbody').innerHTML = resList.map(r => `
-      <tr>
-        <td class="py-1.5 px-2">${esc(r.timestamp)}</td>
-        <td class="py-1.5 px-2 font-bold">${esc(r.jenis)}</td>
-        <td class="py-1.5 px-2 font-bold">${esc(r.nama)}</td>
-        <td class="py-1.5 px-2">${r.benar}/${r.totalSoal}</td>
-        <td class="py-1.5 px-2 font-extrabold">${r.nilai}</td>
-        <td class="py-1.5 px-2"><button type="button" onclick="resetCbtAttempt('${esc(r.jenis)}','${esc(r.nama)}')" class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 font-bold">Reset</button></td>
-      </tr>`).join('') || '<tr><td colspan="6" class="py-4 text-center text-mut">Belum ada yang submit.</td></tr>';
+    $('adm-cbt-results-list').innerHTML = resList.map(r => `
+      <div class="subcard rounded-xl p-2.5 flex items-center justify-between gap-2 text-xs">
+        <div class="min-w-0">
+          <div class="font-extrabold truncate">${esc(r.nama)} <span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">${esc(r.jenis)}</span></div>
+          <div class="text-[11px] text-mut mt-0.5">${esc(r.timestamp)} • Benar ${r.benar}/${r.totalSoal} • Nilai <strong>${r.nilai}</strong></div>
+        </div>
+        <button type="button" onclick="resetCbtAttempt('${esc(r.jenis)}','${esc(r.nama)}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 font-bold shrink-0">Reset</button>
+      </div>`).join('') || '<p class="text-xs text-mut text-center py-3">Belum ada yang submit.</p>';
   }
   function addCbtQuestion() {
     getActiveCbtArr().push({ id: '', pertanyaan: '', opsi: ['', '', '', ''], kunci: 0, aktif: true });
@@ -2246,18 +2315,283 @@
     finally { btn.disabled = false; }
   }
 
+  function selectPresensiCfgDate(d) {
+    presensiCfgDate = d;
+    [['21', '2026-12-21'], ['22', '2026-12-22'], ['23', '2026-12-23']].forEach(([sfx, val]) => {
+      const btn = $('pres-cfg-day-' + sfx);
+      if (btn) btn.className = val === d
+        ? 'px-3 py-2 rounded-xl text-xs font-bold bg-emerald-700 text-white'
+        : 'btn-secondary px-3 py-2 rounded-xl text-xs font-semibold';
+    });
+    renderAdminPresensiConfig();
+  }
+
+  function collectEditedPresensiConfigIntoState() {
+    if (!adminState || !Array.isArray(adminState.presensiConfig)) return;
+    document.querySelectorAll('[data-pres-card]').forEach(card => {
+      const id = card.getAttribute('data-pres-card');
+      const item = adminState.presensiConfig.find(x => x.id === id);
+      if (!item) return;
+      item.nama = card.querySelector('[data-f="nama"]').value.trim() || item.nama;
+      item.jenis = card.querySelector('[data-f="jenis"]').value;
+      item.jamMulai = card.querySelector('[data-f="jamMulai"]').value.trim();
+      item.batasTepat = card.querySelector('[data-f="batasTepat"]').value.trim();
+      item.batasTerlambat = card.querySelector('[data-f="batasTerlambat"]').value.trim();
+      item.poinTepat = Number(card.querySelector('[data-f="poinTepat"]').value || 0);
+      item.poinTerlambat = Number(card.querySelector('[data-f="poinTerlambat"]').value || 0);
+      item.poinAbsent = Number(card.querySelector('[data-f="poinAbsent"]').value || 0);
+    });
+  }
+
+  function renderAdminPresensiConfig() {
+    const box = $('adm-pres-cfg-list');
+    if (!box || !adminState) return;
+    collectEditedPresensiConfigIntoState();
+    const list = (adminState.presensiConfig || []).filter(it => it.tanggal === presensiCfgDate);
+    box.innerHTML = list.length ? list.map(it => `
+      <div class="subcard rounded-xl p-3 space-y-2 text-xs" data-pres-card="${esc(it.id)}">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <div class="sm:col-span-2">
+            <label class="block text-[10px] font-bold text-mut mb-0.5">Nama Sesi / Materi / Ibadah (${esc(it.colLetter || '')})</label>
+            <input type="text" data-f="nama" value="${esc(it.nama)}" class="inp w-full rounded-lg px-2.5 py-1.5 font-bold" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-mut mb-0.5">Kategori</label>
+            <select data-f="jenis" class="inp w-full rounded-lg px-2 py-1.5 font-semibold">
+              <option value="Materi" ${it.jenis==='Materi'?'selected':''}>Materi</option>
+              <option value="Ibadah" ${it.jenis==='Ibadah'?'selected':''}>Ibadah</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block text-[10px] font-bold text-emerald-700 dark:text-emerald-400 mb-0.5">Jam Mulai</label>
+            <input type="text" data-f="jamMulai" value="${esc(it.jamMulai)}" placeholder="09:45" class="inp w-full rounded-lg px-2 py-1.5 font-mono" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-emerald-700 dark:text-emerald-400 mb-0.5">Batas Tepat</label>
+            <input type="text" data-f="batasTepat" value="${esc(it.batasTepat)}" placeholder="10:30" class="inp w-full rounded-lg px-2 py-1.5 font-mono" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-amber-700 dark:text-amber-400 mb-0.5">Batas Akhir</label>
+            <input type="text" data-f="batasTerlambat" value="${esc(it.batasTerlambat)}" placeholder="12:00" class="inp w-full rounded-lg px-2 py-1.5 font-mono" />
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block text-[10px] font-bold text-emerald-700 dark:text-emerald-400 mb-0.5">Poin Tepat</label>
+            <input type="number" data-f="poinTepat" value="${Number(it.poinTepat ?? 5)}" class="inp w-full rounded-lg px-2 py-1.5 font-bold" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-amber-700 dark:text-amber-400 mb-0.5">Poin Telat</label>
+            <input type="number" data-f="poinTerlambat" value="${Number(it.poinTerlambat ?? 2)}" class="inp w-full rounded-lg px-2 py-1.5 font-bold" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-rose-700 dark:text-rose-400 mb-0.5">Poin Absen/Alpha</label>
+            <input type="number" data-f="poinAbsent" value="${Number(it.poinAbsent ?? 0)}" class="inp w-full rounded-lg px-2 py-1.5 font-bold" />
+          </div>
+        </div>
+      </div>`).join('') : '<p class="text-xs text-mut">Belum ada jadwal untuk tanggal ini.</p>';
+  }
+
+  async function savePresensiConfig() {
+    collectEditedPresensiConfigIntoState();
+    const items = (adminState && adminState.presensiConfig) || [];
+    if (!items.length) { showToast('Data pengaturan presensi kosong.', 'warn'); return; }
+    const btn = $('btn-save-pres-cfg');
+    if (btn) { btn.disabled = true; btn.textContent = 'Menyinkronkan Sheets...'; }
+    try {
+      const res = await authCall({ action: 'adminSavePresensiConfig', items });
+      showToast(res.message || 'Tersimpan.', res.status === 'ok' ? 'success' : 'error');
+      if (res.status === 'ok') {
+        await refreshPresensiControls(true);
+      }
+    } catch (err) { showToast(err.message, 'error'); }
+    finally { if (btn) { btn.disabled = false; btn.textContent = 'Simpan Aturan Presensi'; } }
+  }
+
+  async function refreshPresensiControls(silent = false) {
+    try {
+      const res = await authCall({ action: 'adminGetPresensiControls' });
+      if (res.status !== 'ok') { if (!silent) showToast(res.message, 'error'); return; }
+      if (!adminState) adminState = {};
+      if (res.presensiConfig) adminState.presensiConfig = res.presensiConfig;
+      adminState.presensiBlocked = res.blockedList || [];
+      adminState.presensiUnlocks = res.unlockList || [];
+      renderAdminPresensiConfig();
+      renderAdminPresensiBlocked();
+      populateUnlockSessions();
+      if (!silent) showToast('Daftar blokir & aturan presensi diperbarui.', 'info');
+    } catch (err) { if (!silent) showToast(err.message, 'error'); }
+  }
+
+  function renderAdminPresensiBlocked() {
+    const box = $('adm-pres-blocked-list');
+    if (!box || !adminState) return;
+    const blocked = (adminState.presensiBlocked || []);
+    const activeBlocked = blocked.filter(b => b.status === 'TERKUNCI');
+    const opened = (adminState.presensiUnlocks || []).filter(u => u.status === 'DIBUKA');
+    let html = '';
+    if (activeBlocked.length) {
+      html += activeBlocked.map((b, idx) => {
+        const realIdx = blocked.indexOf(b);
+        return `
+        <div class="rounded-xl p-3 border border-rose-300 bg-rose-50/70 dark:bg-rose-950/25 dark:border-rose-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+          <div class="min-w-0">
+            <div class="font-extrabold text-rose-800 dark:text-rose-300">${esc(b.nama)} <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-200 dark:bg-rose-900 text-rose-900 dark:text-rose-100">MERAH</span></div>
+            <div class="text-[11px] text-rose-700 dark:text-rose-300 mt-0.5">Gagal scan di: <strong>${esc(b.sessionNama || b.sessionId)}</strong> (${esc(b.tanggal)} ${esc(b.waktu)})</div>
+            <div class="text-[11px] text-mut">Alasan: Tidak absen pada <strong>${esc(b.prevSessionNama || 'sesi sebelumnya')}</strong></div>
+          </div>
+          <button type="button" onclick="unlockBlockedParticipant(${realIdx})" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-700 text-white shrink-0">Buka Akses Sesi Ini</button>
+        </div>`;
+      }).join('');
+    } else {
+      html += '<p class="text-xs text-mut">Tidak ada peserta yang sedang terkunci merah.</p>';
+    }
+    if (opened.length) {
+      html += `<div class="pt-2 border-t text-[11px] text-mut" style="border-color:var(--border-main)"><strong class="text-emerald-700 dark:text-emerald-400">Izin Terbuka (Menunggu Scan):</strong> ${opened.map(u => `${esc(u.nama)} (${esc(u.sessionId)})`).join(', ')}</div>`;
+    }
+    box.innerHTML = html;
+  }
+
+  function populateUnlockControls() {
+    const pSel = $('unlock-peserta-sel');
+    if (pSel && adminState && Array.isArray(adminState.participants)) {
+      pSel.innerHTML = adminState.participants.map(p => `<option value="${esc(p.nama)}">${esc(p.nama)} (Kel. ${p.kelompok})</option>`).join('');
+    }
+    populateUnlockSessions();
+  }
+
+  function populateUnlockSessions() {
+    const dSel = $('unlock-date-sel'), sSel = $('unlock-session-sel');
+    if (!dSel || !sSel || !adminState) return;
+    const tgl = dSel.value;
+    const list = (adminState.presensiConfig || []).filter(it => it.tanggal === tgl);
+    sSel.innerHTML = list.map(it => `<option value="${esc(it.id)}">${esc(it.nama)} (${esc(it.jamMulai)}-${esc(it.batasTerlambat)})</option>`).join('');
+  }
+
+  async function unlockBlockedParticipant(idx) {
+    const b = adminState && adminState.presensiBlocked && adminState.presensiBlocked[idx];
+    if (!b) return;
+    try {
+      const res = await authCall({ action: 'adminUnlockPresensiSession', tanggal: b.tanggal, sessionId: b.sessionId, namaPeserta: b.nama });
+      showToast(res.message, res.status === 'ok' ? 'success' : 'error');
+      if (res.status === 'ok') await refreshPresensiControls(true);
+    } catch (err) { showToast(err.message, 'error'); }
+  }
+
+  async function manualUnlockPresensi() {
+    const tanggal = $('unlock-date-sel')?.value || '';
+    const sessionId = $('unlock-session-sel')?.value || '';
+    const namaPeserta = $('unlock-peserta-sel')?.value || '';
+    if (!tanggal || !sessionId || !namaPeserta) { showToast('Pilih tanggal, sesi, dan peserta.', 'warn'); return; }
+    try {
+      const res = await authCall({ action: 'adminUnlockPresensiSession', tanggal, sessionId, namaPeserta });
+      showToast(res.message, res.status === 'ok' ? 'success' : 'error');
+      if (res.status === 'ok') await refreshPresensiControls(true);
+    } catch (err) { showToast(err.message, 'error'); }
+  }
+
   function renderAdminBarcodeLogs() {
     const logs = (adminState && adminState.recentBarcodes) || [];
-    $('adm-barcode-log-box').innerHTML = logs.length ? `
-      <table class="w-full text-left border-collapse">
-        <thead><tr class="border-b text-mut" style="border-color:var(--border-main)"><th class="py-2 px-2">Waktu</th><th class="py-2 px-2">Peserta</th><th class="py-2 px-2">Tanggal</th><th class="py-2 px-2">Jam</th><th class="py-2 px-2">Mode</th><th class="py-2 px-2">Petugas</th></tr></thead>
-        <tbody class="divide-y divide-slate-200 dark:divide-slate-800">${logs.map(l => `<tr><td class="py-1.5 px-2">${esc(l.timestamp)}</td><td class="py-1.5 px-2 font-bold">${esc(l.nama)}</td><td class="py-1.5 px-2">${esc(l.tanggal)}</td><td class="py-1.5 px-2">${esc(l.waktu)}</td><td class="py-1.5 px-2">${esc(l.mode)}</td><td class="py-1.5 px-2">${esc(l.scannerNama || l.scannerUser)}</td></tr>`).join('')}</tbody>
-      </table>` : '<p class="text-mut">Belum ada log scan.</p>';
+    $('adm-barcode-log-box').innerHTML = logs.length ? logs.map((l, idx) => {
+      const ket = String(l.statusKet || '');
+      let badgeCls = 'bg-slate-100 text-slate-700';
+      if (/TEPAT/i.test(ket)) badgeCls = 'bg-emerald-100 text-emerald-800';
+      else if (/TERLAMBAT/i.test(ket)) badgeCls = 'bg-amber-100 text-amber-800';
+      return `
+      <div class="subcard rounded-xl p-2.5 flex items-center justify-between gap-2 text-xs">
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="font-extrabold">${esc(l.nama)}</span>
+            ${ket ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${badgeCls}">${esc(ket)}${l.poin !== '' && l.poin !== undefined ? ` (${l.poin} poin)` : ''}</span>` : ''}
+          </div>
+          <div class="text-[11px] text-mut mt-0.5">${esc(l.sessionNama || '-')} • ${esc(l.tanggal)} ${esc(l.waktu)} • ${esc(l.mode)} • ${esc(l.scannerNama || l.scannerUser)}</div>
+        </div>
+        <button type="button" onclick="deleteSingleBarcodeLog(${idx})" class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-bold shrink-0">Hapus</button>
+      </div>`;
+    }).join('') : '<p class="text-mut">Belum ada log scan.</p>';
   }
+
+  async function deleteSingleBarcodeLog(idx) {
+    const l = adminState && adminState.recentBarcodes && adminState.recentBarcodes[idx];
+    if (!l) return;
+    if (!confirm(`Hapus log presensi ${l.nama} pada ${l.tanggal} ${l.waktu}? Sheet BARCODE akan ikut diperbarui.`)) return;
+    try {
+      const res = await authCall({
+        action: 'adminDeleteBarcodeEntry',
+        timestamp: l.timestamp,
+        nama: l.nama,
+        tanggal: l.tanggal,
+        waktu: l.waktu
+      });
+      showToast(res.message, res.status === 'ok' ? 'success' : 'error');
+      if (res.status === 'ok') {
+        const all = await authCall({ action: 'adminGetAll' });
+        if (all.status === 'ok') {
+          adminState = all;
+          renderAdminBarcodeLogs();
+          renderAdminPresensiBlocked();
+        }
+        loadPublicOverview(true);
+      }
+    } catch (err) { showToast(err.message, 'error'); }
+  }
+
+  function openClearPresensiModal() {
+    openModal(
+      'Hapus Log & Rekap Presensi',
+      `<p class="text-mut">Pilih tanggal presensi yang ingin dihapus datanya dari <code>BARCODE_LOG</code>, <code>BARCODE</code>, serta catatan kunci sesi terkait. Rumus header pada sheet Presensi 21–23 Desember tetap aman.</p>
+       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2">
+         <button type="button" onclick="confirmClearPresensiByDate('2026-12-21')" class="px-3.5 py-2.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 font-bold text-xs">Hapus Tanggal 21 Des 2026</button>
+         <button type="button" onclick="confirmClearPresensiByDate('2026-12-22')" class="px-3.5 py-2.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 font-bold text-xs">Hapus Tanggal 22 Des 2026</button>
+         <button type="button" onclick="confirmClearPresensiByDate('2026-12-23')" class="px-3.5 py-2.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 font-bold text-xs">Hapus Tanggal 23 Des 2026</button>
+         <button type="button" onclick="confirmClearPresensiByDate('ALL')" class="px-3.5 py-2.5 rounded-xl bg-rose-700 text-white font-bold text-xs">Hapus SEMUA Log Presensi</button>
+       </div>`,
+      `<button type="button" onclick="closeModal()" class="btn-secondary px-4 py-2 rounded-xl text-xs font-bold">Batal</button>`
+    );
+  }
+
+  async function confirmClearPresensiByDate(tgl) {
+    const label = tgl === 'ALL' ? 'SEMUA TANGGAL' : tgl;
+    if (!confirm(`Yakin ingin menghapus seluruh log & rekap presensi untuk ${label}? Tindakan ini tidak bisa dibatalkan.`)) return;
+    try {
+      const res = await authCall({ action: 'adminClearBarcodeByDate', tanggal: tgl });
+      showToast(res.message, res.status === 'ok' ? 'success' : 'error');
+      if (res.status === 'ok') {
+        closeModal();
+        const all = await authCall({ action: 'adminGetAll' });
+        if (all.status === 'ok') {
+          adminState = all;
+          renderAdminBarcodeLogs();
+          renderAdminPresensiBlocked();
+        }
+        loadPublicOverview(true);
+      }
+    } catch (err) { showToast(err.message, 'error'); }
+  }
+
   async function loadPresensiRecap(tgl) {
     const res = await authCall({ action: 'adminGetPresensiRecap', tanggal: tgl });
-    if (res.status !== 'ok') { showToast(res.message); return; }
-    $('adm-barcode-log-box').innerHTML = `<div class="font-bold pb-2">${esc(res.sheet)}</div><table class="w-full text-left border-collapse text-[11px]"><thead><tr class="border-b" style="border-color:var(--border-main)"><th class="py-1.5 px-2">Nama</th>${res.headers.map(h=>`<th class="py-1.5 px-2">${esc(h)}</th>`).join('')}</tr></thead><tbody class="divide-y divide-slate-200 dark:divide-slate-800">${res.rows.map(r => `<tr><td class="py-1.5 px-2 font-bold">${esc(r.nama)}</td>${r.cells.map(c=>`<td class="py-1.5 px-2">${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+    if (res.status !== 'ok') { showToast(res.message, 'error'); return; }
+    $('adm-barcode-log-box').innerHTML = `
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-2">
+        <span class="font-extrabold">${esc(res.sheet)}</span>
+        <button type="button" onclick="confirmClearPresensiByDate('${esc(tgl)}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-bold">Kosongkan Log ${esc(tgl)}</button>
+      </div>
+      <div class="space-y-2">
+        ${res.rows.map(r => `
+          <div class="subcard rounded-xl p-2.5 space-y-1.5">
+            <div class="font-extrabold text-xs">${esc(r.nama)}</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1">
+              ${r.cells.map((c, ci) => {
+                const txt = String(c || '-');
+                const h = res.headers[ci] || ('Sesi ' + (ci + 1));
+                return `<div class="flex items-center justify-between gap-2 px-2 py-1 rounded-lg text-[11px]" style="background:var(--bg-card)"><span class="text-mut truncate">${esc(h)}</span><span class="font-bold shrink-0">${esc(txt)}</span></div>`;
+              }).join('')}
+            </div>
+          </div>`).join('')}
+      </div>`;
   }
 
   /* ---------- ADMIN: EDIT PESERTA & NILAI LANGSUNG ---------- */
@@ -2364,7 +2698,7 @@
     if (adminRundownDay >= days.length) adminRundownDay = 0;
 
     $('adm-rundown-day-tabs').innerHTML = days.map((d, idx) => `
-      <button type="button" onclick="adminRundownDay=${idx};renderAdminRundownEditor()" class="${idx===adminRundownDay ? 'px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-700 text-white shrink-0' : 'btn-secondary px-3.5 py-2 rounded-xl text-xs font-semibold shrink-0'}">${esc(d.title.split(':')[0])}</button>
+      <button type="button" onclick="adminRundownDay=${idx};renderAdminRundownEditor()" class="${idx===adminRundownDay ? 'px-3 py-2 rounded-xl text-xs font-bold bg-emerald-700 text-white' : 'btn-secondary px-3 py-2 rounded-xl text-xs font-semibold'}">${esc(d.title.split(':')[0])}</button>
     `).join('');
 
     const day = days[adminRundownDay];
