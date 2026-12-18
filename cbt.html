@@ -241,11 +241,11 @@
         const post = res.cbtStatus?.postTest || {};
         $('badge-pre-status').textContent = pre.status || 'TUTUP';
         $('badge-pre-status').className = `text-[10px] font-bold px-2 py-0.5 rounded-full ${pre.status==='BUKA' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}`;
-        $('info-pre').textContent = `${pre.durasi || 30} menit • Maks ${pre.skorMaks || 100}`;
+        $('info-pre').textContent = `${pre.durasi || 30} mnt • Maks ${pre.skorMaks || 100}${pre.acak === 'YA' || pre.acakOpsi === 'YA' ? ' • Acak' : ''}`;
 
         $('badge-post-status').textContent = post.status || 'TUTUP';
         $('badge-post-status').className = `text-[10px] font-bold px-2 py-0.5 rounded-full ${post.status==='BUKA' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}`;
-        $('info-post').textContent = `${post.durasi || 30} menit • Maks ${post.skorMaks || 100}`;
+        $('info-post').textContent = `${post.durasi || 30} mnt • Maks ${post.skorMaks || 100}${post.acak === 'YA' || post.acakOpsi === 'YA' ? ' • Acak' : ''}`;
 
         // Pulihkan sesi ujian yang sedang berjalan saat reload
         try {
@@ -318,11 +318,15 @@
       $('q-ragu-cb').checked = Boolean(raguSet[q.id]);
 
       const curAns = answers[q.id];
-      $('q-options').innerHTML = (q.opsi || []).map((op, oIdx) => `
-        <button type="button" onclick="pickAnswer('${esc(q.id)}', ${oIdx})" class="opt-card w-full text-left rounded-xl p-3 flex items-start gap-3 ${curAns===oIdx?'selected':''}">
-          <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-extrabold shrink-0 ${curAns===oIdx?'bg-emerald-700 text-white':'subcard'}">${String.fromCharCode(65 + oIdx)}</span>
+      $('q-options').innerHTML = (q.opsi || []).map((op, oIdx) => {
+        const origIdx = (Array.isArray(q.opsiIndices) && q.opsiIndices[oIdx] !== undefined) ? q.opsiIndices[oIdx] : oIdx;
+        const isSel = curAns === origIdx;
+        return `
+        <button type="button" onclick="pickAnswer('${esc(q.id)}', ${origIdx})" class="opt-card w-full text-left rounded-xl p-3 flex items-start gap-3 ${isSel?'selected':''}">
+          <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-extrabold shrink-0 ${isSel?'bg-emerald-700 text-white':'subcard'}">${String.fromCharCode(65 + oIdx)}</span>
           <span class="text-xs sm:text-sm font-medium pt-0.5">${esc(op)}</span>
-        </button>`).join('');
+        </button>`;
+      }).join('');
 
       $('q-progress-text').textContent = `${Object.keys(answers).length}/${questions.length} terjawab`;
       $('btn-prev-q').disabled = curIdx === 0;
