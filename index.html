@@ -7,6 +7,7 @@
   <link id="dynamic-favicon" rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23047857'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='24' font-family='sans-serif' font-weight='bold'%3EBA%3C/text%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -355,7 +356,7 @@
         <!-- User Profile Summary Bar -->
         <div class="card rounded-2xl p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-3 min-w-0">
-            <img id="ws-user-photo" src="" alt="" class="hidden w-12 h-12 rounded-2xl object-cover border border-slate-200 dark:border-slate-700 shrink-0" />
+            <img id="ws-user-photo" src="" alt="" onclick="openPhotoLightbox(this)" class="hidden w-12 h-12 rounded-2xl object-cover border border-slate-200 dark:border-slate-700 shrink-0 cursor-pointer hover:ring-2 hover:ring-emerald-500 transition" />
             <div id="ws-user-initials" class="w-12 h-12 rounded-2xl bg-emerald-700 text-white flex items-center justify-center font-extrabold text-base shrink-0">U</div>
             <div class="min-w-0">
               <div class="text-sm sm:text-base font-extrabold truncate" id="ws-user-nama">-</div>
@@ -636,7 +637,9 @@
                   <button type="button" onclick="selectAdminCbtType('POST-TEST')" id="adm-cbt-btn-post" class="px-3.5 py-2 rounded-xl text-xs font-semibold">POST-TEST</button>
                 </div>
                 <div class="flex flex-wrap gap-1.5">
-                  <button type="button" onclick="openBulkImportModal()" class="btn-secondary px-3 py-2 rounded-xl text-xs font-bold">Import Massal</button>
+                  <button type="button" id="btn-copy-pre-to-post" onclick="copyPreTestToPostTest()" class="hidden px-3 py-2 rounded-xl text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800">Salin dari Pre-Test</button>
+                  <button type="button" onclick="downloadCbtExcelTemplate()" class="btn-secondary px-3 py-2 rounded-xl text-xs font-bold">Template Excel</button>
+                  <button type="button" onclick="openBulkImportModal()" class="btn-secondary px-3 py-2 rounded-xl text-xs font-bold">Import Excel / Massal</button>
                   <button type="button" onclick="addCbtQuestion()" class="btn-secondary px-3 py-2 rounded-xl text-xs font-bold">+ 1 Soal</button>
                   <button type="button" onclick="saveAdminCbtQuestions()" class="btn-primary px-3.5 py-2 rounded-xl text-xs font-bold">Simpan Soal (<span id="adm-cbt-count">0</span>)</button>
                 </div>
@@ -662,11 +665,17 @@
                   <label class="block font-bold mb-1">Skor Maks</label>
                   <input type="number" id="cbt-cfg-skormaks" min="1" max="1000" class="inp w-full rounded-xl px-2.5 py-2" />
                 </div>
-                <div class="flex flex-col justify-between gap-1 col-span-2 sm:col-span-1">
+                <div class="flex flex-col justify-between gap-1.5 col-span-2 sm:col-span-3 lg:col-span-1">
                   <label class="inline-flex items-center gap-1.5 font-semibold"><input type="checkbox" id="cbt-cfg-acak" class="accent-emerald-700" /> Acak Soal</label>
+                  <label class="inline-flex items-center gap-1.5 font-semibold"><input type="checkbox" id="cbt-cfg-acak-opsi" class="accent-emerald-700" /> Acak Opsi Jawaban</label>
                   <label class="inline-flex items-center gap-1.5 font-semibold"><input type="checkbox" id="cbt-cfg-ulang" class="accent-emerald-700" /> Boleh Ulang</label>
+                  <label id="cbt-cfg-pakai-pre-wrap" class="hidden inline-flex items-center gap-1.5 font-bold text-amber-700 dark:text-amber-400"><input type="checkbox" id="cbt-cfg-pakai-pre" onchange="togglePostUsePreNote()" class="accent-amber-600" /> Pakai Soal Pre-Test</label>
                   <button type="button" onclick="saveAdminCbtConfig()" class="btn-primary px-3 py-1.5 rounded-lg font-bold">Simpan Aturan</button>
                 </div>
+              </div>
+
+              <div id="adm-cbt-post-sync-note" class="hidden rounded-xl px-3.5 py-2.5 bg-amber-50 text-amber-900 border border-amber-200 dark:bg-amber-950/40 dark:text-amber-200 dark:border-amber-800 text-xs font-semibold">
+                Mode aktif: Saat peserta membuka POST-TEST, soal dan kunci jawaban diambil otomatis sama persis dari bank soal PRE-TEST. Anda juga bisa klik "Salin dari Pre-Test" jika ingin mengedit soal terpisah.
               </div>
 
               <div id="adm-cbt-questions-list" class="space-y-3 max-h-[55vh] overflow-y-auto pr-1"></div>
@@ -852,6 +861,22 @@
   </div>
 </nav>
 
+<!-- MODAL LIGHTBOX FOTO -->
+<div id="photo-lightbox" onclick="closePhotoLightbox()" class="hidden fixed inset-0 z-[75] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+  <div onclick="event.stopPropagation()" class="card rounded-2xl p-3 sm:p-4 max-w-md w-full space-y-3 shadow-2xl">
+    <div class="flex items-center justify-between gap-2">
+      <div class="min-w-0">
+        <div id="lightbox-title" class="text-sm font-extrabold truncate">Foto</div>
+        <div id="lightbox-sub" class="text-[11px] text-mut truncate"></div>
+      </div>
+      <button type="button" onclick="closePhotoLightbox()" class="btn-secondary px-3 py-1.5 rounded-xl text-xs font-bold shrink-0">Tutup</button>
+    </div>
+    <div class="rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-900 flex items-center justify-center max-h-[72vh]">
+      <img id="lightbox-img" src="" onerror="driveImgFallback(this)" alt="Perbesar Foto" class="max-w-full max-h-[70vh] w-auto object-contain rounded-lg" />
+    </div>
+  </div>
+</div>
+
 <!-- MODAL UNIVERSAL -->
 <div id="modal-backdrop" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4">
   <div class="card rounded-t-3xl sm:rounded-2xl p-5 w-full max-w-xl max-h-[88vh] overflow-y-auto space-y-4">
@@ -941,6 +966,20 @@
       }
     }
   }
+
+  function openPhotoLightbox(imgEl) {
+    if (!imgEl || !imgEl.src) return;
+    $('lightbox-img').dataset.fbDone = '';
+    $('lightbox-img').src = imgEl.currentSrc || imgEl.src;
+    $('lightbox-title').textContent = imgEl.getAttribute('data-title') || imgEl.alt || 'Foto';
+    $('lightbox-sub').textContent = imgEl.getAttribute('data-sub') || '';
+    $('photo-lightbox').classList.remove('hidden');
+  }
+  function closePhotoLightbox() {
+    $('photo-lightbox').classList.add('hidden');
+    $('lightbox-img').src = '';
+  }
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closePhotoLightbox(); });
 
   function driveImgFallback(img) {
     if (!img || img.dataset.fbDone) return;
@@ -1123,7 +1162,8 @@
 
     const counts = {};
     list.forEach(p => { counts[p.level] = (counts[p.level] || 0) + 1; });
-    $('dash-levels-list').innerHTML = (d.levels || []).map(lv => `
+    const sortedLevels = (d.levels || []).slice().sort((a, b) => Number(b.point) - Number(a.point));
+    $('dash-levels-list').innerHTML = sortedLevels.map(lv => `
       <div class="flex items-center justify-between subcard rounded-xl px-3 py-2">
         <div>
           <div class="font-bold">${esc(lv.level)}</div>
@@ -1145,7 +1185,7 @@
       cards.push(`
       <div class="subcard rounded-xl p-3 flex items-center gap-3 border-l-4 border-l-amber-600">
         ${adm.fotoUrl
-          ? `<img src="${esc(adm.fotoUrl)}" onerror="driveImgFallback(this)" alt="${esc(adm.nama)}" class="w-11 h-11 rounded-xl object-cover border border-slate-200 dark:border-slate-700 shrink-0" />`
+          ? `<img src="${esc(adm.fotoUrl)}" onerror="driveImgFallback(this)" onclick="openPhotoLightbox(this)" data-title="${esc(adm.nama)}" data-sub="Admin Utama" alt="${esc(adm.nama)}" class="w-11 h-11 rounded-xl object-cover border border-slate-200 dark:border-slate-700 shrink-0 cursor-pointer hover:ring-2 hover:ring-emerald-500 transition" />`
           : `<div class="w-11 h-11 rounded-xl bg-amber-700 text-white flex items-center justify-center font-extrabold text-sm shrink-0">${esc((adm.nama||'A').slice(0,2).toUpperCase())}</div>`}
         <div class="min-w-0">
           <div class="text-xs font-extrabold truncate">${esc(adm.nama)}</div>
@@ -1157,7 +1197,7 @@
       cards.push(`
       <div class="subcard rounded-xl p-3 flex items-center gap-3">
         ${ins.fotoUrl
-          ? `<img src="${esc(ins.fotoUrl)}" onerror="driveImgFallback(this)" alt="${esc(ins.nama)}" class="w-11 h-11 rounded-xl object-cover border border-slate-200 dark:border-slate-700 shrink-0" />`
+          ? `<img src="${esc(ins.fotoUrl)}" onerror="driveImgFallback(this)" onclick="openPhotoLightbox(this)" data-title="${esc(ins.nama)}" data-sub="Instruktur Kelompok ${esc(ins.kelompok || '-')}" alt="${esc(ins.nama)}" class="w-11 h-11 rounded-xl object-cover border border-slate-200 dark:border-slate-700 shrink-0 cursor-pointer hover:ring-2 hover:ring-emerald-500 transition" />`
           : `<div class="w-11 h-11 rounded-xl bg-emerald-700 text-white flex items-center justify-center font-extrabold text-sm shrink-0">${esc((ins.nama||'I').slice(0,2).toUpperCase())}</div>`}
         <div class="min-w-0">
           <div class="text-xs font-extrabold truncate">${esc(ins.nama)}</div>
@@ -1174,10 +1214,10 @@
   }
 
   function rankBadgeHtml(rank) {
-    if (rank === 1) return '<span class="px-2 py-0.5 rounded-lg bg-amber-100 text-amber-900 border border-amber-300 font-extrabold">#1</span>';
-    if (rank === 2) return '<span class="px-2 py-0.5 rounded-lg bg-slate-200 text-slate-800 border border-slate-300 font-extrabold">#2</span>';
-    if (rank === 3) return '<span class="px-2 py-0.5 rounded-lg bg-orange-100 text-orange-900 border border-orange-300 font-extrabold">#3</span>';
-    return `<span class="px-2 py-0.5 rounded-lg subcard font-bold text-mut">#${rank}</span>`;
+    if (rank === 1) return '<span class="px-2 py-0.5 rounded-lg bg-amber-100 text-amber-900 border border-amber-300 font-extrabold">1</span>';
+    if (rank === 2) return '<span class="px-2 py-0.5 rounded-lg bg-slate-200 text-slate-800 border border-slate-300 font-extrabold">2</span>';
+    if (rank === 3) return '<span class="px-2 py-0.5 rounded-lg bg-orange-100 text-orange-900 border border-orange-300 font-extrabold">3</span>';
+    return `<span class="px-2 py-0.5 rounded-lg subcard font-bold text-mut">${rank}</span>`;
   }
 
   function renderFinalView() {
@@ -1188,14 +1228,14 @@
       return `${r.nama} ${r.tutor} ${r.level}`.toLowerCase().includes(q);
     });
 
-    // Mobile Cards (dengan foto peserta)
+    // Mobile Cards (dengan foto peserta bisa diklik perbesar)
     $('final-mobile-cards').innerHTML = rows.length ? rows.map((r, idx) => `
       <div class="card rounded-2xl p-3.5 space-y-2.5">
         <div class="flex items-center justify-between gap-2.5">
           <div class="flex items-center gap-2.5 min-w-0">
             <div class="shrink-0">${rankBadgeHtml(r.rank)}</div>
             ${r.photoUrl
-              ? `<img src="${esc(r.photoUrl)}" onerror="driveImgFallback(this)" alt="${esc(r.nama)}" class="w-11 h-12 rounded-xl object-cover border border-slate-200 dark:border-slate-700 shrink-0" />`
+              ? `<img src="${esc(r.photoUrl)}" onerror="driveImgFallback(this)" onclick="openPhotoLightbox(this)" data-title="${esc(r.nama)}" data-sub="Peringkat ${r.rank} • Kelompok ${r.kelompok} • ${esc(r.level)}" alt="${esc(r.nama)}" class="w-11 h-12 rounded-xl object-cover border border-slate-200 dark:border-slate-700 shrink-0 cursor-pointer hover:ring-2 hover:ring-emerald-500 transition" />`
               : `<div class="w-11 h-12 rounded-xl bg-emerald-700 text-white flex items-center justify-center font-extrabold text-xs shrink-0">${esc((r.nama||'P').slice(0,2).toUpperCase())}</div>`}
             <div class="min-w-0">
               <div class="text-sm font-extrabold leading-snug">${esc(r.nama)}</div>
@@ -1224,13 +1264,13 @@
         </div>
       </div>`).join('') : '<div class="card rounded-2xl p-6 text-center text-xs text-mut">Data tidak ditemukan.</div>';
 
-    // Desktop Table (dengan foto peserta)
+    // Desktop Table (dengan foto peserta bisa diklik perbesar)
     $('final-desktop-tbody').innerHTML = rows.length ? rows.map(r => `<tr>
       <td class="py-2.5 px-3">${rankBadgeHtml(r.rank)}</td>
       <td class="py-2 px-3">
         <div class="flex items-center gap-2.5">
           ${r.photoUrl
-            ? `<img src="${esc(r.photoUrl)}" onerror="driveImgFallback(this)" class="w-8 h-9 rounded-lg object-cover border border-slate-200 dark:border-slate-700 shrink-0" />`
+            ? `<img src="${esc(r.photoUrl)}" onerror="driveImgFallback(this)" onclick="openPhotoLightbox(this)" data-title="${esc(r.nama)}" data-sub="Peringkat ${r.rank} • Kelompok ${r.kelompok} • ${esc(r.level)}" class="w-8 h-9 rounded-lg object-cover border border-slate-200 dark:border-slate-700 shrink-0 cursor-pointer hover:ring-2 hover:ring-emerald-500 transition" />`
             : `<div class="w-8 h-9 rounded-lg bg-emerald-700 text-white flex items-center justify-center font-bold text-[10px] shrink-0">${esc((r.nama||'P').slice(0,2).toUpperCase())}</div>`}
           <span class="font-bold">${esc(r.nama)}</span>
         </div>
@@ -1316,6 +1356,8 @@
       $('header-avatar').src = user.fotoUrl;
       $('header-avatar').classList.remove('hidden');
       $('header-avatar-fallback').classList.add('hidden');
+      $('ws-user-photo').setAttribute('data-title', user.nama || 'Profil');
+      $('ws-user-photo').setAttribute('data-sub', user.role || '');
       $('ws-user-photo').src = user.fotoUrl;
       $('ws-user-photo').classList.remove('hidden');
       $('ws-user-initials').classList.add('hidden');
@@ -1596,7 +1638,7 @@
       return `<div class="card rounded-2xl p-4 space-y-3">
         <div class="flex items-center gap-3">
           ${pt.photoUrl
-            ? `<img src="${esc(pt.photoUrl)}" class="w-11 h-12 rounded-xl object-cover border border-slate-200 dark:border-slate-700 shrink-0" />`
+            ? `<img src="${esc(pt.photoUrl)}" onerror="driveImgFallback(this)" onclick="openPhotoLightbox(this)" data-title="${esc(pt.nama)}" data-sub="Kelompok ${insState.activeGroup}" class="w-11 h-12 rounded-xl object-cover border border-slate-200 dark:border-slate-700 shrink-0 cursor-pointer hover:ring-2 hover:ring-emerald-500 transition" />`
             : `<div class="w-11 h-12 rounded-xl bg-emerald-700 text-white flex items-center justify-center text-xs font-extrabold shrink-0">${pt.no}</div>`}
           <div class="min-w-0 flex-1">
             <div class="text-sm font-extrabold truncate">${esc(pt.nama)}</div>
@@ -1683,7 +1725,7 @@
     $('ins-skrining-form-box').innerHTML = `
       <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3" style="border-color:var(--border-main)">
         <div class="flex items-center gap-3">
-          ${pt.photoUrl ? `<img src="${esc(pt.photoUrl)}" class="w-11 h-12 rounded-xl object-cover border border-slate-200 dark:border-slate-700" />` : ''}
+          ${pt.photoUrl ? `<img src="${esc(pt.photoUrl)}" onerror="driveImgFallback(this)" onclick="openPhotoLightbox(this)" data-title="${esc(pt.nama)}" data-sub="Kelompok ${insState.activeGroup} (Skrining)" class="w-11 h-12 rounded-xl object-cover border border-slate-200 dark:border-slate-700 cursor-pointer hover:ring-2 hover:ring-emerald-500 transition" />` : ''}
           <div>
             <h3 class="text-sm sm:text-base font-extrabold">${esc(pt.nama)}</h3>
             <p class="text-xs font-bold text-emerald-700 dark:text-emerald-400">Shalat: ${pt.shalatScores.reduce((a,b)=>a+b,0)} • Al-Qur'an: ${pt.quranScores.reduce((a,b)=>a+b,0)}</p>
@@ -1829,7 +1871,7 @@
     $('akad-scoring-box').innerHTML = `
       <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-3" style="border-color:var(--border-main)">
         <div class="flex items-center gap-3">
-          ${pt.photoUrl ? `<img src="${esc(pt.photoUrl)}" class="w-12 h-14 rounded-xl object-cover border border-slate-200 dark:border-slate-700" />` : ''}
+          ${pt.photoUrl ? `<img src="${esc(pt.photoUrl)}" onerror="driveImgFallback(this)" onclick="openPhotoLightbox(this)" data-title="${esc(pt.nama)}" data-sub="Kelompok ${pt.kelompok} (Akad Amanah)" class="w-12 h-14 rounded-xl object-cover border border-slate-200 dark:border-slate-700 cursor-pointer hover:ring-2 hover:ring-emerald-500 transition" />` : ''}
           <div>
             <h3 class="text-sm sm:text-base font-extrabold">${esc(pt.nama)}</h3>
             <p class="text-xs font-bold text-emerald-700 dark:text-emerald-400">Kelompok ${pt.kelompok} • Rata-rata: ${avg} / 5.00</p>
@@ -1977,7 +2019,7 @@
       return `<div class="subcard rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
         <div class="flex items-center gap-2.5 min-w-0">
           ${a.fotoUrl
-            ? `<img src="${esc(a.fotoUrl)}" onerror="driveImgFallback(this)" class="w-9 h-9 rounded-xl object-cover shrink-0" />`
+            ? `<img src="${esc(a.fotoUrl)}" onerror="driveImgFallback(this)" onclick="openPhotoLightbox(this)" data-title="${esc(a.nama)}" data-sub="${esc(a.role)}" class="w-9 h-9 rounded-xl object-cover shrink-0 cursor-pointer hover:ring-2 hover:ring-emerald-500 transition" />`
             : `<div class="w-9 h-9 rounded-xl bg-emerald-700 text-white flex items-center justify-center font-bold text-xs shrink-0">${esc((a.nama||'A').slice(0,2).toUpperCase())}</div>`}
           <div class="min-w-0">
             <div class="font-extrabold truncate">${esc(a.nama)} <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-700 ml-1">${esc(a.role)}</span></div>
@@ -2117,7 +2159,7 @@
     $('adm-akad-q-list').innerHTML = qs.length ? qs.map((q, idx) => `
       <div class="subcard rounded-xl p-3 space-y-2">
         <div class="flex items-center justify-between gap-2">
-          <span class="text-xs font-extrabold">Pertanyaan #${idx + 1}</span>
+          <span class="text-xs font-extrabold">Pertanyaan ${idx + 1}</span>
           <div class="flex items-center gap-2 text-xs">
             <label class="inline-flex items-center gap-1"><input type="checkbox" ${q.aktif!==false?'checked':''} onchange="adminState.akadQuestions[${idx}].aktif=this.checked" class="accent-emerald-700" /> Aktif</label>
             <button type="button" onclick="adminState.akadQuestions.splice(${idx},1);renderAdminAkadQuestions()" class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 font-bold">Hapus</button>
@@ -2145,7 +2187,13 @@
     if (persist) saveUiState({ cbtType: t });
     $('adm-cbt-btn-pre').className = t === 'PRE-TEST' ? 'px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-700 text-white' : 'btn-secondary px-3.5 py-2 rounded-xl text-xs font-semibold';
     $('adm-cbt-btn-post').className = t === 'POST-TEST' ? 'px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-700 text-white' : 'btn-secondary px-3.5 py-2 rounded-xl text-xs font-semibold';
+    if ($('btn-copy-pre-to-post')) $('btn-copy-pre-to-post').classList.toggle('hidden', t !== 'POST-TEST');
+    if ($('cbt-cfg-pakai-pre-wrap')) $('cbt-cfg-pakai-pre-wrap').classList.toggle('hidden', t !== 'POST-TEST');
     renderAdminCbtPanel();
+  }
+  function togglePostUsePreNote() {
+    const show = activeCbtType === 'POST-TEST' && $('cbt-cfg-pakai-pre') && $('cbt-cfg-pakai-pre').checked;
+    if ($('adm-cbt-post-sync-note')) $('adm-cbt-post-sync-note').classList.toggle('hidden', !show);
   }
   function getActiveCbtArr() {
     return activeCbtType === 'PRE-TEST' ? adminState.cbtQuestions.preTest : adminState.cbtQuestions.postTest;
@@ -2158,7 +2206,10 @@
     $('cbt-cfg-durasi').value = cfg.durasi || 30;
     $('cbt-cfg-skormaks').value = cfg.skorMaks || 100;
     $('cbt-cfg-acak').checked = cfg.acak === 'YA';
+    if ($('cbt-cfg-acak-opsi')) $('cbt-cfg-acak-opsi').checked = cfg.acakOpsi === 'YA';
     $('cbt-cfg-ulang').checked = cfg.izinkanUlang === 'YA';
+    if ($('cbt-cfg-pakai-pre')) $('cbt-cfg-pakai-pre').checked = activeCbtType === 'POST-TEST' && cfg.pakaiPreTest === 'YA';
+    togglePostUsePreNote();
 
     const qs = getActiveCbtArr();
     $('adm-cbt-count').textContent = qs.length;
@@ -2181,7 +2232,7 @@
               ${q.opsi.length > 2 ? `<button type="button" onclick="removeCbtOption(${idx},${oIdx})" class="text-rose-600 font-bold px-1.5">&times;</button>` : ''}
             </div>`).join('')}
         </div>
-      </div>`).join('') : '<p class="text-xs text-mut">Belum ada soal. Klik "+ 1 Soal" atau "Import Massal".</p>';
+      </div>`).join('') : '<p class="text-xs text-mut">Belum ada soal. Klik "+ 1 Soal", "Template Excel", atau "Import Excel / Massal".</p>';
 
     const resList = adminState.cbtResults || [];
     $('adm-cbt-res-count').textContent = resList.length;
@@ -2193,6 +2244,23 @@
         </div>
         <button type="button" onclick="resetCbtAttempt('${esc(r.jenis)}','${esc(r.nama)}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 font-bold shrink-0">Reset</button>
       </div>`).join('') || '<p class="text-xs text-mut text-center py-3">Belum ada yang submit.</p>';
+  }
+  function copyPreTestToPostTest() {
+    if (!adminState || !adminState.cbtQuestions) return;
+    const src = adminState.cbtQuestions.preTest || [];
+    if (!src.length) { showToast('Soal PRE-TEST masih kosong.', 'warn'); return; }
+    if (!confirm(`Salin ${src.length} soal PRE-TEST ke daftar soal POST-TEST? Daftar soal POST-TEST di editor saat ini akan diganti.`)) return;
+    adminState.cbtQuestions.postTest = src.map((q, i) => ({
+      id: '',
+      jenis: 'POST-TEST',
+      no: i + 1,
+      pertanyaan: q.pertanyaan,
+      opsi: (q.opsi || []).slice(),
+      kunci: Number(q.kunci || 0),
+      aktif: q.aktif !== false
+    }));
+    renderAdminCbtPanel();
+    showToast(`${src.length} soal PRE-TEST disalin ke POST-TEST. Klik "Simpan Soal" untuk menyimpan ke Sheets.`, 'success');
   }
   function addCbtQuestion() {
     getActiveCbtArr().push({ id: '', pertanyaan: '', opsi: ['', '', '', ''], kunci: 0, aktif: true });
@@ -2211,7 +2279,10 @@
     const res = await authCall({
       action: 'adminSaveCbtConfig', jenis: activeCbtType, status: $('cbt-cfg-status').value,
       judul: $('cbt-cfg-judul').value.trim(), durasi: $('cbt-cfg-durasi').value, skorMaks: $('cbt-cfg-skormaks').value,
-      acak: $('cbt-cfg-acak').checked ? 'YA' : 'TIDAK', izinkanUlang: $('cbt-cfg-ulang').checked ? 'YA' : 'TIDAK'
+      acak: $('cbt-cfg-acak').checked ? 'YA' : 'TIDAK',
+      acakOpsi: ($('cbt-cfg-acak-opsi') && $('cbt-cfg-acak-opsi').checked) ? 'YA' : 'TIDAK',
+      izinkanUlang: $('cbt-cfg-ulang').checked ? 'YA' : 'TIDAK',
+      pakaiPreTest: (activeCbtType === 'POST-TEST' && $('cbt-cfg-pakai-pre') && $('cbt-cfg-pakai-pre').checked) ? 'YA' : 'TIDAK'
     });
     showToast(res.message);
     if (res.status === 'ok') { await loadAdminAll(); loadPublicOverview(true); }
@@ -2227,35 +2298,173 @@
     showToast(res.message);
     if (res.status === 'ok') await loadAdminAll();
   }
+
+  let pendingExcelQuestions = [];
+  async function ensureXlsxLoaded() {
+    if (window.XLSX) return;
+    await new Promise((res, rej) => {
+      const s = document.createElement('script');
+      s.src = 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
+      s.onload = res; s.onerror = rej; document.head.appendChild(s);
+    });
+  }
+  async function downloadCbtExcelTemplate() {
+    try {
+      await ensureXlsxLoaded();
+      const wsData = [
+        ['No', 'Pertanyaan', 'Opsi A', 'Opsi B', 'Opsi C', 'Opsi D', 'Opsi E', 'Kunci Jawaban', 'Aktif'],
+        [1, 'Siapakah pendiri Persyarikatan Muhammadiyah?', 'KH. Hasyim Asy\'ari', 'KH. Ahmad Dahlan', 'KH. Mas Mansur', 'Buya Hamka', '', 'B', 'YA'],
+        [2, 'Di kota manakah Muhammadiyah didirikan pada tahun 1912?', 'Yogyakarta', 'Surakarta', 'Bandung', 'Jakarta', 'Surabaya', 'A', 'YA']
+      ];
+      const ws = XLSX.utils.aoa_to_sheet(wsData);
+      ws['!cols'] = [{ wch: 5 }, { wch: 46 }, { wch: 24 }, { wch: 24 }, { wch: 24 }, { wch: 24 }, { wch: 24 }, { wch: 15 }, { wch: 10 }];
+      const guideData = [
+        ['PETUNJUK PENGISIAN TEMPLATE SOAL CBT BAITUL ARQAM 2026'],
+        ['1. Isi kolom Pertanyaan dan minimal 2 opsi (Opsi A dan Opsi B).'],
+        ['2. Jika soal hanya 4 pilihan (A-D), kosongkan kolom Opsi E. Jika ingin 5 pilihan, isi Opsi A-E.'],
+        ['3. Kolom Kunci Jawaban diisi huruf (A, B, C, D, E) atau angka (1, 2, 3, 4, 5).'],
+        ['4. Kolom Aktif diisi YA (soal dipakai) atau TIDAK (disembunyikan).'],
+        ['5. Simpan file Excel ini, lalu upload di menu Import Excel / Massal pada Portal Admin.']
+      ];
+      const wsGuide = XLSX.utils.aoa_to_sheet(guideData);
+      wsGuide['!cols'] = [{ wch: 80 }];
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Soal CBT');
+      XLSX.utils.book_append_sheet(wb, wsGuide, 'Petunjuk');
+      XLSX.writeFile(wb, `Template_Soal_${activeCbtType}_BA2026.xlsx`);
+      showToast('Template Excel berhasil diunduh.', 'success');
+    } catch (err) {
+      showToast('Gagal membuat template Excel: ' + (err.message || err), 'error');
+    }
+  }
   function openBulkImportModal() {
+    pendingExcelQuestions = [];
     openModal(
-      `Import Massal Soal ${activeCbtType}`,
-      `<p class="text-mut">Tempel dari Excel/Sheets (dipisah Tab) per baris:<br><code>Pertanyaan [TAB] A [TAB] B [TAB] C [TAB] D [TAB] Kunci (A/B/C/D)</code></p>
-       <textarea id="bulk-cbt-text" rows="8" class="inp w-full rounded-xl p-3 text-xs font-mono"></textarea>
-       <label class="inline-flex items-center gap-2 font-bold"><input type="checkbox" id="bulk-replace-check" class="accent-rose-600" /> Ganti semua soal lama</label>`,
-      `<button type="button" onclick="applyBulkImport()" class="btn-primary px-4 py-2 rounded-xl text-xs font-bold">Impor</button>`
+      `Import Soal ${activeCbtType} (Excel / Massal)`,
+      `<div class="subcard rounded-xl p-3 space-y-2 border-l-4 border-l-emerald-700">
+         <div class="font-extrabold">Cara Mudah 1: Upload File Excel (.xlsx / .xls / .csv)</div>
+         <p class="text-mut">Unduh template Excel berbentuk tabel, isi pertanyaan &amp; opsi jawaban A–E beserta kunci, lalu upload kembali di sini.</p>
+         <div class="flex flex-wrap items-center gap-2 pt-1">
+           <button type="button" onclick="downloadCbtExcelTemplate()" class="btn-secondary px-3 py-2 rounded-xl text-xs font-bold">Download Template Excel (.xlsx)</button>
+           <label class="btn-primary px-3 py-2 rounded-xl text-xs font-bold cursor-pointer">
+             Pilih File Excel
+             <input type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleCbtExcelFile(event)" />
+           </label>
+         </div>
+         <div id="excel-import-status" class="text-[11px] font-bold text-emerald-700 dark:text-emerald-400"></div>
+       </div>
+       <div class="space-y-1.5">
+         <div class="font-bold">Cara Alternatif 2: Tempel Teks Dipisah Tab (Opsional)</div>
+         <p class="text-[11px] text-mut">Format: <code>Pertanyaan [TAB] A [TAB] B [TAB] C [TAB] D [TAB] Kunci</code></p>
+         <textarea id="bulk-cbt-text" rows="5" class="inp w-full rounded-xl p-2.5 text-xs font-mono" placeholder="Tempel baris soal di sini jika tidak memakai file Excel..."></textarea>
+       </div>
+       <label class="inline-flex items-center gap-2 font-bold"><input type="checkbox" id="bulk-replace-check" class="accent-rose-600" /> Ganti semua soal lama (hapus daftar sebelum impor)</label>`,
+      `<button type="button" onclick="applyBulkImport()" class="btn-primary px-4 py-2 rounded-xl text-xs font-bold">Masukkan Soal</button>`
     );
   }
+  async function handleCbtExcelFile(ev) {
+    const file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    const st = $('excel-import-status');
+    try {
+      await ensureXlsxLoaded();
+      const buf = await file.arrayBuffer();
+      const wb = XLSX.read(buf, { type: 'array' });
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+      if (!rows.length) { st.textContent = 'File Excel kosong.'; return; }
+
+      const first = rows[0].map(c => String(c || '').trim().toLowerCase());
+      const hasHeader = first.some(c => c.includes('pertanyaan') || c.includes('soal') || c.includes('opsi') || c.includes('kunci'));
+      let startRow = hasHeader ? 1 : 0;
+      let colNo = -1, colQ = 0, optCols = [], colKunci = -1, colAktif = -1;
+
+      if (hasHeader) {
+        first.forEach((h, idx) => {
+          if (h === 'no' || h === 'nomor') colNo = idx;
+          else if (h.includes('pertanyaan') || h === 'soal') colQ = idx;
+          else if (h.includes('opsi') || h.includes('pilihan') || /^[a-j]$/.test(h)) optCols.push(idx);
+          else if (h.includes('kunci') || h.includes('jawaban')) colKunci = idx;
+          else if (h.includes('aktif')) colAktif = idx;
+        });
+      }
+
+      const parsed = [];
+      for (let r = startRow; r < rows.length; r++) {
+        const row = rows[r];
+        if (!row || !row.some(c => String(c || '').trim())) continue;
+        let qText = '', rawOpts = [], kunciRaw = '', aktifRaw = 'YA';
+
+        if (hasHeader && optCols.length >= 2) {
+          qText = String(row[colQ] || '').trim();
+          rawOpts = optCols.map(ci => String(row[ci] || '').trim());
+          kunciRaw = colKunci >= 0 ? String(row[colKunci] || '').trim() : 'A';
+          aktifRaw = colAktif >= 0 ? String(row[colAktif] || 'YA').trim() : 'YA';
+        } else {
+          // Tanpa header: deteksi jika kol 0 angka (kolom No)
+          const c0 = String(row[0] || '').trim();
+          const hasNoCol = /^\d+$/.test(c0) && row.length >= 5;
+          const qIdx = hasNoCol ? 1 : 0;
+          qText = String(row[qIdx] || '').trim();
+          const rest = row.slice(qIdx + 1).map(c => String(c || '').trim());
+          // Cek apakah kolom terakhir adalah AKTIF (YA/TIDAK)
+          if (rest.length >= 4 && /^(YA|TIDAK|YES|NO)$/i.test(rest[rest.length - 1])) {
+            aktifRaw = rest.pop();
+          }
+          kunciRaw = rest.length ? rest.pop() : 'A';
+          rawOpts = rest;
+        }
+
+        const opsi = rawOpts.filter(Boolean);
+        if (!qText || opsi.length < 2) continue;
+
+        const ku = String(kunciRaw || '').trim().toUpperCase();
+        let kunci = 0;
+        if (/^[A-J]$/.test(ku)) kunci = ku.charCodeAt(0) - 65;
+        else if (/^\d+$/.test(ku)) kunci = parseInt(ku, 10) - 1;
+        else {
+          const matchIdx = opsi.findIndex(o => o.toUpperCase() === ku);
+          if (matchIdx >= 0) kunci = matchIdx;
+        }
+        if (kunci < 0 || kunci >= opsi.length) kunci = 0;
+
+        const aktif = !/^(TIDAK|NO|FALSE|0)$/i.test(aktifRaw);
+        parsed.push({ id: '', pertanyaan: qText, opsi, kunci, aktif });
+      }
+
+      pendingExcelQuestions = parsed;
+      if (st) {
+        st.textContent = parsed.length
+          ? `File "${file.name}" siap: ${parsed.length} soal terbaca. Klik "Masukkan Soal" di bawah.`
+          : `Tidak ada soal valid yang terbaca di "${file.name}". Pastikan kolom Pertanyaan, minimal 2 Opsi, dan Kunci Jawaban terisi.`;
+      }
+    } catch (err) {
+      if (st) st.textContent = 'Gagal membaca Excel: ' + (err.message || err);
+    }
+  }
   function applyBulkImport() {
-    const lines = $('bulk-cbt-text').value.trim().split(/\r?\n/).filter(l => l.trim());
-    const parsed = [];
-    lines.forEach(line => {
-      const cols = line.split('\t').map(c => c.trim());
-      if (cols.length < 4) return;
-      const pertanyaan = cols[0];
-      const kunciRaw = cols[cols.length - 1].toUpperCase();
-      const opsi = cols.slice(1, cols.length - 1).filter(Boolean);
-      if (opsi.length < 2) return;
-      let kunci = /^[A-F]$/.test(kunciRaw) ? kunciRaw.charCodeAt(0) - 65 : (/^[1-6]$/.test(kunciRaw) ? parseInt(kunciRaw, 10) - 1 : 0);
-      if (kunci < 0 || kunci >= opsi.length) kunci = 0;
-      parsed.push({ id: '', pertanyaan, opsi, kunci, aktif: true });
-    });
-    if (!parsed.length) { showToast('Format tidak terbaca.'); return; }
+    let parsed = pendingExcelQuestions.slice();
+    if (!parsed.length) {
+      const lines = ($('bulk-cbt-text')?.value || '').trim().split(/\r?\n/).filter(l => l.trim());
+      lines.forEach(line => {
+        const cols = line.split('\t').map(c => c.trim());
+        if (cols.length < 4) return;
+        const pertanyaan = cols[0];
+        const kunciRaw = cols[cols.length - 1].toUpperCase();
+        const opsi = cols.slice(1, cols.length - 1).filter(Boolean);
+        if (opsi.length < 2) return;
+        let kunci = /^[A-F]$/.test(kunciRaw) ? kunciRaw.charCodeAt(0) - 65 : (/^[1-6]$/.test(kunciRaw) ? parseInt(kunciRaw, 10) - 1 : 0);
+        if (kunci < 0 || kunci >= opsi.length) kunci = 0;
+        parsed.push({ id: '', pertanyaan, opsi, kunci, aktif: true });
+      });
+    }
+    if (!parsed.length) { showToast('Pilih file Excel atau tempel daftar soal yang valid terlebih dahulu.', 'warn'); return; }
     if ($('bulk-replace-check').checked) {
       if (activeCbtType === 'PRE-TEST') adminState.cbtQuestions.preTest = parsed; else adminState.cbtQuestions.postTest = parsed;
     } else getActiveCbtArr().push(...parsed);
+    pendingExcelQuestions = [];
     closeModal(); renderAdminCbtPanel();
-    showToast(`${parsed.length} soal ditambahkan. Klik Simpan Soal untuk menyimpan.`);
+    showToast(`${parsed.length} soal ditambahkan ke ${activeCbtType}. Klik "Simpan Soal" untuk menyimpan.`, 'success');
   }
 
   /* ---------- ADMIN: QR, FACE & PRESENSI ---------- */
@@ -2266,7 +2475,7 @@
       return `<div class="qr-card"><div>${qr.createSvgTag(3, 2)}</div><div>
         <div style="font-size:10px;font-weight:800;color:#047857;text-transform:uppercase">Baitul Arqam 2026 • Kelompok ${p.kelompok}</div>
         <div style="font-size:14px;font-weight:800;margin:2px 0">${esc(p.nama)}</div>
-        <div style="font-size:10px;color:#475569">No. #${p.no}</div></div></div>`;
+        <div style="font-size:10px;color:#475569">No. ${p.no}</div></div></div>`;
     }).join('');
     $('qr-print-overlay').classList.remove('hidden');
   }
@@ -2609,7 +2818,7 @@
     $('adm-ps-list').innerHTML = list.map(p => `
       <div class="subcard rounded-xl p-3 flex items-center justify-between gap-2 text-xs">
         <div class="flex items-center gap-2.5 min-w-0">
-          ${p.photoUrl ? `<img src="${esc(p.photoUrl)}" onerror="driveImgFallback(this)" class="w-9 h-10 rounded-lg object-cover shrink-0" />` : `<div class="w-9 h-10 rounded-lg bg-emerald-700 text-white flex items-center justify-center font-bold shrink-0">${p.no}</div>`}
+          ${p.photoUrl ? `<img src="${esc(p.photoUrl)}" onerror="driveImgFallback(this)" onclick="openPhotoLightbox(this)" data-title="${esc(p.nama)}" data-sub="Kelompok ${p.kelompok}" class="w-9 h-10 rounded-lg object-cover shrink-0 cursor-pointer hover:ring-2 hover:ring-emerald-500 transition" />` : `<div class="w-9 h-10 rounded-lg bg-emerald-700 text-white flex items-center justify-center font-bold shrink-0">${p.no}</div>`}
           <div class="min-w-0">
             <div class="font-extrabold truncate">${esc(p.nama)}</div>
             <div class="text-[11px] text-mut">Kelompok ${p.kelompok}${p.tutor ? ' • ' + esc(p.tutor) : ''}</div>
@@ -2785,7 +2994,7 @@
     const cfg = publicData.appConfig || { title: 'Baitul Arqam 2026', subtitle: 'PPDA Garut', logoUrl: '' };
     const rows = rankedFinal.map(r => `
       <tr>
-        <td>#${r.rank}</td><td><b>${esc(r.nama)}</b></td><td>K${r.kelompok}</td>
+        <td>${r.rank}</td><td><b>${esc(r.nama)}</b></td><td>K${r.kelompok}</td>
         <td>${r.presensiMateri}</td><td>${r.presensiIbadah}</td><td>${r.keaktifan}</td>
         <td>${r.etika}</td><td>${r.kedisiplinan}</td><td>${r.empati}</td>
         <td>${r.prePostTest}</td><td>${r.skrining}</td><td>${r.akadAmanah}</td>
@@ -2855,7 +3064,7 @@
       if ($('rep-sec-final').checked) {
         html += `<div class="rep-sec"><h3>II. Peringkat Final Peserta</h3>
           <table class="rep-tbl"><thead><tr><th>Rank</th><th>Nama Peserta</th><th>Kel</th><th>Materi</th><th>Ibadah</th><th>Aktif</th><th>Etika</th><th>Disiplin</th><th>Empati</th><th>CBT</th><th>Skrining</th><th>Akad</th><th>Total</th><th>Level</th></tr></thead><tbody>
-          ${ranked.map((r, i) => `<tr><td>#${i+1}</td><td><b>${esc(r.nama)}</b></td><td>K${r.kelompok}</td><td>${r.presensiMateri}</td><td>${r.presensiIbadah}</td><td>${r.keaktifan}</td><td>${r.etika}</td><td>${r.kedisiplinan}</td><td>${r.empati}</td><td>${r.prePostTest}</td><td>${r.skrining}</td><td>${r.akadAmanah}</td><td><b>${r.totalPoint}</b></td><td>${esc(r.level)}</td></tr>`).join('')}
+          ${ranked.map((r, i) => `<tr><td>${i+1}</td><td><b>${esc(r.nama)}</b></td><td>K${r.kelompok}</td><td>${r.presensiMateri}</td><td>${r.presensiIbadah}</td><td>${r.keaktifan}</td><td>${r.etika}</td><td>${r.kedisiplinan}</td><td>${r.empati}</td><td>${r.prePostTest}</td><td>${r.skrining}</td><td>${r.akadAmanah}</td><td><b>${r.totalPoint}</b></td><td>${esc(r.level)}</td></tr>`).join('')}
           </tbody></table></div>`;
       }
 
