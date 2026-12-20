@@ -256,11 +256,11 @@
       }
       const scanSec = timeToSec(waktuStr);
       let active = null;
-      for (let i = 0; i < daySessions.length; i++) {
+      for (let i = daySessions.length - 1; i >= 0; i--) {
         const cur = daySessions[i], next = daySessions[i + 1];
         const sStart = timeToSec(cur.jamMulai);
-        let sEnd = timeToSec(cur.batasTerlambat);
-        if (next && cur.batasTerlambat === next.jamMulai) sEnd = sEnd - 1;
+        const hasTouchNext = Boolean(next && cur.batasTerlambat === next.jamMulai);
+        const sEnd = hasTouchNext ? (timeToSec(cur.batasTerlambat) - 1) : (timeToSec(cur.batasTerlambat) + 59);
         if (scanSec >= sStart && scanSec <= sEnd) { active = cur; break; }
       }
       if (!active) {
@@ -268,7 +268,7 @@
         banner.innerHTML = `<div class="font-bold text-mut">Di luar jam sesi (${esc(tanggalStr)} ${esc(waktuStr.slice(0, 5))}${isSim ? ' UJI' : ''}). Sesi hari ini: ${esc(daySessions[0].jamMulai)} – ${esc(daySessions[daySessions.length - 1].batasTerlambat)}</div>`;
         return;
       }
-      const isLate = scanSec > timeToSec(active.batasTepat);
+      const isLate = scanSec > (timeToSec(active.batasTepat) + 59);
       if (isLate) {
         banner.style.background = '#FFFBEB'; banner.style.color = '#92400E'; banner.style.borderColor = '#F59E0B';
         banner.innerHTML = `
