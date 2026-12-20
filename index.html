@@ -771,7 +771,10 @@
               </div>
 
               <div class="card rounded-2xl p-4 space-y-2.5">
-                <h3 class="text-sm font-extrabold">Database Scan Muka (Face Recognition)</h3>
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="text-sm font-extrabold">Database Scan Muka (Face Recognition)</h3>
+                  <span id="face-db-count-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full subcard text-mut">0 wajah</span>
+                </div>
                 <p class="text-xs text-mut">Memproses foto peserta di Drive PendaftaranBA agar 10 HP scanner bisa Scan Muka secara instan.</p>
                 <div class="flex flex-wrap items-center gap-2">
                   <button type="button" id="btn-precompute-face" onclick="runFacePrecompute()" class="btn-primary px-4 py-2.5 rounded-xl text-xs font-bold">Proses Data Wajah dari Drive</button>
@@ -779,6 +782,54 @@
                 </div>
                 <div id="face-precompute-log" class="subcard rounded-xl p-2.5 text-xs max-h-28 overflow-y-auto hidden"></div>
               </div>
+            </div>
+
+            <!-- Panel Uji Coba Presensi Barcode & Face -->
+            <div class="card rounded-2xl p-4 space-y-3 border-l-4 border-l-sky-600">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-sm font-extrabold">Uji Coba Presensi (Tes Barcode QR &amp; Scan Muka ke Aplikasi + Sheets)</h3>
+                  <p class="text-xs text-mut">Simulasikan presensi untuk mengecek apakah data langsung masuk ke Aplikasi, Log, Sheet <code>Presensi 21–23</code>, dan <code>FINAL</code>.</p>
+                </div>
+                <a href="scanner.html" class="btn-secondary px-3 py-1.5 rounded-xl text-xs font-bold">Buka Halaman Scanner &rarr;</a>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-xs">
+                <div>
+                  <label class="block text-[10px] font-bold text-mut mb-0.5">Tanggal Uji</label>
+                  <select id="test-pres-date" onchange="populateTestPresSessions()" class="inp w-full rounded-xl px-2.5 py-2 font-bold">
+                    <option value="2026-12-21">21 Des 2026</option>
+                    <option value="2026-12-22">22 Des 2026</option>
+                    <option value="2026-12-23">23 Des 2026</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold text-mut mb-0.5">Sesi Target</label>
+                  <select id="test-pres-session" onchange="applyTestSessionTime('ontime')" class="inp w-full rounded-xl px-2.5 py-2 font-semibold"></select>
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold text-mut mb-0.5">Jam Scan Uji (HH:mm:ss)</label>
+                  <div class="flex gap-1">
+                    <input type="text" id="test-pres-time" value="08:00:00" class="inp flex-1 min-w-0 rounded-xl px-2.5 py-2 font-mono font-bold" />
+                    <button type="button" onclick="applyTestSessionTime('ontime')" class="px-2 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-bold" title="Set jam tepat waktu">Tepat</button>
+                    <button type="button" onclick="applyTestSessionTime('late')" class="px-2 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold" title="Set jam terlambat">Telat</button>
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold text-mut mb-0.5">Peserta Uji</label>
+                  <select id="test-pres-peserta" class="inp w-full rounded-xl px-2.5 py-2 font-semibold"></select>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <button type="button" onclick="runAdminTestScan('BARCODE')" class="btn-primary px-3.5 py-2 rounded-xl font-bold">Tes Presensi BARCODE</button>
+                <button type="button" onclick="runAdminTestScan('SCAN_MUKA')" class="btn-primary px-3.5 py-2 rounded-xl font-bold">Tes Presensi SCAN MUKA</button>
+                <button type="button" onclick="showTestQrModal()" class="btn-secondary px-3 py-2 rounded-xl font-bold">Tampilkan QR Uji</button>
+                <label class="btn-secondary px-3 py-2 rounded-xl font-bold cursor-pointer">
+                  Uji Foto Wajah (AI)
+                  <input type="file" accept="image/*" class="hidden" onchange="testFaceRecognitionPhoto(event)" />
+                </label>
+                <button type="button" onclick="confirmClearPresensiByDate($('test-pres-date').value)" class="px-3 py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 font-bold ml-auto">Bersihkan Uji Tanggal Ini</button>
+              </div>
+              <div id="adm-test-scan-result" class="hidden rounded-xl p-3 text-xs space-y-1 border"></div>
             </div>
 
             <!-- Pengaturan Waktu & Poin Presensi Materi / Ibadah -->
@@ -2526,6 +2577,7 @@
         offset += limit; log.scrollTop = log.scrollHeight;
       }
       st.textContent = `Selesai (${okCount} wajah)`;
+      await refreshPresensiControls(true);
     } catch (err) { st.textContent = 'Gagal: ' + err.message; }
     finally { btn.disabled = false; }
   }
@@ -2800,9 +2852,11 @@
       if (res.presensiConfig) adminState.presensiConfig = res.presensiConfig;
       adminState.presensiBlocked = res.blockedList || [];
       adminState.presensiUnlocks = res.unlockList || [];
+      if (res.faces) adminState.faces = res.faces;
+      if (res.faceCount !== undefined) adminState.faceCount = res.faceCount;
       renderAdminPresensiConfig();
       renderAdminPresensiBlocked();
-      populateUnlockSessions();
+      populateUnlockControls();
       if (!silent) showToast('Daftar blokir & aturan presensi diperbarui dari Sheets.', 'info');
     } catch (err) { if (!silent) showToast(err.message, 'error'); }
   }
@@ -2841,7 +2895,152 @@
     if (pSel && adminState && Array.isArray(adminState.participants)) {
       pSel.innerHTML = adminState.participants.map(p => `<option value="${esc(p.nama)}">${esc(p.nama)} (Kel. ${p.kelompok})</option>`).join('');
     }
+    const tSel = $('test-pres-peserta');
+    if (tSel && adminState && Array.isArray(adminState.participants)) {
+      const prevT = tSel.value;
+      tSel.innerHTML = adminState.participants.map(p => `<option value="${esc(p.nama)}">${esc(p.nama)} (Kel. ${p.kelompok})${p.hasFace ? ' [Wajah ✓]' : ''}</option>`).join('');
+      if (prevT) tSel.value = prevT;
+    }
+    if ($('face-db-count-badge') && adminState) {
+      const fc = adminState.faceCount !== undefined ? adminState.faceCount : ((adminState.faces || []).length);
+      $('face-db-count-badge').textContent = fc ? `${fc} wajah siap` : '0 wajah';
+    }
     populateUnlockSessions();
+    populateTestPresSessions();
+  }
+
+  function populateTestPresSessions() {
+    const dSel = $('test-pres-date'), sSel = $('test-pres-session');
+    if (!dSel || !sSel || !adminState) return;
+    const prevS = sSel.value;
+    const list = (adminState.presensiConfig || []).filter(it => it.tanggal === dSel.value);
+    sSel.innerHTML = list.map(it => `<option value="${esc(it.id)}">${esc(it.urutan)}. ${esc(it.nama)} (${esc(it.jamMulai)}-${esc(it.batasTerlambat)})</option>`).join('');
+    if (prevS && list.some(it => it.id === prevS)) sSel.value = prevS;
+    applyTestSessionTime('ontime');
+  }
+
+  function applyTestSessionTime(mode) {
+    const sid = $('test-pres-session')?.value;
+    const it = (adminState?.presensiConfig || []).find(x => x.id === sid);
+    if (!it || !$('test-pres-time')) return;
+    if (mode === 'late') {
+      const m = it.batasTerlambat || it.batasTepat || '09:00';
+      $('test-pres-time').value = m.length === 5 ? m + ':00' : m;
+    } else {
+      const m = it.jamMulai || '08:00';
+      $('test-pres-time').value = m.length === 5 ? m + ':00' : m;
+    }
+  }
+
+  function showTestQrModal() {
+    const nama = $('test-pres-peserta')?.value || '';
+    if (!nama) { showToast('Pilih peserta dulu.', 'warn'); return; }
+    const qr = qrcode(0, 'M');
+    qr.addData(nama);
+    qr.make();
+    openModal(
+      'QR Code Uji Coba — ' + nama,
+      `<div class="flex flex-col items-center gap-3 py-2">
+         <div class="bg-white p-4 rounded-2xl border">${qr.createSvgTag(6, 2)}</div>
+         <div class="text-xs font-extrabold text-center">${esc(nama)}</div>
+         <p class="text-[11px] text-mut text-center">Arahkan kamera HP yang membuka <code>scanner.html</code> ke QR ini untuk menguji Scan Barcode secara langsung.</p>
+       </div>`,
+      `<button type="button" onclick="runAdminTestScan('BARCODE');closeModal()" class="btn-primary px-4 py-2 rounded-xl text-xs font-bold">Simulasi Scan QR Ini Sekarang</button>`
+    );
+  }
+
+  function renderAdminTestScanBox(theme, title, desc, sp) {
+    const box = $('adm-test-scan-result');
+    if (!box) return;
+    const map = {
+      green: 'bg-emerald-50 border-emerald-300 text-emerald-950 dark:bg-emerald-950/40 dark:border-emerald-700 dark:text-emerald-100',
+      yellow: 'bg-amber-50 border-amber-300 text-amber-950 dark:bg-amber-950/40 dark:border-amber-700 dark:text-amber-100',
+      red: 'bg-rose-50 border-rose-300 text-rose-950 dark:bg-rose-950/40 dark:border-rose-700 dark:text-rose-100',
+      blue: 'bg-sky-50 border-sky-300 text-sky-950 dark:bg-sky-950/40 dark:border-sky-700 dark:text-sky-100'
+    };
+    box.className = `rounded-xl p-3 text-xs space-y-1.5 border ${map[theme || 'blue']}`;
+    let proofHtml = '';
+    if (sp) {
+      proofHtml = `<div class="pt-1.5 border-t border-current/20 text-[11px] font-semibold">
+        Terverifikasi masuk Google Sheets → <strong>${esc(sp.sheetName)}</strong> (Kolom ${esc(sp.cellCol || '-')}): <code>${esc(sp.cellValue || '-')}</code> • Total Hari Ini (Mat ${sp.presensiMateri}, Ib ${sp.presensiIbadah}) • Sheet <strong>FINAL</strong> Total: <strong>${sp.finalTotal}</strong>
+      </div>`;
+    }
+    box.innerHTML = `<div class="font-extrabold">${esc(title)}</div><div>${esc(desc)}</div>${proofHtml}`;
+    box.classList.remove('hidden');
+  }
+
+  async function runAdminTestScan(mode, forcedName) {
+    const namaPeserta = forcedName || $('test-pres-peserta')?.value || '';
+    const tanggalStr = $('test-pres-date')?.value || '2026-12-21';
+    let waktuStr = ($('test-pres-time')?.value || '08:00:00').trim();
+    if (/^\d{2}:\d{2}$/.test(waktuStr)) waktuStr += ':00';
+    if (!namaPeserta) { showToast('Pilih peserta untuk uji presensi.', 'warn'); return; }
+    try {
+      const res = await authCall({ action: 'recordAttendance', namaPeserta, tanggalStr, waktuStr, mode });
+      const theme = res.color || (res.status === 'ok' ? 'green' : (res.status === 'already_present' ? 'blue' : 'red'));
+      renderAdminTestScanBox(
+        theme,
+        `${mode}: ${res.statusLabel || res.status.toUpperCase()} — ${res.nama || namaPeserta}`,
+        res.message || '',
+        res.sheetProof || null
+      );
+      showToast(res.message || 'Selesai', theme === 'green' ? 'success' : (theme === 'yellow' ? 'warn' : (theme === 'red' ? 'error' : 'info')));
+      const all = await authCall({ action: 'adminGetAll' });
+      if (all.status === 'ok') {
+        adminState = all;
+        renderAdminBarcodeLogs();
+        renderAdminPresensiBlocked();
+      }
+      loadPublicOverview(true);
+    } catch (err) { showToast(err.message, 'error'); }
+  }
+
+  async function testFaceRecognitionPhoto(ev) {
+    const file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    try {
+      let faces = (adminState && adminState.faces) || [];
+      if (!faces.length) {
+        const ctrl = await authCall({ action: 'adminGetPresensiControls' });
+        faces = ctrl.faces || [];
+        if (adminState) adminState.faces = faces;
+      }
+      if (!faces.length) {
+        showToast('Data wajah belum ada. Klik "Proses Data Wajah dari Drive" terlebih dahulu.', 'warn');
+        return;
+      }
+      showToast('Memuat model AI & mencocokkan wajah...', 'info');
+      if (!window.faceapi) {
+        await new Promise((res, rej) => {
+          const s = document.createElement('script');
+          s.src = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.14/dist/face-api.js';
+          s.onload = res; s.onerror = rej; document.head.appendChild(s);
+        });
+      }
+      await Promise.all([
+        faceapi.nets.tinyFaceDetector.loadFromUri(FACE_MODEL_URL),
+        faceapi.nets.faceLandmark68Net.loadFromUri(FACE_MODEL_URL),
+        faceapi.nets.faceRecognitionNet.loadFromUri(FACE_MODEL_URL)
+      ]);
+      const dataUrl = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file); });
+      const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = dataUrl; });
+      const det = await faceapi.detectSingleFace(img, new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.35 })).withFaceLandmarks().withFaceDescriptor();
+      if (!det || !det.descriptor) {
+        renderAdminTestScanBox('red', 'SCAN_MUKA: Wajah Tidak Terdeteksi', 'Pastikan foto uji menampilkan wajah menghadap kamera dengan jelas.', null);
+        return;
+      }
+      const matcher = new faceapi.FaceMatcher(faces.map(f => new faceapi.LabeledFaceDescriptors(f.nama, [new Float32Array(f.descriptor)])), 0.48);
+      const best = matcher.findBestMatch(det.descriptor);
+      if (!best || best.label === 'unknown') {
+        renderAdminTestScanBox('yellow', 'SCAN_MUKA: Wajah Tidak Dikenali', 'Wajah tidak cocok dengan 47 foto peserta di database.', null);
+        return;
+      }
+      if ($('test-pres-peserta')) $('test-pres-peserta').value = best.label;
+      showToast(`Wajah cocok: ${best.label} (${(1 - best.distance).toFixed(2)}). Mencatat presensi uji...`, 'success');
+      await runAdminTestScan('SCAN_MUKA', best.label);
+    } catch (err) {
+      showToast('Gagal uji foto wajah: ' + (err.message || err), 'error');
+    } finally { ev.target.value = ''; }
   }
 
   function populateUnlockSessions() {
