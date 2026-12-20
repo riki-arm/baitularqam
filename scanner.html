@@ -111,6 +111,17 @@
           <span id="qr-status" class="text-mut">Arahkan kamera ke kartu QR peserta...</span>
           <button type="button" onclick="startQrCamera()" class="btn-secondary px-3 py-1.5 rounded-xl font-bold shrink-0">Reset</button>
         </div>
+        <div class="subcard rounded-xl p-2.5 space-y-2 text-xs">
+          <div class="font-bold text-sec">Mode Uji Coba QR / Barcode:</div>
+          <div class="flex flex-wrap gap-1.5">
+            <label class="btn-secondary px-3 py-1.5 rounded-lg font-bold cursor-pointer">
+              Scan Gambar QR
+              <input type="file" accept="image/*" class="hidden" onchange="scanQrFromFile(event)" />
+            </label>
+            <select id="qr-test-peserta" class="inp flex-1 min-w-[140px] rounded-lg px-2.5 py-1.5 font-semibold"></select>
+            <button type="button" onclick="runTestBarcodeScan()" class="btn-primary px-3 py-1.5 rounded-lg font-bold shrink-0">Tes Scan QR</button>
+          </div>
+        </div>
       </div>
 
       <div id="panel-face" class="hidden card rounded-2xl p-3.5 space-y-2.5">
@@ -124,6 +135,20 @@
         <div class="flex items-center justify-between gap-2 text-xs">
           <span id="face-status" class="text-emerald-700 dark:text-emerald-400 font-bold">Siap memuat model...</span>
           <label class="inline-flex items-center gap-1.5 shrink-0 font-semibold"><input type="checkbox" id="face-auto-submit" checked class="accent-emerald-700" /> Auto-catat</label>
+        </div>
+        <div class="subcard rounded-xl p-2.5 space-y-2 text-xs">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-sec">Mode Uji Coba Scan Muka:</span>
+            <span id="face-db-badge" class="text-[11px] font-bold text-mut">0 wajah</span>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <label class="btn-secondary px-3 py-1.5 rounded-lg font-bold cursor-pointer">
+              Uji dari Foto Wajah
+              <input type="file" accept="image/*" class="hidden" onchange="scanFaceFromFile(event)" />
+            </label>
+            <select id="face-test-peserta" class="inp flex-1 min-w-[140px] rounded-lg px-2.5 py-1.5 font-semibold"></select>
+            <button type="button" onclick="runTestFaceScan()" class="btn-primary px-3 py-1.5 rounded-lg font-bold shrink-0">Tes Scan Muka</button>
+          </div>
         </div>
       </div>
 
@@ -338,9 +363,94 @@
         presensiConfig = res.presensiConfig || [];
         faceDescriptors = res.faces || [];
         renderManualList(); renderRecentLogs(res.recentLogs || []);
+        populateScannerTestDropdowns();
         updateActiveSessionBanner();
         if (faceApiLoaded && faceDescriptors.length) buildFaceMatcher();
       } catch (err) { showToast(err.message, 'error'); }
+    }
+
+    function populateScannerTestDropdowns() {
+      const opts = participants.map(p => `<option value="${esc(p.nama)}">${esc(p.nama)} (K${p.kelompok})</option>`).join('');
+      if ($('qr-test-peserta')) {
+        const prev = $('qr-test-peserta').value;
+        $('qr-test-peserta').innerHTML = opts;
+        if (prev) $('qr-test-peserta').value = prev;
+      }
+      if ($('face-test-peserta')) {
+        const faceSet = new Set(faceDescriptors.map(f => f.nama));
+        const prevF = $('face-test-peserta').value;
+        $('face-test-peserta').innerHTML = participants.map(p => `<option value="${esc(p.nama)}">${esc(p.nama)}${faceSet.has(p.nama) ? ' ✓' : ' (belum ekstrak)'}</option>`).join('');
+        if (prevF) $('face-test-peserta').value = prevF;
+      }
+      if ($('face-db-badge')) {
+        $('face-db-badge').textContent = faceDescriptors.length
+          ? `${faceDescriptors.length} wajah siap`
+          : '0 wajah (klik Proses Data Wajah di Admin)';
+      }
+    }
+
+    async function scanQrFromFile(ev) {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      try {
+        if (!html5Qr) html5Qr = new Html5Qrcode('qr-reader');
+        const wasScanning = html5Qr.isScanning;
+        if (wasScanning) { try { await html5Qr.stop(); } catch (e) {} }
+        const decoded = await html5Qr.scanFile(file, false);
+        if (wasScanning) startQrCamera();
+        const name = String(decoded || '').trim();
+        if (name) {
+          showToast('QR terbaca: ' + name, 'info');
+          await submitScan(name, 'BARCODE');
+        } else showToast('Gambar QR tidak berisi nama.', 'warn');
+      } catch (err) {
+        showToast('QR tidak terbaca pada gambar: ' + (err.message || err), 'error');
+        if (currentMode === 'barcode') startQrCamera();
+      } finally { ev.target.value = ''; }
+    }
+
+    function runTestBarcodeScan() {
+      const nama = $('qr-test-peserta')?.value || '';
+      if (!nama) { showToast('Pilih peserta untuk tes QR.', 'warn'); return; }
+      submitScan(nama, 'BARCODE');
+    }
+
+    async function scanFaceFromFile(ev) {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      try {
+        await ensureFaceApiLoaded();
+        if (!faceMatcher) {
+          showToast('Database wajah masih kosong. Klik "Proses Data Wajah dari Drive" di Portal Admin dulu.', 'warn');
+          return;
+        }
+        $('face-status').textContent = 'Mencocokkan wajah dari foto...';
+        const dataUrl = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file); });
+        const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = dataUrl; });
+        const det = await faceapi.detectSingleFace(img, new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.35 })).withFaceLandmarks().withFaceDescriptor();
+        if (!det || !det.descriptor) {
+          $('face-status').textContent = 'Wajah tidak terdeteksi di foto tersebut.';
+          showToast('Wajah tidak terdeteksi di foto uji.', 'error');
+          return;
+        }
+        const best = faceMatcher.findBestMatch(det.descriptor);
+        if (!best || best.label === 'unknown') {
+          $('face-status').textContent = 'Wajah tidak cocok dengan data peserta mana pun.';
+          showToast('Wajah tidak dikenali di database peserta.', 'warn');
+          return;
+        }
+        const score = (1 - best.distance).toFixed(2);
+        $('face-status').textContent = `Cocok: ${best.label} (skor ${score})`;
+        await submitScan(best.label, 'SCAN_MUKA');
+      } catch (err) {
+        showToast('Gagal uji foto wajah: ' + (err.message || err), 'error');
+      } finally { ev.target.value = ''; }
+    }
+
+    function runTestFaceScan() {
+      const nama = $('face-test-peserta')?.value || '';
+      if (!nama) { showToast('Pilih peserta untuk tes Scan Muka.', 'warn'); return; }
+      submitScan(nama, 'SCAN_MUKA');
     }
 
     function renderRecentLogs(logs) {
@@ -485,11 +595,15 @@
         if (res.status === 'ok') {
           const isYellow = res.color === 'yellow' || res.statusLabel === 'TERLAMBAT';
           playBeep(isYellow ? 'warn' : 'ok');
+          const sp = res.sheetProof;
+          const proofTxt = sp
+            ? `Sheets (${sp.sheetName} • Kolom ${sp.cellCol || '-'}): ${sp.cellValue || '-'} | FINAL: Mat ${sp.finalMateri}, Ib ${sp.finalIbadah}, Total ${sp.finalTotal}`
+            : `Kelompok ${res.kelompok} • ${res.tanggal}`;
           paintLastScanCard(
             isYellow ? 'yellow' : 'green',
             `${res.statusLabel || 'TERCATAT'} (+${res.poin} poin) • ${res.sessionNama || mode}`,
             res.nama,
-            `Kelompok ${res.kelompok} • ${res.tanggal}`,
+            proofTxt,
             res.waktu
           );
           showToast(res.message, isYellow ? 'warn' : 'success');
