@@ -786,16 +786,20 @@
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h3 class="text-sm font-extrabold">Pengaturan Jadwal &amp; Poin Presensi (Materi &amp; Ibadah)</h3>
-                  <p class="text-xs text-mut">Atur jam mulai, batas toleransi tepat waktu (hijau), batas terlambat (kuning), dan poin (termasuk minus). Perubahan langsung menyinkronkan rumus Google Sheets.</p>
+                  <p class="text-xs text-mut">Tambah, hapus, ubah posisi, jam, &amp; poin presensi. Perubahan langsung sinkron 2 arah antara Aplikasi &amp; Google Sheets (<code>PRESENSI_CONFIG</code>, <code>Presensi 21–23</code>, &amp; <code>FINAL</code>).</p>
                 </div>
-                <button type="button" id="btn-save-pres-cfg" onclick="savePresensiConfig()" class="btn-primary px-4 py-2 rounded-xl text-xs font-bold">Simpan Aturan Presensi</button>
+                <div class="flex flex-wrap gap-1.5">
+                  <button type="button" onclick="addPresensiSession()" class="btn-secondary px-3 py-2 rounded-xl text-xs font-bold">+ Tambah Presensi</button>
+                  <button type="button" id="btn-sync-pres-cfg" onclick="syncPresensiFromSheets()" class="btn-secondary px-3 py-2 rounded-xl text-xs font-bold">Ambil dari Sheets</button>
+                  <button type="button" id="btn-save-pres-cfg" onclick="savePresensiConfig()" class="btn-primary px-4 py-2 rounded-xl text-xs font-bold">Simpan &amp; Sinkronkan</button>
+                </div>
               </div>
               <div class="grid grid-cols-3 gap-1.5">
                 <button type="button" onclick="selectPresensiCfgDate('2026-12-21')" id="pres-cfg-day-21" class="px-3 py-2 rounded-xl text-xs font-bold bg-emerald-700 text-white">21 Des</button>
                 <button type="button" onclick="selectPresensiCfgDate('2026-12-22')" id="pres-cfg-day-22" class="btn-secondary px-3 py-2 rounded-xl text-xs font-semibold">22 Des</button>
                 <button type="button" onclick="selectPresensiCfgDate('2026-12-23')" id="pres-cfg-day-23" class="btn-secondary px-3 py-2 rounded-xl text-xs font-semibold">23 Des</button>
               </div>
-              <div id="adm-pres-cfg-list" class="space-y-2.5 max-h-96 overflow-y-auto pr-1"></div>
+              <div id="adm-pres-cfg-list" class="space-y-2.5 max-h-[58vh] overflow-y-auto pr-1"></div>
             </div>
 
             <!-- Buka Akses Presensi Peserta (Terkunci Merah) -->
@@ -1950,6 +1954,7 @@
       }
     });
     if (persist) saveUiState({ adminTab: t });
+    if (t === 'scanner' && adminState) refreshPresensiControls(true);
   }
 
   function saveAdminApiUrl() {
@@ -2525,6 +2530,7 @@
   }
 
   function selectPresensiCfgDate(d) {
+    collectEditedPresensiConfigIntoState();
     presensiCfgDate = d;
     [['21', '2026-12-21'], ['22', '2026-12-22'], ['23', '2026-12-23']].forEach(([sfx, val]) => {
       const btn = $('pres-cfg-day-' + sfx);
@@ -2535,6 +2541,31 @@
     renderAdminPresensiConfig();
   }
 
+  function presColLetter(idx1) {
+    let n = idx1, s = '';
+    while (n > 0) {
+      const rem = (n - 1) % 26;
+      s = String.fromCharCode(65 + rem) + s;
+      n = Math.floor((n - 1) / 26);
+    }
+    return s;
+  }
+
+  function hmToMinutes(hm) {
+    const m = String(hm || '').trim().replace('.', ':').match(/^(\d{1,2}):(\d{2})/);
+    return m ? parseInt(m[1], 10) * 60 + parseInt(m[2], 10) : -1;
+  }
+
+  function renumberDayPresensi(tgl) {
+    if (!adminState || !Array.isArray(adminState.presensiConfig)) return;
+    const dayItems = adminState.presensiConfig.filter(x => x.tanggal === tgl);
+    dayItems.sort((a, b) => Number(a.urutan || 0) - Number(b.urutan || 0));
+    dayItems.forEach((it, i) => {
+      it.urutan = i + 1;
+      it.col = presColLetter(i + 2);
+    });
+  }
+
   function collectEditedPresensiConfigIntoState() {
     if (!adminState || !Array.isArray(adminState.presensiConfig)) return;
     document.querySelectorAll('[data-pres-card]').forEach(card => {
@@ -2542,33 +2573,134 @@
       const item = adminState.presensiConfig.find(x => x.id === id);
       if (!item) return;
       item.nama = card.querySelector('[data-f="nama"]').value.trim() || item.nama;
-      item.jenis = card.querySelector('[data-f="jenis"]').value;
+      item.jenis = String(card.querySelector('[data-f="jenis"]').value || 'MATERI').toUpperCase();
       item.jamMulai = card.querySelector('[data-f="jamMulai"]').value.trim();
       item.batasTepat = card.querySelector('[data-f="batasTepat"]').value.trim();
       item.batasTerlambat = card.querySelector('[data-f="batasTerlambat"]').value.trim();
-      item.poinTepat = Number(card.querySelector('[data-f="poinTepat"]').value || 0);
-      item.poinTerlambat = Number(card.querySelector('[data-f="poinTerlambat"]').value || 0);
-      item.poinAbsent = Number(card.querySelector('[data-f="poinAbsent"]').value || 0);
+      const pt = card.querySelector('[data-f="poinTepat"]').value;
+      const pl = card.querySelector('[data-f="poinTerlambat"]').value;
+      const pa = card.querySelector('[data-f="poinAbsent"]').value;
+      item.poinTepat = pt === '' ? 5 : Number(pt);
+      item.poinTerlambat = pl === '' ? 2 : Number(pl);
+      item.poinAbsent = pa === '' ? 0 : Number(pa);
     });
+  }
+
+  function addPresensiSession() {
+    if (!adminState) return;
+    collectEditedPresensiConfigIntoState();
+    if (!Array.isArray(adminState.presensiConfig)) adminState.presensiConfig = [];
+    const dayItems = adminState.presensiConfig.filter(it => it.tanggal === presensiCfgDate);
+    const nextPos = dayItems.length + 1;
+    const pfx = presensiCfgDate === '2026-12-21' ? 'P21_' : (presensiCfgDate === '2026-12-22' ? 'P22_' : 'P23_');
+    let seq = nextPos;
+    while (adminState.presensiConfig.some(x => x.id === pfx + String(seq).padStart(2, '0'))) seq++;
+    const newId = pfx + String(seq).padStart(2, '0');
+    const prev = dayItems[dayItems.length - 1];
+    const startHm = prev ? prev.batasTerlambat : '08:00';
+    adminState.presensiConfig.push({
+      id: newId,
+      tanggal: presensiCfgDate,
+      urutan: nextPos,
+      col: presColLetter(nextPos + 1),
+      nama: 'Sesi Presensi Baru ' + nextPos,
+      jenis: 'MATERI',
+      jamMulai: startHm,
+      batasTepat: startHm,
+      batasTerlambat: startHm,
+      poinTepat: 5,
+      poinTerlambat: 2,
+      poinAbsent: 0
+    });
+    renumberDayPresensi(presensiCfgDate);
+    renderAdminPresensiConfig();
+    const box = $('adm-pres-cfg-list');
+    if (box) box.scrollTop = box.scrollHeight;
+    showToast('Sesi presensi baru ditambahkan di urutan ' + nextPos + '. Atur nama/jam/posisi lalu klik "Simpan & Sinkronkan".', 'info');
+  }
+
+  function movePresensiSession(id, delta) {
+    collectEditedPresensiConfigIntoState();
+    const dayItems = (adminState.presensiConfig || []).filter(x => x.tanggal === presensiCfgDate);
+    dayItems.sort((a, b) => Number(a.urutan || 0) - Number(b.urutan || 0));
+    const idx = dayItems.findIndex(x => x.id === id);
+    const target = idx + delta;
+    if (idx < 0 || target < 0 || target >= dayItems.length) return;
+    const tmp = dayItems[idx];
+    dayItems[idx] = dayItems[target];
+    dayItems[target] = tmp;
+    dayItems.forEach((it, i) => {
+      it.urutan = i + 1;
+      it.col = presColLetter(i + 2);
+    });
+    renderAdminPresensiConfig();
+  }
+
+  function setPresensiSessionPos(id, newPos1) {
+    collectEditedPresensiConfigIntoState();
+    const dayItems = (adminState.presensiConfig || []).filter(x => x.tanggal === presensiCfgDate);
+    dayItems.sort((a, b) => Number(a.urutan || 0) - Number(b.urutan || 0));
+    const oldIdx = dayItems.findIndex(x => x.id === id);
+    const targetIdx = Math.max(0, Math.min(dayItems.length - 1, Number(newPos1) - 1));
+    if (oldIdx < 0 || oldIdx === targetIdx) return;
+    const [moved] = dayItems.splice(oldIdx, 1);
+    dayItems.splice(targetIdx, 0, moved);
+    dayItems.forEach((it, i) => {
+      it.urutan = i + 1;
+      it.col = presColLetter(i + 2);
+    });
+    renderAdminPresensiConfig();
+  }
+
+  function deletePresensiSession(id) {
+    collectEditedPresensiConfigIntoState();
+    const item = (adminState.presensiConfig || []).find(x => x.id === id);
+    if (!item) return;
+    if (!confirm(`Hapus sesi presensi "${item.nama}" pada ${item.tanggal}? Kolom sesi tersebut di sheet Presensi akan ikut dihapus saat Anda klik "Simpan & Sinkronkan".`)) return;
+    adminState.presensiConfig = adminState.presensiConfig.filter(x => x.id !== id);
+    renumberDayPresensi(presensiCfgDate);
+    renderAdminPresensiConfig();
+    showToast('Sesi dihapus dari daftar. Klik "Simpan & Sinkronkan" untuk menerapkan ke Google Sheets.', 'warn');
   }
 
   function renderAdminPresensiConfig() {
     const box = $('adm-pres-cfg-list');
     if (!box || !adminState) return;
-    collectEditedPresensiConfigIntoState();
     const list = (adminState.presensiConfig || []).filter(it => it.tanggal === presensiCfgDate);
-    box.innerHTML = list.length ? list.map(it => `
-      <div class="subcard rounded-xl p-3 space-y-2 text-xs" data-pres-card="${esc(it.id)}">
+    list.sort((a, b) => Number(a.urutan || 0) - Number(b.urutan || 0));
+    box.innerHTML = list.length ? list.map((it, idx) => {
+      const jenisVal = String(it.jenis || 'MATERI').toUpperCase();
+      const sMin = hmToMinutes(it.jamMulai), eMin = hmToMinutes(it.batasTerlambat);
+      const prev = idx > 0 ? list[idx - 1] : null;
+      const overlapWarn = (prev && sMin >= 0 && hmToMinutes(prev.batasTerlambat) > sMin)
+        ? `Rentang waktu bertumpuk dengan sesi sebelumnya ("${prev.nama}" selesai ${prev.batasTerlambat}).` : '';
+      const timeWarn = (sMin >= 0 && eMin >= 0 && eMin < sMin) ? 'Jam Batas Akhir lebih kecil dari Jam Mulai.' : '';
+      return `
+      <div class="subcard rounded-xl p-3 space-y-2 text-xs ${jenisVal === 'IBADAH' ? 'border-l-4 border-l-amber-500' : 'border-l-4 border-l-emerald-600'}" data-pres-card="${esc(it.id)}">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b" style="border-color:var(--border-main)">
+          <div class="flex items-center gap-1.5">
+            <span class="px-2 py-0.5 rounded-lg font-extrabold ${jenisVal === 'IBADAH' ? 'bg-amber-100 text-amber-900 dark:bg-amber-900/50 dark:text-amber-200' : 'bg-emerald-100 text-emerald-900 dark:bg-emerald-900/50 dark:text-emerald-200'}">Kolom ${esc(it.col || presColLetter(idx + 2))}</span>
+            <label class="text-[11px] font-bold text-mut">Posisi:</label>
+            <select onchange="setPresensiSessionPos('${esc(it.id)}', this.value)" class="inp rounded-lg px-2 py-1 text-xs font-bold">
+              ${list.map((_, pIdx) => `<option value="${pIdx + 1}" ${pIdx === idx ? 'selected' : ''}>Urutan ${pIdx + 1}</option>`).join('')}
+            </select>
+          </div>
+          <div class="flex items-center gap-1">
+            <button type="button" onclick="movePresensiSession('${esc(it.id)}', -1)" ${idx === 0 ? 'disabled' : ''} class="btn-secondary px-2 py-1 rounded-lg font-bold disabled:opacity-40" title="Naikkan posisi">&uarr;</button>
+            <button type="button" onclick="movePresensiSession('${esc(it.id)}', 1)" ${idx === list.length - 1 ? 'disabled' : ''} class="btn-secondary px-2 py-1 rounded-lg font-bold disabled:opacity-40" title="Turunkan posisi">&darr;</button>
+            <button type="button" onclick="deletePresensiSession('${esc(it.id)}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 font-bold">Hapus</button>
+          </div>
+        </div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
           <div class="sm:col-span-2">
-            <label class="block text-[10px] font-bold text-mut mb-0.5">Nama Sesi / Materi / Ibadah (${esc(it.colLetter || '')})</label>
+            <label class="block text-[10px] font-bold text-mut mb-0.5">Nama Sesi / Materi / Ibadah</label>
             <input type="text" data-f="nama" value="${esc(it.nama)}" class="inp w-full rounded-lg px-2.5 py-1.5 font-bold" />
           </div>
           <div>
             <label class="block text-[10px] font-bold text-mut mb-0.5">Kategori</label>
             <select data-f="jenis" class="inp w-full rounded-lg px-2 py-1.5 font-semibold">
-              <option value="Materi" ${it.jenis==='Materi'?'selected':''}>Materi</option>
-              <option value="Ibadah" ${it.jenis==='Ibadah'?'selected':''}>Ibadah</option>
+              <option value="MATERI" ${jenisVal === 'MATERI' ? 'selected' : ''}>Materi</option>
+              <option value="IBADAH" ${jenisVal === 'IBADAH' ? 'selected' : ''}>Ibadah</option>
             </select>
           </div>
         </div>
@@ -2600,7 +2732,9 @@
             <input type="number" data-f="poinAbsent" value="${Number(it.poinAbsent ?? 0)}" class="inp w-full rounded-lg px-2 py-1.5 font-bold" />
           </div>
         </div>
-      </div>`).join('') : '<p class="text-xs text-mut">Belum ada jadwal untuk tanggal ini.</p>';
+        ${(overlapWarn || timeWarn) ? `<div class="text-[11px] font-semibold text-amber-700 dark:text-amber-400">${esc(timeWarn || overlapWarn)}</div>` : ''}
+      </div>`;
+    }).join('') : '<p class="text-xs text-mut">Belum ada jadwal untuk tanggal ini. Klik "+ Tambah Presensi".</p>';
   }
 
   async function savePresensiConfig() {
@@ -2613,10 +2747,30 @@
       const res = await authCall({ action: 'adminSavePresensiConfig', items });
       showToast(res.message || 'Tersimpan.', res.status === 'ok' ? 'success' : 'error');
       if (res.status === 'ok') {
-        await refreshPresensiControls(true);
+        if (res.presensiConfig) adminState.presensiConfig = res.presensiConfig;
+        renderAdminPresensiConfig();
+        populateUnlockSessions();
+        loadPublicOverview(true);
       }
     } catch (err) { showToast(err.message, 'error'); }
-    finally { if (btn) { btn.disabled = false; btn.textContent = 'Simpan Aturan Presensi'; } }
+    finally { if (btn) { btn.disabled = false; btn.textContent = 'Simpan & Sinkronkan'; } }
+  }
+
+  async function syncPresensiFromSheets() {
+    const btn = $('btn-sync-pres-cfg');
+    if (btn) { btn.disabled = true; btn.textContent = 'Menarik Sheets...'; }
+    try {
+      const res = await authCall({ action: 'adminSyncPresensiFromSheets' });
+      showToast(res.message || 'Sinkronisasi selesai.', res.status === 'ok' ? 'success' : 'error');
+      if (res.status === 'ok') {
+        if (!adminState) adminState = {};
+        if (res.presensiConfig) adminState.presensiConfig = res.presensiConfig;
+        renderAdminPresensiConfig();
+        populateUnlockSessions();
+        loadPublicOverview(true);
+      }
+    } catch (err) { showToast(err.message, 'error'); }
+    finally { if (btn) { btn.disabled = false; btn.textContent = 'Ambil dari Sheets'; } }
   }
 
   async function refreshPresensiControls(silent = false) {
@@ -2630,7 +2784,7 @@
       renderAdminPresensiConfig();
       renderAdminPresensiBlocked();
       populateUnlockSessions();
-      if (!silent) showToast('Daftar blokir & aturan presensi diperbarui.', 'info');
+      if (!silent) showToast('Daftar blokir & aturan presensi diperbarui dari Sheets.', 'info');
     } catch (err) { if (!silent) showToast(err.message, 'error'); }
   }
 
@@ -2638,17 +2792,17 @@
     const box = $('adm-pres-blocked-list');
     if (!box || !adminState) return;
     const blocked = (adminState.presensiBlocked || []);
-    const activeBlocked = blocked.filter(b => b.status === 'TERKUNCI');
-    const opened = (adminState.presensiUnlocks || []).filter(u => u.status === 'DIBUKA');
+    const activeBlocked = blocked.filter(b => b.status === 'MENUNGGU' || b.status === 'TERKUNCI');
+    const opened = (adminState.presensiUnlocks || []);
     let html = '';
     if (activeBlocked.length) {
-      html += activeBlocked.map((b, idx) => {
+      html += activeBlocked.map(b => {
         const realIdx = blocked.indexOf(b);
         return `
         <div class="rounded-xl p-3 border border-rose-300 bg-rose-50/70 dark:bg-rose-950/25 dark:border-rose-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
           <div class="min-w-0">
             <div class="font-extrabold text-rose-800 dark:text-rose-300">${esc(b.nama)} <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-200 dark:bg-rose-900 text-rose-900 dark:text-rose-100">MERAH</span></div>
-            <div class="text-[11px] text-rose-700 dark:text-rose-300 mt-0.5">Gagal scan di: <strong>${esc(b.sessionNama || b.sessionId)}</strong> (${esc(b.tanggal)} ${esc(b.waktu)})</div>
+            <div class="text-[11px] text-rose-700 dark:text-rose-300 mt-0.5">Gagal scan di: <strong>${esc(b.sessionNama || b.sessionId)}</strong> (${esc(b.tanggal)})</div>
             <div class="text-[11px] text-mut">Alasan: Tidak absen pada <strong>${esc(b.prevSessionNama || 'sesi sebelumnya')}</strong></div>
           </div>
           <button type="button" onclick="unlockBlockedParticipant(${realIdx})" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-700 text-white shrink-0">Buka Akses Sesi Ini</button>
@@ -2658,7 +2812,7 @@
       html += '<p class="text-xs text-mut">Tidak ada peserta yang sedang terkunci merah.</p>';
     }
     if (opened.length) {
-      html += `<div class="pt-2 border-t text-[11px] text-mut" style="border-color:var(--border-main)"><strong class="text-emerald-700 dark:text-emerald-400">Izin Terbuka (Menunggu Scan):</strong> ${opened.map(u => `${esc(u.nama)} (${esc(u.sessionId)})`).join(', ')}</div>`;
+      html += `<div class="pt-2 border-t text-[11px] text-mut" style="border-color:var(--border-main)"><strong class="text-emerald-700 dark:text-emerald-400">Izin Terbuka Terbaru:</strong> ${opened.slice(0, 10).map(u => `${esc(u.nama)} (${esc(u.sessionId)})`).join(', ')}</div>`;
     }
     box.innerHTML = html;
   }
