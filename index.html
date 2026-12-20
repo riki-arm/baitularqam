@@ -438,6 +438,19 @@
 
           <!-- SKRINING SUB-PANEL -->
           <div id="ins-panel-skrining" class="hidden space-y-4">
+            <!-- Pilihan Fokus Penilaian Skrining -->
+            <div class="card rounded-2xl p-4 space-y-2.5 border-l-4 border-l-emerald-700">
+              <div>
+                <div class="text-xs font-extrabold">Pilih Jenis Penilaian Skrining</div>
+                <div class="text-[11px] text-mut">Pilih mau menilai <strong>Praktik Shalat</strong> dulu, <strong>Bacaan Al-Qur'an</strong> dulu, atau langsung <strong>Keduanya</strong>.</div>
+              </div>
+              <div class="grid grid-cols-3 gap-1.5">
+                <button type="button" id="skr-focus-BOTH" onclick="setSkriningFocus('BOTH')" class="px-3 py-2 rounded-xl text-xs font-bold bg-emerald-700 text-white">Keduanya</button>
+                <button type="button" id="skr-focus-SHALAT" onclick="setSkriningFocus('SHALAT')" class="btn-secondary px-3 py-2 rounded-xl text-xs font-semibold">Praktik Shalat</button>
+                <button type="button" id="skr-focus-QURAN" onclick="setSkriningFocus('QURAN')" class="btn-secondary px-3 py-2 rounded-xl text-xs font-semibold">Bacaan Al-Qur'an</button>
+              </div>
+            </div>
+
             <!-- Nilai Otomatis Semua Peserta Skrining -->
             <div class="card rounded-2xl p-4 space-y-3 border-l-4 border-l-amber-600">
               <div>
@@ -854,29 +867,55 @@
               <div id="adm-pres-cfg-list" class="space-y-2.5 max-h-[58vh] overflow-y-auto pr-1"></div>
             </div>
 
-            <!-- Buka Akses Presensi Peserta (Terkunci Merah) -->
-            <div class="card rounded-2xl p-4 space-y-3 border-l-4 border-l-rose-600">
+            <!-- Hadirkan Peserta Manual oleh Admin (Pilih Sesi, Waktu & Poin) -->
+            <div class="card rounded-2xl p-4 space-y-3 border-l-4 border-l-emerald-700">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h3 class="text-sm font-extrabold">Peserta Terkunci Merah (Tidak Absen Sesi Sebelumnya)</h3>
-                  <p class="text-xs text-mut">Peserta yang tidak absen pada sesi sebelumnya akan ditolak merah saat scan sampai Panitia/Admin membukakan akses sesinya di sini.</p>
+                  <h3 class="text-sm font-extrabold">Hadirkan Peserta Manual oleh Admin (Pilih Sesi, Jam &amp; Poin)</h3>
+                  <p class="text-xs text-mut">Peserta yang tidak absen pada sesi sebelumnya tetap bisa presensi langsung di sesi selanjutnya tanpa perlu buka kunci. Bagian ini khusus jika Admin ingin menghadirkan peserta tertentu ke suatu sesi beserta jam dan poin yang ditentukan.</p>
                 </div>
                 <button type="button" onclick="refreshPresensiControls()" class="btn-secondary px-3 py-1.5 rounded-xl text-xs font-bold">Segarkan</button>
               </div>
-              <div id="adm-pres-blocked-list" class="space-y-2"></div>
-              <div class="subcard rounded-xl p-3 space-y-2">
-                <div class="text-xs font-bold">Buka Kunci Manual Peserta untuk Sesi Tertentu:</div>
-                <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 text-xs">
-                  <select id="unlock-date-sel" onchange="populateUnlockSessions()" class="inp rounded-xl px-2.5 py-2 font-semibold">
-                    <option value="2026-12-21">21 Des 2026</option>
-                    <option value="2026-12-22">22 Des 2026</option>
-                    <option value="2026-12-23">23 Des 2026</option>
-                  </select>
-                  <select id="unlock-session-sel" class="inp rounded-xl px-2.5 py-2 font-semibold"></select>
-                  <select id="unlock-peserta-sel" class="inp rounded-xl px-2.5 py-2 font-semibold"></select>
-                  <button type="button" onclick="manualUnlockPresensi()" class="btn-primary px-3 py-2 rounded-xl font-bold">Buka Akses Sesi</button>
+              <div class="subcard rounded-xl p-3 space-y-2.5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-xs">
+                  <div>
+                    <label class="block text-[10px] font-bold text-mut mb-0.5">Tanggal</label>
+                    <select id="manual-date-sel" onchange="populateManualPresensiSessions()" class="inp w-full rounded-xl px-2.5 py-2 font-semibold">
+                      <option value="2026-12-21">21 Des 2026</option>
+                      <option value="2026-12-22">22 Des 2026</option>
+                      <option value="2026-12-23">23 Des 2026</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-[10px] font-bold text-mut mb-0.5">Sesi Presensi</label>
+                    <select id="manual-session-sel" onchange="onManualSessionChange()" class="inp w-full rounded-xl px-2.5 py-2 font-semibold"></select>
+                  </div>
+                  <div>
+                    <label class="block text-[10px] font-bold text-mut mb-0.5">Nama Peserta</label>
+                    <select id="manual-peserta-sel" class="inp w-full rounded-xl px-2.5 py-2 font-semibold"></select>
+                  </div>
+                  <div>
+                    <label class="block text-[10px] font-bold text-mut mb-0.5">Kapan Dihadirkan (Jam HH:mm:ss)</label>
+                    <div class="flex gap-1">
+                      <input type="text" id="manual-time-inp" placeholder="08:00:00" class="inp flex-1 min-w-0 rounded-xl px-2.5 py-2 font-mono font-bold" />
+                      <button type="button" onclick="setManualTimePreset('session')" class="btn-secondary px-2 py-1 rounded-lg text-[10px] font-bold">Jam Sesi</button>
+                      <button type="button" onclick="setManualTimePreset('now')" class="btn-secondary px-2 py-1 rounded-lg text-[10px] font-bold">Sekarang</button>
+                    </div>
+                  </div>
+                  <div>
+                    <label class="block text-[10px] font-bold text-mut mb-0.5">Poin yang Diberikan</label>
+                    <input type="number" id="manual-poin-inp" value="5" class="inp w-full rounded-xl px-2.5 py-2 font-bold" />
+                  </div>
+                  <div>
+                    <label class="block text-[10px] font-bold text-mut mb-0.5">Catatan (Opsional)</label>
+                    <input type="text" id="manual-note-inp" placeholder="Contoh: Izin tugas / hadir susulan" class="inp w-full rounded-xl px-2.5 py-2" />
+                  </div>
+                </div>
+                <div class="flex justify-end">
+                  <button type="button" id="btn-manual-mark" onclick="submitAdminManualAttendance()" class="btn-primary px-4 py-2 rounded-xl text-xs font-bold">Hadirkan Peserta Sekarang</button>
                 </div>
               </div>
+              <div id="adm-pres-manual-list" class="space-y-2 max-h-64 overflow-y-auto"></div>
             </div>
 
             <div class="card rounded-2xl p-4 space-y-3">
@@ -1618,12 +1657,15 @@
 
       renderInstrukturSessionStepper();
       renderIndeksSessionGrid();
+      setSkriningFocus(ui.insSkriningFocus || 'BOTH', false);
       renderSkriningParticipantList();
 
       const tab = ui.insTab || 'indeks';
       switchInstrukturTab(tab, false);
-      if (tab === 'skrining' && ui.insSkriningPeserta) {
-        const idx = (res.skriningParticipants || []).findIndex(p => p.nama === ui.insSkriningPeserta);
+      if (tab === 'skrining') {
+        const listS = res.skriningParticipants || [];
+        let idx = ui.insSkriningPeserta ? listS.findIndex(p => p.nama === ui.insSkriningPeserta) : -1;
+        if (idx < 0 && listS.length) idx = 0;
         if (idx >= 0) openSkriningForm(idx, false);
       }
     } catch (err) { showToast(err.message); }
@@ -1749,10 +1791,37 @@
   }
 
   /* ---------- SKRINING ---------- */
+  function getSkriningFocus() {
+    return getUiState().insSkriningFocus || 'BOTH';
+  }
+  function setSkriningFocus(mode, rerender = true) {
+    const m = (mode === 'SHALAT' || mode === 'QURAN') ? mode : 'BOTH';
+    saveUiState({ insSkriningFocus: m });
+    ['BOTH', 'SHALAT', 'QURAN'].forEach(k => {
+      const btn = $('skr-focus-' + k);
+      if (btn) btn.className = k === m
+        ? 'px-3 py-2 rounded-xl text-xs font-bold bg-emerald-700 text-white'
+        : 'btn-secondary px-3 py-2 rounded-xl text-xs font-semibold';
+    });
+    if ($('skr-bulk-scope')) {
+      $('skr-bulk-scope').value = m === 'BOTH' ? 'ALL' : m;
+    }
+    if (rerender && insState && Array.isArray(insState.skriningParticipants)) {
+      const selName = getUiState().insSkriningPeserta || '';
+      const idx = insState.skriningParticipants.findIndex(p => p.nama === selName);
+      if (idx >= 0) {
+        const pt = insState.skriningParticipants[idx];
+        if ($('skr-shalat-note')) pt.shalatNote = $('skr-shalat-note').value;
+        if ($('skr-quran-note')) pt.quranNote = $('skr-quran-note').value;
+        openSkriningForm(idx, false);
+      }
+    }
+  }
+
   async function applyBulkSkriningGroup(score) {
     if (!insState) return;
     const scope = $('skr-bulk-scope').value;
-    const labelMap = { ALL: 'Praktik Shalat & Al-Qur\'an', SHALAT: 'Praktik Shalat', QURAN: 'Bacaan Al-Qur\'an' };
+    const labelMap = { ALL: "Praktik Shalat & Al-Qur'an", SHALAT: "Praktik Shalat", QURAN: "Bacaan Al-Qur'an" };
     if (!confirm(`Terapkan nilai ${score} untuk SEMUA peserta Kelompok ${insState.activeGroup} (${labelMap[scope]})?`)) return;
     try {
       const res = await authCall({ action: 'saveSkriningGroupBulk', kelompok: insState.activeGroup, scope, score });
@@ -1764,11 +1833,18 @@
   function renderSkriningParticipantList() {
     const list = insState.skriningParticipants || [];
     const selectedName = getUiState().insSkriningPeserta || '';
-    $('ins-skrining-list').innerHTML = list.map((pt, idx) => `
+    $('ins-skrining-list').innerHTML = list.map((pt, idx) => {
+      const shSum = (pt.shalatScores || []).reduce((a, b) => a + b, 0);
+      const qSum = (pt.quranScores || []).reduce((a, b) => a + b, 0);
+      return `
       <button type="button" onclick="openSkriningForm(${idx})" class="w-full text-left rounded-xl p-2.5 flex items-center justify-between gap-2 border ${pt.nama===selectedName ? 'bg-emerald-50 border-emerald-500 dark:bg-emerald-950/60' : 'subcard'}">
-        <span class="text-xs font-bold truncate">${esc(pt.nama)}</span>
+        <div class="min-w-0">
+          <div class="text-xs font-bold truncate">${esc(pt.nama)}</div>
+          <div class="text-[10px] text-mut">Shalat: ${shSum} • Qur'an: ${qSum}</div>
+        </div>
         <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200 shrink-0">${pt.grandTotal}</span>
-      </button>`).join('');
+      </button>`;
+    }).join('');
   }
 
   function openSkriningForm(idx, persist = true) {
@@ -1776,8 +1852,13 @@
     if (!pt) return;
     if (persist) { saveUiState({ insSkriningPeserta: pt.nama }); renderSkriningParticipantList(); }
 
+    const focus = getSkriningFocus();
+    const showShalat = focus === 'BOTH' || focus === 'SHALAT';
+    const showQuran = focus === 'BOTH' || focus === 'QURAN';
     const shalatCr = insState.shalatCriteria || [];
     const quranCr = insState.quranCriteria || [];
+    const saveLabel = focus === 'SHALAT' ? 'Simpan Praktik Shalat' : (focus === 'QURAN' ? 'Simpan Bacaan Al-Qur\'an' : 'Simpan Shalat & Al-Qur\'an');
+
     $('ins-skrining-form-box').innerHTML = `
       <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3" style="border-color:var(--border-main)">
         <div class="flex items-center gap-3">
@@ -1787,9 +1868,10 @@
             <p class="text-xs font-bold text-emerald-700 dark:text-emerald-400">Shalat: ${pt.shalatScores.reduce((a,b)=>a+b,0)} • Al-Qur'an: ${pt.quranScores.reduce((a,b)=>a+b,0)}</p>
           </div>
         </div>
-        <button type="button" onclick="saveSkrining(${idx})" class="btn-primary px-4 py-2.5 rounded-xl text-xs font-bold">Simpan Peserta Ini</button>
+        <button type="button" onclick="saveSkrining(${idx})" class="btn-primary px-4 py-2.5 rounded-xl text-xs font-bold">${saveLabel}</button>
       </div>
 
+      ${showShalat ? `
       <div class="space-y-2.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h4 class="text-xs font-extrabold uppercase text-sec">1. Praktik Shalat (0–5)</h4>
@@ -1808,11 +1890,12 @@
             </div>`).join('')}
         </div>
         <input type="text" id="skr-shalat-note" value="${esc(pt.shalatNote)}" placeholder="Catatan praktik shalat (opsional)..." class="inp w-full rounded-xl px-3 py-2 text-xs" />
-      </div>
+      </div>` : ''}
 
-      <div class="space-y-2.5 pt-2 border-t" style="border-color:var(--border-main)">
+      ${showQuran ? `
+      <div class="space-y-2.5 ${showShalat ? 'pt-2 border-t' : ''}" style="border-color:var(--border-main)">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h4 class="text-xs font-extrabold uppercase text-sec">2. Bacaan Al-Qur'an (0–5)</h4>
+          <h4 class="text-xs font-extrabold uppercase text-sec">${showShalat ? '2. ' : ''}Bacaan Al-Qur'an (0–5)</h4>
           <div class="flex items-center gap-1">
             <span class="text-[11px] text-mut mr-1">Set semua:</span>
             ${[0,1,2,3,4,5].map(v => `<button type="button" onclick="fillSingleSkrining(${idx},'quran',${v})" class="px-2 py-1 rounded-lg subcard text-[11px] font-bold">${v}</button>`).join('')}
@@ -1828,40 +1911,42 @@
             </div>`).join('')}
         </div>
         <input type="text" id="skr-quran-note" value="${esc(pt.quranNote)}" placeholder="Catatan bacaan Al-Qur'an (opsional)..." class="inp w-full rounded-xl px-3 py-2 text-xs" />
-      </div>`;
+      </div>` : ''}`;
   }
 
   function fillSingleSkrining(pIdx, type, val) {
     const pt = insState.skriningParticipants[pIdx];
     if (type === 'shalat') pt.shalatScores = pt.shalatScores.map(() => val);
     else pt.quranScores = pt.quranScores.map(() => val);
-    pt.shalatNote = $('skr-shalat-note').value;
-    pt.quranNote = $('skr-quran-note').value;
+    if ($('skr-shalat-note')) pt.shalatNote = $('skr-shalat-note').value;
+    if ($('skr-quran-note')) pt.quranNote = $('skr-quran-note').value;
     openSkriningForm(pIdx, false);
   }
   function setSkriningVal(pIdx, type, cIdx, val) {
     const pt = insState.skriningParticipants[pIdx];
     if (type === 'shalat') pt.shalatScores[cIdx] = val;
     else pt.quranScores[cIdx] = val;
-    pt.shalatNote = $('skr-shalat-note').value;
-    pt.quranNote = $('skr-quran-note').value;
+    if ($('skr-shalat-note')) pt.shalatNote = $('skr-shalat-note').value;
+    if ($('skr-quran-note')) pt.quranNote = $('skr-quran-note').value;
     openSkriningForm(pIdx, false);
   }
   async function saveSkrining(idx) {
     const pt = insState.skriningParticipants[idx];
+    const mode = getSkriningFocus();
     try {
       const res = await authCall({
         action: 'saveSkriningParticipant',
         kelompok: insState.activeGroup,
         nama: pt.nama,
+        mode: mode,
         shalatScores: pt.shalatScores,
-        shalatNote: $('skr-shalat-note').value.trim(),
+        shalatNote: $('skr-shalat-note') ? $('skr-shalat-note').value.trim() : (pt.shalatNote || ''),
         quranScores: pt.quranScores,
-        quranNote: $('skr-quran-note').value.trim()
+        quranNote: $('skr-quran-note') ? $('skr-quran-note').value.trim() : (pt.quranNote || '')
       });
-      showToast(res.message || 'Tersimpan.');
+      showToast(res.message || 'Tersimpan.', res.status === 'ok' ? 'success' : 'error');
       if (res.status === 'ok') await loadInstrukturWorkspace(insState.activeGroup);
-    } catch (err) { showToast(err.message); }
+    } catch (err) { showToast(err.message, 'error'); }
   }
 
   /* ---------- WORKSPACE: PENILAI AKAD AMANAH ---------- */
@@ -2852,48 +2937,36 @@
       if (res.presensiConfig) adminState.presensiConfig = res.presensiConfig;
       adminState.presensiBlocked = res.blockedList || [];
       adminState.presensiUnlocks = res.unlockList || [];
+      adminState.manualOverrides = res.manualOverrides || [];
       if (res.faces) adminState.faces = res.faces;
       if (res.faceCount !== undefined) adminState.faceCount = res.faceCount;
       renderAdminPresensiConfig();
       renderAdminPresensiBlocked();
       populateUnlockControls();
-      if (!silent) showToast('Daftar blokir & aturan presensi diperbarui dari Sheets.', 'info');
+      if (!silent) showToast('Aturan & daftar hadir manual Admin diperbarui dari Sheets.', 'info');
     } catch (err) { if (!silent) showToast(err.message, 'error'); }
   }
 
   function renderAdminPresensiBlocked() {
-    const box = $('adm-pres-blocked-list');
+    const box = $('adm-pres-manual-list');
     if (!box || !adminState) return;
-    const blocked = (adminState.presensiBlocked || []);
-    const activeBlocked = blocked.filter(b => b.status === 'MENUNGGU' || b.status === 'TERKUNCI');
-    const opened = (adminState.presensiUnlocks || []);
-    let html = '';
-    if (activeBlocked.length) {
-      html += activeBlocked.map(b => {
-        const realIdx = blocked.indexOf(b);
-        return `
-        <div class="rounded-xl p-3 border border-rose-300 bg-rose-50/70 dark:bg-rose-950/25 dark:border-rose-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-          <div class="min-w-0">
-            <div class="font-extrabold text-rose-800 dark:text-rose-300">${esc(b.nama)} <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-200 dark:bg-rose-900 text-rose-900 dark:text-rose-100">MERAH</span></div>
-            <div class="text-[11px] text-rose-700 dark:text-rose-300 mt-0.5">Gagal scan di: <strong>${esc(b.sessionNama || b.sessionId)}</strong> (${esc(b.tanggal)})</div>
-            <div class="text-[11px] text-mut">Alasan: Tidak absen pada <strong>${esc(b.prevSessionNama || 'sesi sebelumnya')}</strong></div>
-          </div>
-          <button type="button" onclick="unlockBlockedParticipant(${realIdx})" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-700 text-white shrink-0">Buka Akses Sesi Ini</button>
-        </div>`;
-      }).join('');
-    } else {
-      html += '<p class="text-xs text-mut">Tidak ada peserta yang sedang terkunci merah.</p>';
-    }
-    if (opened.length) {
-      html += `<div class="pt-2 border-t text-[11px] text-mut" style="border-color:var(--border-main)"><strong class="text-emerald-700 dark:text-emerald-400">Izin Terbuka Terbaru:</strong> ${opened.slice(0, 10).map(u => `${esc(u.nama)} (${esc(u.sessionId)})`).join(', ')}</div>`;
-    }
-    box.innerHTML = html;
+    const list = adminState.manualOverrides || [];
+    box.innerHTML = list.length ? list.map(m => `
+      <div class="subcard rounded-xl p-2.5 flex items-center justify-between gap-2 text-xs border-l-4 border-l-emerald-600">
+        <div class="min-w-0">
+          <div class="font-extrabold truncate">${esc(m.nama)} <span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">${m.poin} poin</span></div>
+          <div class="text-[11px] text-mut truncate">${esc(m.sessionNama || m.sessionId)} • ${esc(m.tanggal)} ${esc(m.waktu)}${m.catatan ? ' • ' + esc(m.catatan) : ''}</div>
+        </div>
+        <button type="button" onclick="deleteAdminManualAttendance(${m.row})" class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-bold shrink-0">Hapus</button>
+      </div>`).join('') : '<p class="text-xs text-mut">Belum ada kehadiran manual oleh Admin.</p>';
   }
 
   function populateUnlockControls() {
-    const pSel = $('unlock-peserta-sel');
+    const pSel = $('manual-peserta-sel');
     if (pSel && adminState && Array.isArray(adminState.participants)) {
+      const prevM = pSel.value;
       pSel.innerHTML = adminState.participants.map(p => `<option value="${esc(p.nama)}">${esc(p.nama)} (Kel. ${p.kelompok})</option>`).join('');
+      if (prevM) pSel.value = prevM;
     }
     const tSel = $('test-pres-peserta');
     if (tSel && adminState && Array.isArray(adminState.participants)) {
@@ -2905,7 +2978,7 @@
       const fc = adminState.faceCount !== undefined ? adminState.faceCount : ((adminState.faces || []).length);
       $('face-db-count-badge').textContent = fc ? `${fc} wajah siap` : '0 wajah';
     }
-    populateUnlockSessions();
+    populateManualPresensiSessions();
     populateTestPresSessions();
   }
 
@@ -3043,33 +3116,74 @@
     } finally { ev.target.value = ''; }
   }
 
-  function populateUnlockSessions() {
-    const dSel = $('unlock-date-sel'), sSel = $('unlock-session-sel');
+  function populateManualPresensiSessions() {
+    const dSel = $('manual-date-sel'), sSel = $('manual-session-sel');
     if (!dSel || !sSel || !adminState) return;
-    const tgl = dSel.value;
-    const list = (adminState.presensiConfig || []).filter(it => it.tanggal === tgl);
-    sSel.innerHTML = list.map(it => `<option value="${esc(it.id)}">${esc(it.nama)} (${esc(it.jamMulai)}-${esc(it.batasTerlambat)})</option>`).join('');
+    const prevS = sSel.value;
+    const list = (adminState.presensiConfig || []).filter(it => it.tanggal === dSel.value);
+    sSel.innerHTML = list.map(it => `<option value="${esc(it.id)}">${esc(it.urutan)}. ${esc(it.nama)} (${esc(it.jamMulai)}-${esc(it.batasTerlambat)})</option>`).join('');
+    if (prevS && list.some(it => it.id === prevS)) sSel.value = prevS;
+    onManualSessionChange();
+  }
+  function populateUnlockSessions() { populateManualPresensiSessions(); }
+
+  function onManualSessionChange() {
+    const sid = $('manual-session-sel')?.value;
+    const it = (adminState?.presensiConfig || []).find(x => x.id === sid);
+    if (!it) return;
+    if ($('manual-time-inp')) $('manual-time-inp').value = (it.jamMulai || '08:00') + ':00';
+    if ($('manual-poin-inp')) $('manual-poin-inp').value = Number(it.poinTepat ?? 5);
   }
 
-  async function unlockBlockedParticipant(idx) {
-    const b = adminState && adminState.presensiBlocked && adminState.presensiBlocked[idx];
-    if (!b) return;
+  function setManualTimePreset(kind) {
+    if (kind === 'now') {
+      const wib = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Jakarta' }));
+      if ($('manual-time-inp')) $('manual-time-inp').value = wib.toTimeString().slice(0, 8);
+    } else {
+      onManualSessionChange();
+    }
+  }
+
+  async function submitAdminManualAttendance() {
+    const tanggal = $('manual-date-sel')?.value || '';
+    const sessionId = $('manual-session-sel')?.value || '';
+    const namaPeserta = $('manual-peserta-sel')?.value || '';
+    const waktuHadir = ($('manual-time-inp')?.value || '').trim();
+    const poin = $('manual-poin-inp')?.value;
+    const catatan = ($('manual-note-inp')?.value || '').trim();
+    if (!tanggal || !sessionId || !namaPeserta) { showToast('Pilih tanggal, sesi, dan nama peserta.', 'warn'); return; }
+    const btn = $('btn-manual-mark');
+    if (btn) { btn.disabled = true; btn.textContent = 'Menyimpan...'; }
     try {
-      const res = await authCall({ action: 'adminUnlockPresensiSession', tanggal: b.tanggal, sessionId: b.sessionId, namaPeserta: b.nama });
+      const res = await authCall({
+        action: 'adminManualMarkAttendance',
+        tanggal, sessionId, namaPeserta, waktuHadir, poin, catatan
+      });
       showToast(res.message, res.status === 'ok' ? 'success' : 'error');
-      if (res.status === 'ok') await refreshPresensiControls(true);
+      if (res.status === 'ok') {
+        if ($('manual-note-inp')) $('manual-note-inp').value = '';
+        await refreshPresensiControls(true);
+        const all = await authCall({ action: 'adminGetAll' });
+        if (all.status === 'ok') {
+          adminState = all;
+          renderAdminBarcodeLogs();
+          renderAdminPresensiBlocked();
+        }
+        loadPublicOverview(true);
+      }
     } catch (err) { showToast(err.message, 'error'); }
+    finally { if (btn) { btn.disabled = false; btn.textContent = 'Hadirkan Peserta Sekarang'; } }
   }
 
-  async function manualUnlockPresensi() {
-    const tanggal = $('unlock-date-sel')?.value || '';
-    const sessionId = $('unlock-session-sel')?.value || '';
-    const namaPeserta = $('unlock-peserta-sel')?.value || '';
-    if (!tanggal || !sessionId || !namaPeserta) { showToast('Pilih tanggal, sesi, dan peserta.', 'warn'); return; }
+  async function deleteAdminManualAttendance(row) {
+    if (!confirm('Hapus catatan hadir manual Admin ini? Nilai sesi peserta akan dihitung ulang sesuai data scan BARCODE (atau alfa jika belum scan).')) return;
     try {
-      const res = await authCall({ action: 'adminUnlockPresensiSession', tanggal, sessionId, namaPeserta });
+      const res = await authCall({ action: 'adminDeleteManualPresensi', row });
       showToast(res.message, res.status === 'ok' ? 'success' : 'error');
-      if (res.status === 'ok') await refreshPresensiControls(true);
+      if (res.status === 'ok') {
+        await refreshPresensiControls(true);
+        loadPublicOverview(true);
+      }
     } catch (err) { showToast(err.message, 'error'); }
   }
 
