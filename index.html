@@ -791,6 +791,7 @@
                 <div class="flex flex-wrap gap-1.5">
                   <button type="button" onclick="addPresensiSession()" class="btn-secondary px-3 py-2 rounded-xl text-xs font-bold">+ Tambah Presensi</button>
                   <button type="button" id="btn-sync-pres-cfg" onclick="syncPresensiFromSheets()" class="btn-secondary px-3 py-2 rounded-xl text-xs font-bold">Ambil dari Sheets</button>
+                  <button type="button" id="btn-rebuild-pres" onclick="rebuildPresensiSheets()" class="px-3 py-2 rounded-xl text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800">Buat Ulang Sheet Presensi</button>
                   <button type="button" id="btn-save-pres-cfg" onclick="savePresensiConfig()" class="btn-primary px-4 py-2 rounded-xl text-xs font-bold">Simpan &amp; Sinkronkan</button>
                 </div>
               </div>
@@ -2771,6 +2772,24 @@
       }
     } catch (err) { showToast(err.message, 'error'); }
     finally { if (btn) { btn.disabled = false; btn.textContent = 'Ambil dari Sheets'; } }
+  }
+
+  async function rebuildPresensiSheets() {
+    if (!confirm('Buat ulang struktur bersih sheet Presensi 21, 22, 23 Desember 2026 dari PRESENSI_CONFIG? Data scan di sheet BARCODE tetap aman dan rumus akan langsung terhitung ulang.')) return;
+    const btn = $('btn-rebuild-pres');
+    if (btn) { btn.disabled = true; btn.textContent = 'Membangun Sheet Baru...'; }
+    try {
+      const res = await authCall({ action: 'adminRebuildPresensiSheets' });
+      showToast(res.message || 'Sheet presensi dibuat ulang.', res.status === 'ok' ? 'success' : 'error');
+      if (res.status === 'ok') {
+        if (!adminState) adminState = {};
+        if (res.presensiConfig) adminState.presensiConfig = res.presensiConfig;
+        renderAdminPresensiConfig();
+        populateUnlockSessions();
+        loadPublicOverview(true);
+      }
+    } catch (err) { showToast(err.message, 'error'); }
+    finally { if (btn) { btn.disabled = false; btn.textContent = 'Buat Ulang Sheet Presensi'; } }
   }
 
   async function refreshPresensiControls(silent = false) {
