@@ -19,30 +19,53 @@
     .btn-primary { background: #047857; color: #FFFFFF; }
     .btn-secondary { background: var(--bg-subtle); border: 1px solid var(--border-main); color: var(--text-primary); }
     .text-mut { color: var(--text-muted); }
-    #qr-reader video { border-radius: 14px; width: 100% !important; object-fit: cover; }
+    #qr-reader { width: 100%; height: 100%; min-height: 58dvh; background: #000; position: relative; }
+    #qr-reader > div { border: none !important; }
+    #qr-reader video { width: 100% !important; height: 100% !important; min-height: 58dvh !important; max-height: 70dvh !important; object-fit: cover !important; border-radius: 14px; }
+    #qr-reader img[alt="Info icon"], #qr-reader__header_message { display: none !important; }
+    @keyframes popIn { 0% { opacity: 0; transform: translateY(-10px) scale(0.97); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+    .anim-pop { animation: popIn 0.16s ease-out forwards; }
   </style>
 </head>
-<body class="min-h-screen pb-8">
-  <header class="sticky top-0 z-30 card border-x-0 border-t-0 rounded-none">
-    <div class="max-w-xl mx-auto px-3 h-14 flex items-center justify-between gap-2">
+<body class="min-h-[100dvh] flex flex-col">
+  <!-- COMPACT HEADER -->
+  <header class="sticky top-0 z-30 card border-x-0 border-t-0 rounded-none shrink-0">
+    <div class="max-w-2xl mx-auto px-3 min-h-[52px] py-2 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2 min-w-0">
         <img id="sc-logo" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23047857'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='20' font-family='sans-serif' font-weight='bold'%3EQR%3C/text%3E%3C/svg%3E" class="w-8 h-8 rounded-lg object-cover border border-slate-200 dark:border-slate-700 shrink-0" />
         <div class="min-w-0">
           <div id="sc-brand-title" class="text-[10px] font-bold uppercase text-emerald-700 dark:text-emerald-400 truncate">Presensi 21–23 Des 2026</div>
-          <h1 class="text-sm font-extrabold truncate">Scanner Barcode &amp; Wajah</h1>
+          <h1 id="sc-header-sub" class="text-xs sm:text-sm font-extrabold truncate">Scanner Presensi</h1>
         </div>
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
+        <span id="sc-clock" class="hidden sm:inline font-mono text-[11px] font-bold text-amber-700 dark:text-amber-400 mr-1">--:--:--</span>
+        <button type="button" id="btn-back-chooser" onclick="openModeChooser()" class="hidden btn-secondary px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold">&larr; Mode</button>
         <button type="button" onclick="toggleTheme()" class="btn-secondary px-2.5 py-1.5 rounded-xl text-xs font-bold"><span id="theme-icon">☾</span></button>
-        <button type="button" id="btn-logout-sc" onclick="logoutScanner()" class="hidden px-2.5 py-1.5 rounded-xl text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200">Keluar</button>
-        <a href="index.html" class="btn-secondary px-3 py-1.5 rounded-xl text-xs font-bold">Dashboard</a>
+        <button type="button" id="btn-logout-sc" onclick="logoutScanner()" class="hidden px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200">Keluar</button>
+        <a href="index.html" id="btn-home-link" class="btn-secondary px-2.5 py-1.5 rounded-xl text-[11px] font-bold">Dashboard</a>
       </div>
     </div>
   </header>
 
-  <main class="max-w-xl mx-auto px-3 pt-4 space-y-3.5">
+  <!-- FLOATING INSTANT NOTIFICATION BANNER (SELALU MUNCUL LANGSUNG DI ATAS LAYAR) -->
+  <div id="scan-live-toast" class="hidden fixed top-14 left-2 right-2 z-50 max-w-2xl mx-auto">
+    <div id="scan-live-box" class="rounded-2xl px-4 py-3 shadow-2xl border-2 flex items-center justify-between gap-3 anim-pop">
+      <div class="min-w-0 flex-1">
+        <div id="scan-live-badge" class="text-[11px] font-extrabold uppercase tracking-wide">-</div>
+        <div id="scan-live-name" class="text-sm sm:text-base font-extrabold truncate mt-0.5">-</div>
+        <div id="scan-live-detail" class="text-[11px] font-semibold mt-0.5 leading-snug"></div>
+      </div>
+      <div class="flex flex-col items-end gap-1 shrink-0">
+        <span id="scan-live-time" class="font-mono text-xs font-extrabold">--:--:--</span>
+        <button type="button" onclick="hideLiveToast()" class="px-2 py-0.5 rounded-lg bg-black/10 text-[10px] font-bold">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="flex-1 w-full max-w-2xl mx-auto px-2.5 sm:px-4 py-2.5 flex flex-col gap-2.5">
     <!-- ACTIVATION -->
-    <section id="sc-login-box" class="card rounded-2xl p-5 space-y-4">
+    <section id="sc-login-box" class="card rounded-2xl p-5 space-y-4 my-auto">
       <div>
         <span class="text-[11px] font-extrabold uppercase text-emerald-700 dark:text-emerald-400">Aktivasi Smartphone (Maks 10 Akun)</span>
         <h2 class="text-lg font-extrabold mt-0.5">Masuk Akun Scanner Terdaftar</h2>
@@ -51,7 +74,7 @@
       <div class="space-y-3">
         <div>
           <label class="block text-xs font-bold mb-1">Username Scanner</label>
-          <input type="text" id="sc-username" placeholder="scanner01" class="inp w-full rounded-xl px-3.5 py-3 text-sm" />
+          <input type="text" id="sc-username" placeholder="kel1 / panitia1" class="inp w-full rounded-xl px-3.5 py-3 text-sm" />
         </div>
         <div>
           <label class="block text-xs font-bold mb-1">PIN / Password</label>
@@ -61,127 +84,186 @@
           </div>
         </div>
         <div class="text-[11px] text-mut">Device ID: <code id="sc-device-id-label"></code></div>
-        <button type="button" id="sc-activate-btn" onclick="activateScanner()" class="btn-primary w-full py-3 rounded-xl text-sm font-bold">Aktifkan &amp; Mulai Scan</button>
+        <button type="button" id="sc-activate-btn" onclick="activateScanner()" class="btn-primary w-full py-3.5 rounded-xl text-sm font-bold">Aktifkan &amp; Mulai Scan</button>
       </div>
     </section>
 
     <!-- WORKSPACE -->
-    <section id="sc-workspace" class="hidden space-y-3.5">
-      <div class="card rounded-2xl p-3.5 space-y-2.5">
-        <div class="flex items-center justify-between text-xs">
-          <span>Petugas: <strong id="sc-active-name" class="text-emerald-700 dark:text-emerald-400">-</strong></span>
-          <span id="sc-clock" class="font-mono font-bold text-amber-700 dark:text-amber-400">--:--:--</span>
+    <section id="sc-workspace" class="hidden flex-1 flex flex-col gap-2.5">
+      <!-- COMPACT SESSION STATUS STRIP (SELALU TERLIHAT) -->
+      <div class="card rounded-2xl p-2.5 sm:p-3 space-y-1.5 shrink-0">
+        <div class="flex items-center justify-between gap-2 text-[11px]">
+          <span class="truncate">Petugas: <strong id="sc-active-name" class="text-emerald-700 dark:text-emerald-400">-</strong></span>
+          <div class="flex items-center gap-2 shrink-0">
+            <span id="sc-clock-mobile" class="sm:hidden font-mono font-bold text-amber-700 dark:text-amber-400">--:--:--</span>
+            <span id="sc-queue-pill" class="hidden px-2 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-extrabold animate-pulse"></span>
+          </div>
         </div>
-        <div id="sc-active-session-banner" class="subcard rounded-xl px-3 py-2 text-xs">
+        <div id="sc-active-session-banner" class="subcard rounded-xl px-2.5 py-2 text-xs">
           <div class="font-bold text-mut">Memuat jadwal presensi...</div>
         </div>
-        <div class="grid grid-cols-3 gap-2 text-xs">
+        <div id="sc-test-mode-warn" class="hidden flex items-center justify-between gap-2 rounded-xl px-2.5 py-1.5 bg-rose-50 text-rose-800 border border-rose-200 text-[11px] font-bold">
+          <span id="sc-test-mode-warn-txt">Mode Uji Aktif</span>
+          <button type="button" onclick="resetDateAndTimeToLive()" class="px-2 py-0.5 rounded-lg bg-rose-700 text-white text-[10px] font-extrabold shrink-0">Kembali Live</button>
+        </div>
+      </div>
+
+      <!-- SCREEN 1: PILIH MODE SCAN TERLEBIH DAHULU -->
+      <div id="sc-mode-chooser" class="space-y-3">
+        <div class="card rounded-2xl p-4 space-y-3">
           <div>
-            <label class="block text-[11px] text-mut mb-0.5">Tanggal</label>
-            <select id="sc-target-date" onchange="saveScannerUi();updateActiveSessionBanner()" class="inp w-full rounded-xl px-2 py-2 font-bold text-[11px]">
-              <option value="AUTO">Otomatis</option>
-              <option value="2026-12-21">21 Des</option>
-              <option value="2026-12-22">22 Des</option>
-              <option value="2026-12-23">23 Des</option>
-            </select>
+            <div class="text-[11px] font-extrabold uppercase text-emerald-700 dark:text-emerald-400">Langkah 1 • Pilih Metode Presensi</div>
+            <h2 class="text-base sm:text-lg font-extrabold">Pilih Mode Scan Terlebih Dahulu</h2>
           </div>
-          <div>
-            <label class="block text-[11px] text-mut mb-0.5">Kamera</label>
-            <select id="sc-facing" onchange="saveScannerUi();restartActiveCamera()" class="inp w-full rounded-xl px-2 py-2 font-bold text-[11px]">
-              <option value="environment">Belakang</option>
-              <option value="user">Depan</option>
-            </select>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button type="button" onclick="startSelectedMode('barcode')" class="text-left rounded-2xl p-4 border-2 border-emerald-600 bg-emerald-50/70 dark:bg-emerald-950/35 hover:bg-emerald-100/70 transition flex items-center gap-3.5 active:scale-[0.99]">
+              <div class="w-12 h-12 rounded-2xl bg-emerald-700 text-white flex items-center justify-center font-extrabold text-sm shrink-0">QR</div>
+              <div class="min-w-0">
+                <div class="text-base font-extrabold text-emerald-900 dark:text-emerald-200">Scan Barcode / QR</div>
+                <div class="text-[11px] text-emerald-800/80 dark:text-emerald-300/80 mt-0.5">Tampilan kamera full layar • Kamera belakang otomatis</div>
+              </div>
+            </button>
+
+            <button type="button" onclick="startSelectedMode('face')" class="text-left rounded-2xl p-4 border-2 border-sky-600 bg-sky-50/70 dark:bg-sky-950/35 hover:bg-sky-100/70 transition flex items-center gap-3.5 active:scale-[0.99]">
+              <div class="w-12 h-12 rounded-2xl bg-sky-700 text-white flex items-center justify-center font-extrabold text-xs shrink-0">MUKA</div>
+              <div class="min-w-0">
+                <div class="text-base font-extrabold text-sky-900 dark:text-sky-200">Scan Muka / Wajah</div>
+                <div class="text-[11px] text-sky-800/80 dark:text-sky-300/80 mt-0.5">Layar penuh • Bisa pilih kamera depan atau belakang</div>
+              </div>
+            </button>
           </div>
-          <div>
-            <label class="block text-[11px] text-mut mb-0.5">Jam Uji (Opsional)</label>
-            <input type="text" id="sc-sim-time" oninput="updateActiveSessionBanner()" placeholder="Live WIB" class="inp w-full rounded-xl px-2 py-2 font-mono font-bold text-[11px]" />
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <button type="button" onclick="startSelectedMode('manual')" class="btn-secondary px-3.5 py-2 rounded-xl text-xs font-bold">Input Manual (Cari Nama)</button>
+            <button type="button" onclick="$('sc-chooser-settings').classList.toggle('hidden')" class="btn-secondary px-3.5 py-2 rounded-xl text-xs font-semibold">Pengaturan Uji Tanggal/Jam ▾</button>
+          </div>
+
+          <div id="sc-chooser-settings" class="hidden subcard rounded-xl p-3 grid grid-cols-2 gap-2 text-xs">
+            <div>
+              <label class="block text-[11px] text-mut mb-0.5">Tanggal Target</label>
+              <select id="sc-target-date" onchange="saveScannerUi();updateActiveSessionBanner()" class="inp w-full rounded-xl px-2.5 py-2 font-bold text-xs">
+                <option value="AUTO">Otomatis (Live)</option>
+                <option value="2026-12-21">21 Des 2026</option>
+                <option value="2026-12-22">22 Des 2026</option>
+                <option value="2026-12-23">23 Des 2026</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] text-mut mb-0.5">Jam Uji (Opsional)</label>
+              <input type="text" id="sc-sim-time" oninput="updateActiveSessionBanner()" placeholder="Kosong = Live WIB" class="inp w-full rounded-xl px-2.5 py-2 font-mono font-bold text-xs" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card rounded-2xl p-3.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold uppercase text-mut">Riwayat Scan Terbaru</h3>
+            <button type="button" onclick="bootstrapScannerData({light:true})" class="text-xs font-bold text-emerald-700 dark:text-emerald-400">Segarkan</button>
+          </div>
+          <div id="sc-recent-logs" class="space-y-1.5 text-xs max-h-60 overflow-y-auto"></div>
+        </div>
+      </div>
+
+      <!-- SCREEN 2A: FULL-SCREEN BARCODE SCANNER (KAMERA BELAKANG SAJA) -->
+      <div id="panel-barcode" class="hidden flex-1 flex flex-col gap-2">
+        <div class="card rounded-2xl p-2 flex-1 flex flex-col gap-2">
+          <div class="relative flex-1 rounded-xl overflow-hidden bg-black min-h-[58dvh] flex items-center justify-center">
+            <div id="qr-reader" class="w-full h-full"></div>
+            <div class="pointer-events-none absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2">
+              <span id="qr-status" class="px-2.5 py-1 rounded-lg bg-black/70 text-white text-[11px] font-bold truncate">Membuka kamera belakang...</span>
+              <span class="px-2 py-1 rounded-lg bg-emerald-700/90 text-white text-[10px] font-extrabold shrink-0">KAMERA BELAKANG</span>
+            </div>
+          </div>
+          <div class="flex items-center justify-between gap-2 text-xs px-0.5">
+            <button type="button" onclick="startQrCamera()" class="btn-secondary px-3 py-2 rounded-xl font-bold flex-1">Muat Ulang Kamera</button>
+            <button type="button" onclick="openUtilityModal('barcode')" class="btn-secondary px-3 py-2 rounded-xl font-bold flex-1">Riwayat &amp; Uji QR</button>
           </div>
         </div>
       </div>
 
-      <div class="card rounded-2xl p-1.5 grid grid-cols-3 gap-1 text-xs">
-        <button type="button" id="mode-btn-barcode" onclick="switchScanMode('barcode')" class="py-2.5 rounded-xl font-bold">Barcode</button>
-        <button type="button" id="mode-btn-face" onclick="switchScanMode('face')" class="py-2.5 rounded-xl font-semibold">Scan Muka</button>
-        <button type="button" id="mode-btn-manual" onclick="switchScanMode('manual')" class="py-2.5 rounded-xl font-semibold">Manual</button>
-      </div>
+      <!-- SCREEN 2B: FULL-SCREEN SCAN MUKA (BISA KAMERA DEPAN / BELAKANG) -->
+      <div id="panel-face" class="hidden flex-1 flex flex-col gap-2">
+        <div class="card rounded-2xl p-2 flex-1 flex flex-col gap-2">
+          <div class="relative flex-1 rounded-xl overflow-hidden bg-black min-h-[56dvh] flex items-center justify-center">
+            <video id="face-video" autoplay muted playsinline class="w-full h-full max-h-[68dvh] object-cover"></video>
+            <div class="pointer-events-none absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2">
+              <span id="face-status" class="px-2.5 py-1 rounded-lg bg-black/70 text-white text-[11px] font-bold truncate">Memuat model wajah...</span>
+              <span id="face-cam-badge" class="px-2 py-1 rounded-lg bg-sky-700/90 text-white text-[10px] font-extrabold shrink-0">DEPAN</span>
+            </div>
+            <div id="face-match-banner" class="hidden absolute bottom-2.5 left-2.5 right-2.5 bg-emerald-700 text-white rounded-xl p-2.5 text-xs font-bold flex items-center justify-between gap-2 shadow-lg">
+              <span id="face-match-name" class="truncate">-</span>
+              <button type="button" onclick="confirmMatchedFace()" class="px-3 py-1.5 rounded-lg bg-white text-emerald-800 font-extrabold shrink-0">Catat</button>
+            </div>
+          </div>
 
-      <div id="panel-barcode" class="card rounded-2xl p-3.5 space-y-2.5">
-        <div id="qr-reader" class="w-full overflow-hidden rounded-xl bg-black/80 min-h-[240px]"></div>
-        <div class="flex items-center justify-between gap-2 text-xs">
-          <span id="qr-status" class="text-mut">Arahkan kamera ke kartu QR peserta...</span>
-          <button type="button" onclick="startQrCamera()" class="btn-secondary px-3 py-1.5 rounded-xl font-bold shrink-0">Reset</button>
-        </div>
-        <div class="subcard rounded-xl p-2.5 space-y-2 text-xs">
-          <div class="font-bold text-sec">Mode Uji Coba QR / Barcode:</div>
-          <div class="flex flex-wrap gap-1.5">
-            <label class="btn-secondary px-3 py-1.5 rounded-lg font-bold cursor-pointer">
-              Scan Gambar QR
-              <input type="file" accept="image/*" class="hidden" onchange="scanQrFromFile(event)" />
+          <div class="grid grid-cols-3 gap-1.5 text-xs">
+            <button type="button" onclick="toggleFaceCameraFacing()" class="btn-primary px-2.5 py-2.5 rounded-xl font-bold truncate" id="btn-toggle-face-cam">Ganti Belakang</button>
+            <label class="btn-secondary px-2.5 py-2.5 rounded-xl font-bold flex items-center justify-center gap-1.5 cursor-pointer">
+              <input type="checkbox" id="face-auto-submit" checked class="accent-emerald-700" />
+              <span>Auto</span>
             </label>
-            <select id="qr-test-peserta" class="inp flex-1 min-w-[140px] rounded-lg px-2.5 py-1.5 font-semibold"></select>
-            <button type="button" onclick="runTestBarcodeScan()" class="btn-primary px-3 py-1.5 rounded-lg font-bold shrink-0">Tes Scan QR</button>
+            <button type="button" onclick="openUtilityModal('face')" class="btn-secondary px-2.5 py-2.5 rounded-xl font-bold truncate">Riwayat / Uji</button>
           </div>
         </div>
       </div>
 
-      <div id="panel-face" class="hidden card rounded-2xl p-3.5 space-y-2.5">
-        <div class="relative rounded-xl overflow-hidden bg-black/85 min-h-[260px] flex items-center justify-center">
-          <video id="face-video" autoplay muted playsinline class="w-full max-h-80 object-cover"></video>
-          <div id="face-match-banner" class="hidden absolute bottom-2 left-2 right-2 bg-emerald-700 text-white rounded-xl p-2.5 text-xs font-bold flex items-center justify-between gap-2">
-            <span id="face-match-name">-</span>
-            <button type="button" onclick="confirmMatchedFace()" class="px-3 py-1 rounded-lg bg-white text-emerald-800 font-extrabold shrink-0">Catat</button>
-          </div>
-        </div>
-        <div class="flex items-center justify-between gap-2 text-xs">
-          <span id="face-status" class="text-emerald-700 dark:text-emerald-400 font-bold">Siap memuat model...</span>
-          <label class="inline-flex items-center gap-1.5 shrink-0 font-semibold"><input type="checkbox" id="face-auto-submit" checked class="accent-emerald-700" /> Auto-catat</label>
-        </div>
-        <div class="subcard rounded-xl p-2.5 space-y-2 text-xs">
-          <div class="flex items-center justify-between gap-2">
-            <span class="font-bold text-sec">Mode Uji Coba Scan Muka:</span>
-            <span id="face-db-badge" class="text-[11px] font-bold text-mut">0 wajah</span>
-          </div>
-          <div class="flex flex-wrap gap-1.5">
-            <label class="btn-secondary px-3 py-1.5 rounded-lg font-bold cursor-pointer">
-              Uji dari Foto Wajah
-              <input type="file" accept="image/*" class="hidden" onchange="scanFaceFromFile(event)" />
-            </label>
-            <select id="face-test-peserta" class="inp flex-1 min-w-[140px] rounded-lg px-2.5 py-1.5 font-semibold"></select>
-            <button type="button" onclick="runTestFaceScan()" class="btn-primary px-3 py-1.5 rounded-lg font-bold shrink-0">Tes Scan Muka</button>
-          </div>
-        </div>
-      </div>
-
+      <!-- SCREEN 2C: MANUAL FALLBACK -->
       <div id="panel-manual" class="hidden card rounded-2xl p-3.5 space-y-2.5">
-        <input type="text" id="manual-search" oninput="renderManualList()" placeholder="Ketik nama peserta..." class="inp w-full rounded-xl px-3.5 py-2.5 text-xs" />
-        <div id="manual-list" class="space-y-1.5 max-h-72 overflow-y-auto"></div>
-      </div>
-
-      <div id="sc-sending-banner" class="hidden card rounded-2xl px-3.5 py-2.5 border-l-4 border-l-amber-500 text-xs font-bold flex items-center justify-between gap-2 bg-amber-50/90 text-amber-900 dark:bg-amber-950/60 dark:text-amber-200">
-        <span id="sc-sending-text" class="truncate">Mengirim presensi...</span>
-        <span id="sc-queue-badge" class="hidden px-2 py-0.5 rounded-full bg-amber-600 text-white text-[10px] font-extrabold shrink-0"></span>
-      </div>
-
-      <div id="last-scan-card" class="hidden card rounded-2xl p-3.5 border-l-4 border-l-emerald-700 flex items-center justify-between gap-2">
-        <div class="min-w-0">
-          <div class="text-[11px] font-extrabold" id="last-scan-meta">Tercatat</div>
-          <div class="text-sm font-extrabold truncate" id="last-scan-name">-</div>
-          <div class="text-[11px] font-medium mt-0.5" id="last-scan-detail"></div>
+        <div class="flex items-center justify-between gap-2">
+          <div class="text-xs font-extrabold uppercase text-mut">Absensi Manual Peserta</div>
+          <button type="button" onclick="openUtilityModal('manual')" class="text-xs font-bold text-emerald-700 dark:text-emerald-400">Riwayat Scan</button>
         </div>
-        <div class="text-xs font-mono font-bold shrink-0" id="last-scan-time">--:--:--</div>
-      </div>
-
-      <div class="card rounded-2xl p-3.5 space-y-2">
-        <div class="flex items-center justify-between">
-          <h3 class="text-xs font-extrabold uppercase text-sec">Riwayat Scan Terbaru</h3>
-          <button type="button" onclick="bootstrapScannerData()" class="text-xs font-bold text-emerald-700 dark:text-emerald-400">Segarkan</button>
-        </div>
-        <div id="sc-recent-logs" class="space-y-1.5 text-xs max-h-52 overflow-y-auto"></div>
+        <input type="text" id="manual-search" oninput="renderManualList()" placeholder="Ketik nama peserta..." class="inp w-full rounded-xl px-3.5 py-2.5 text-sm" />
+        <div id="manual-list" class="space-y-1.5 max-h-[60dvh] overflow-y-auto"></div>
       </div>
     </section>
   </main>
 
-  <div id="toast-box" class="hidden fixed bottom-4 left-3 right-3 z-50 px-4 py-3 rounded-2xl border-l-4 text-xs font-bold shadow-lg transition-colors"></div>
+  <!-- MODAL RIWAYAT & UJI COBA (TIDAK MENGGANGGU LAYAR KAMERA UTAMA) -->
+  <div id="sc-util-modal" onclick="closeUtilityModal()" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div onclick="event.stopPropagation()" class="card rounded-t-3xl sm:rounded-2xl p-4 w-full max-w-lg max-h-[85dvh] overflow-y-auto space-y-3.5">
+      <div class="flex items-center justify-between border-b pb-2.5" style="border-color:var(--border-main)">
+        <h3 class="text-sm font-extrabold">Riwayat Scan &amp; Uji Coba</h3>
+        <button type="button" onclick="closeUtilityModal()" class="btn-secondary px-3 py-1 rounded-xl text-xs font-bold">Tutup</button>
+      </div>
+
+      <div id="util-qr-box" class="subcard rounded-xl p-3 space-y-2 text-xs">
+        <div class="font-bold">Mode Uji Coba QR / Barcode:</div>
+        <div class="flex flex-wrap gap-1.5">
+          <label class="btn-secondary px-3 py-2 rounded-lg font-bold cursor-pointer">
+            Scan Gambar QR
+            <input type="file" accept="image/*" class="hidden" onchange="scanQrFromFile(event)" />
+          </label>
+          <select id="qr-test-peserta" class="inp flex-1 min-w-[140px] rounded-lg px-2.5 py-1.5 font-semibold"></select>
+          <button type="button" onclick="runTestBarcodeScan()" class="btn-primary px-3 py-2 rounded-lg font-bold shrink-0">Tes QR</button>
+        </div>
+      </div>
+
+      <div id="util-face-box" class="subcard rounded-xl p-3 space-y-2 text-xs">
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-bold">Mode Uji Coba Scan Muka:</span>
+          <span id="face-db-badge" class="text-[11px] font-bold text-mut">0 wajah</span>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          <label class="btn-secondary px-3 py-2 rounded-lg font-bold cursor-pointer">
+            Uji dari Foto Wajah
+            <input type="file" accept="image/*" class="hidden" onchange="scanFaceFromFile(event)" />
+          </label>
+          <select id="face-test-peserta" class="inp flex-1 min-w-[140px] rounded-lg px-2.5 py-1.5 font-semibold"></select>
+          <button type="button" onclick="runTestFaceScan()" class="btn-primary px-3 py-2 rounded-lg font-bold shrink-0">Tes Muka</button>
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold uppercase text-mut">Riwayat Scan Terbaru</span>
+          <button type="button" onclick="bootstrapScannerData({light:true})" class="text-xs font-bold text-emerald-700 dark:text-emerald-400">Segarkan</button>
+        </div>
+        <div id="sc-modal-logs" class="space-y-1.5 text-xs max-h-60 overflow-y-auto"></div>
+      </div>
+    </div>
+  </div>
 
   <script>
     const DEFAULT_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwNq63_UX7X_bXAkFyCWlKqHtBSfbLJn7SfCyckVU7wwVVgdiKKFsVcRdNrMchY94QUsg/exec';
@@ -189,34 +271,19 @@
     const DEVICE_ID_KEY = 'ba2026_scanner_device_id_v1';
     const SC_TOKEN_KEY = 'ba2026_scanner_token_v2';
     const SC_USER_KEY = 'ba2026_scanner_user_v2';
-    const SC_UI_KEY = 'ba2026_scanner_ui_v2';
+    const SC_UI_KEY = 'ba2026_scanner_ui_v3';
     const FACE_MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.14/model/';
 
-    let participants = [], presensiConfig = [], faceDescriptors = [], faceMatcher = null, currentMode = 'barcode';
+    let participants = [], presensiConfig = [], faceDescriptors = [], facesLoaded = false, faceMatcher = null;
+    let currentScreen = 'chooser'; // 'chooser' | 'barcode' | 'face' | 'manual'
+    let faceFacing = 'user'; // Kamera Scan Muka bisa 'user' (depan) atau 'environment' (belakang); Barcode selalu 'environment'
     let html5Qr = null, faceStream = null, faceLoopTimer = null, faceApiLoaded = false;
-    let lastMatchedCandidate = null, scanCooldown = {}, isSubmittingScan = false, scanQueue = [];
+    let lastMatchedCandidate = null, scanCooldown = {}, isSubmittingScan = false, scanQueue = [], recentLogsCache = [];
+    let audioCtx = null, liveToastTimer = null;
 
     function $(id) { return document.getElementById(id); }
     function esc(s) { return String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
-    function showToast(msg, type) {
-      const b = $('toast-box');
-      if (!b) return;
-      const t = type || (/gagal|error|salah|tolak|terkunci/i.test(String(msg)) ? 'error' : (/terlambat|tunggu|peringatan/i.test(String(msg)) ? 'warn' : (/sudah|jadwal/i.test(String(msg)) ? 'info' : 'success')));
-      b.className = 'fixed bottom-4 left-3 right-3 z-50 px-4 py-3 rounded-2xl border-l-4 text-xs font-bold shadow-lg';
-      if (t === 'error' || t === 'red') {
-        b.style.background = '#FEF2F2'; b.style.color = '#991B1B'; b.style.borderColor = '#DC2626';
-      } else if (t === 'warn' || t === 'yellow') {
-        b.style.background = '#FFFBEB'; b.style.color = '#92400E'; b.style.borderColor = '#D97706';
-      } else if (t === 'info' || t === 'blue') {
-        b.style.background = '#EFF6FF'; b.style.color = '#1E40AF'; b.style.borderColor = '#2563EB';
-      } else {
-        b.style.background = '#ECFDF5'; b.style.color = '#065F46'; b.style.borderColor = '#047857';
-      }
-      b.textContent = msg;
-      b.classList.remove('hidden');
-      clearTimeout(window._tS);
-      window._tS = setTimeout(() => b.classList.add('hidden'), 5000);
-    }
+
     function applyTheme(dark) { document.documentElement.classList.toggle('dark', dark); $('theme-icon').textContent = dark ? '☀' : '☾'; }
     function toggleTheme() { const d = !document.documentElement.classList.contains('dark'); applyTheme(d); localStorage.setItem(STORAGE_THEME_KEY, d ? 'dark' : 'light'); }
     function getDeviceId() {
@@ -225,11 +292,81 @@
       return id;
     }
     function getToken() { return localStorage.getItem(SC_TOKEN_KEY) || ''; }
+
     function saveScannerUi() {
-      try { localStorage.setItem(SC_UI_KEY, JSON.stringify({ mode: currentMode, date: $('sc-target-date').value, facing: $('sc-facing').value })); } catch (e) {}
+      try {
+        localStorage.setItem(SC_UI_KEY, JSON.stringify({
+          date: $('sc-target-date') ? $('sc-target-date').value : 'AUTO',
+          faceFacing: faceFacing
+        }));
+      } catch (e) {}
     }
 
-    async function apiCall(payload, timeoutMs = 25000) {
+    function unlockAudio() {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        if (!audioCtx || audioCtx.state === 'closed') audioCtx = new Ctx();
+        if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      } catch (e) {}
+    }
+
+    function playBeep(kind = 'ok') {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        if (!audioCtx || audioCtx.state === 'closed') audioCtx = new Ctx();
+        if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+        const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+        const cfg = {
+          tick: { freq: 740, dur: 55, gain: 0.08 },
+          ok: { freq: 940, dur: 140, gain: 0.16 },
+          warn: { freq: 560, dur: 220, gain: 0.16 },
+          info: { freq: 660, dur: 130, gain: 0.13 },
+          error: { freq: 240, dur: 320, gain: 0.18 }
+        }[kind] || { freq: 880, dur: 140, gain: 0.15 };
+        osc.frequency.value = cfg.freq;
+        g.gain.value = cfg.gain;
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start();
+        setTimeout(() => { try { osc.stop(); } catch (e) {} }, cfg.dur);
+      } catch (e) {}
+    }
+
+    function showLiveToast(theme, badge, name, detail, timeStr, autoHideMs = 4500) {
+      const wrap = $('scan-live-toast'), box = $('scan-live-box');
+      if (!wrap || !box) return;
+      const styles = {
+        pending: { bg: '#FFFBEB', fg: '#92400E', border: '#F59E0B' },
+        green: { bg: '#ECFDF5', fg: '#065F46', border: '#059669' },
+        yellow: { bg: '#FFFBEB', fg: '#92400E', border: '#D97706' },
+        blue: { bg: '#EFF6FF', fg: '#1E40AF', border: '#2563EB' },
+        red: { bg: '#FEF2F2', fg: '#991B1B', border: '#DC2626' }
+      }[theme || 'green'];
+      box.style.background = styles.bg;
+      box.style.color = styles.fg;
+      box.style.borderColor = styles.border;
+      $('scan-live-badge').textContent = badge || '';
+      $('scan-live-name').textContent = name || '-';
+      $('scan-live-detail').textContent = detail || '';
+      $('scan-live-time').textContent = timeStr || '--:--:--';
+      wrap.classList.remove('hidden');
+      clearTimeout(liveToastTimer);
+      if (autoHideMs > 0) {
+        liveToastTimer = setTimeout(() => wrap.classList.add('hidden'), autoHideMs);
+      }
+    }
+    function hideLiveToast() { clearTimeout(liveToastTimer); $('scan-live-toast').classList.add('hidden'); }
+
+    function showToast(msg, type) {
+      const t = type || (/gagal|error|salah|tolak|terkunci/i.test(String(msg)) ? 'red' : (/terlambat|tunggu|peringatan/i.test(String(msg)) ? 'yellow' : (/sudah|jadwal/i.test(String(msg)) ? 'blue' : 'green')));
+      const mapTheme = { error: 'red', warn: 'yellow', info: 'blue', success: 'green' };
+      const theme = mapTheme[t] || t || 'green';
+      const p = getWibParts();
+      showLiveToast(theme, theme === 'red' ? 'PERHATIAN' : (theme === 'yellow' ? 'INFO TERLAMBAT' : 'NOTIFIKASI'), msg, '', `${p.hh}:${p.min}:${p.sec}`, 4200);
+    }
+
+    async function apiCall(payload, timeoutMs = 20000) {
       const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
       const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
       try {
@@ -242,29 +379,17 @@
         const txt = await res.text();
         let json;
         try { json = JSON.parse(txt); }
-        catch (parseErr) { throw new Error('Server sibuk/lambat (respon bukan JSON). Silakan scan ulang.'); }
+        catch (parseErr) { throw new Error('Server sibuk/lambat. Silakan scan ulang.'); }
         if (json.status === 'unauthorized') { logoutScanner(true); throw new Error(json.message || 'Sesi berakhir.'); }
         return json;
       } catch (err) {
         if (err && err.name === 'AbortError') {
-          throw new Error('Koneksi timeout (>25 detik). Periksa sinyal internet dan scan ulang.');
+          throw new Error('Koneksi timeout (>20 detik). Cek internet dan scan ulang.');
         }
         throw err;
       } finally {
         if (timer) clearTimeout(timer);
       }
-    }
-
-    function playBeep(kind = 'ok') {
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator(), g = ctx.createGain();
-        const freq = kind === 'ok' ? 880 : (kind === 'warn' ? 560 : (kind === 'info' ? 660 : 240));
-        const dur = kind === 'error' ? 360 : (kind === 'warn' ? 220 : 140);
-        osc.frequency.value = freq; g.gain.value = 0.15;
-        osc.connect(g); g.connect(ctx.destination); osc.start();
-        setTimeout(() => { osc.stop(); ctx.close(); }, dur);
-      } catch (e) {}
     }
 
     function timeToSec(str) {
@@ -324,22 +449,36 @@
       return { tanggalStr, waktuStr, isSim };
     }
 
+    function resetDateAndTimeToLive() {
+      if ($('sc-target-date')) $('sc-target-date').value = 'AUTO';
+      if ($('sc-sim-time')) $('sc-sim-time').value = '';
+      saveScannerUi();
+      updateActiveSessionBanner();
+    }
+
     function updateActiveSessionBanner() {
       const banner = $('sc-active-session-banner');
       if (!banner) return;
-      if (!presensiConfig.length) {
-        banner.innerHTML = '<div class="font-bold text-mut">Belum ada aturan jadwal presensi.</div>';
-        return;
-      }
       const { tanggalStr, waktuStr, isSim } = getEffectiveScanDateTime();
       const selDate = $('sc-target-date') ? $('sc-target-date').value : 'AUTO';
-      const manualTag = (selDate !== 'AUTO' || isSim)
-        ? `<span class="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[10px] font-extrabold ml-1">MODE UJI: ${esc(tanggalStr)}${isSim ? ' ' + esc(waktuStr.slice(0,5)) : ''}</span>`
-        : '';
+      const warnBox = $('sc-test-mode-warn');
+      if (warnBox) {
+        if (selDate !== 'AUTO' || isSim) {
+          $('sc-test-mode-warn-txt').textContent = `Mode Uji Aktif: ${tanggalStr}${isSim ? ' • ' + waktuStr.slice(0, 5) : ''}`;
+          warnBox.classList.remove('hidden');
+        } else {
+          warnBox.classList.add('hidden');
+        }
+      }
+
+      if (!presensiConfig.length) {
+        banner.innerHTML = '<div class="font-bold text-mut">Memuat jadwal presensi...</div>';
+        return;
+      }
       const daySessions = presensiConfig.filter(s => s.tanggal === tanggalStr);
       if (!daySessions.length) {
-        banner.style.background = ''; banner.style.borderColor = '';
-        banner.innerHTML = `<div class="font-bold text-mut">Tanggal ${esc(tanggalStr)} bukan jadwal presensi.${manualTag} Pilih tanggal 21/22/23 Des untuk uji coba.</div>`;
+        banner.style.background = ''; banner.style.borderColor = ''; banner.style.color = '';
+        banner.innerHTML = `<div class="font-bold text-mut">Tanggal ${esc(tanggalStr)} bukan jadwal presensi. Buka Pengaturan Uji jika ingin tes tanggal 21/22/23 Des.</div>`;
         return;
       }
       const scanSec = timeToSec(waktuStr);
@@ -352,8 +491,8 @@
         if (scanSec >= sStart && scanSec <= sEnd) { active = cur; break; }
       }
       if (!active) {
-        banner.style.background = ''; banner.style.borderColor = '';
-        banner.innerHTML = `<div class="font-bold text-mut">Di luar jam sesi (${esc(tanggalStr)} ${esc(waktuStr.slice(0, 5))})${manualTag}. Sesi hari ini: ${esc(daySessions[0].jamMulai)} – ${esc(daySessions[daySessions.length - 1].batasTerlambat)}</div>`;
+        banner.style.background = ''; banner.style.borderColor = ''; banner.style.color = '';
+        banner.innerHTML = `<div class="font-bold text-mut">Di luar jam sesi (${esc(tanggalStr)} ${esc(waktuStr.slice(0, 5))}). Jadwal hari ini: ${esc(daySessions[0].jamMulai)} – ${esc(daySessions[daySessions.length - 1].batasTerlambat)}</div>`;
         return;
       }
       const isLate = scanSec > (timeToSec(active.batasTepat) + 59);
@@ -361,24 +500,23 @@
         banner.style.background = '#FFFBEB'; banner.style.color = '#92400E'; banner.style.borderColor = '#F59E0B';
         banner.innerHTML = `
           <div class="flex items-center justify-between gap-2">
-            <span class="font-extrabold">SESI AKTIF: ${esc(active.nama)}${manualTag}</span>
+            <span class="font-extrabold truncate">${esc(active.nama)}</span>
             <span class="px-2 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-extrabold shrink-0">TERLAMBAT (+${active.poinTerlambat})</span>
-          </div>
-          <div class="text-[11px] mt-0.5">Batas Tepat: ${esc(active.batasTepat)} • Batas Akhir: ${esc(active.batasTerlambat)} • Alpha: ${active.poinAbsent} poin</div>`;
+          </div>`;
       } else {
         banner.style.background = '#ECFDF5'; banner.style.color = '#065F46'; banner.style.borderColor = '#10B981';
         banner.innerHTML = `
           <div class="flex items-center justify-between gap-2">
-            <span class="font-extrabold">SESI AKTIF: ${esc(active.nama)}${manualTag}</span>
-            <span class="px-2 py-0.5 rounded-full bg-emerald-700 text-white text-[10px] font-extrabold shrink-0">TEPAT WAKTU (+${active.poinTepat})</span>
-          </div>
-          <div class="text-[11px] mt-0.5">Tepat Waktu s.d. ${esc(active.batasTepat)} • Telat (+${active.poinTerlambat}) s.d. ${esc(active.batasTerlambat)}</div>`;
+            <span class="font-extrabold truncate">${esc(active.nama)}</span>
+            <span class="px-2 py-0.5 rounded-full bg-emerald-700 text-white text-[10px] font-extrabold shrink-0">TEPAT (+${active.poinTepat})</span>
+          </div>`;
       }
     }
 
     async function activateScanner() {
+      unlockAudio();
       const username = $('sc-username').value.trim(), pin = $('sc-pin').value.trim(), deviceId = getDeviceId();
-      if (!username || !pin) { showToast('Masukkan Username dan PIN.'); return; }
+      if (!username || !pin) { showToast('Masukkan Username dan PIN.', 'red'); return; }
       const btn = $('sc-activate-btn'); btn.disabled = true; btn.textContent = 'Mengaktifkan...';
       try {
         const res = await apiCall({ action: 'scannerActivate', username, pin, deviceId });
@@ -386,8 +524,8 @@
           localStorage.setItem(SC_TOKEN_KEY, res.token);
           localStorage.setItem(SC_USER_KEY, JSON.stringify(res.scanner));
           enterWorkspace(res.scanner);
-        } else showToast(res.message || 'Aktivasi gagal.');
-      } catch (err) { showToast(err.message); }
+        } else showToast(res.message || 'Aktivasi gagal.', 'red');
+      } catch (err) { showToast(err.message, 'red'); }
       finally { btn.disabled = false; btn.textContent = 'Aktifkan & Mulai Scan'; }
     }
 
@@ -396,15 +534,14 @@
       $('sc-workspace').classList.remove('hidden');
       $('btn-logout-sc').classList.remove('hidden');
       $('sc-active-name').textContent = `${scUser.nama} (${scUser.username})`;
-      bootstrapScannerData();
-      let mode = 'barcode';
       try {
         const ui = JSON.parse(localStorage.getItem(SC_UI_KEY) || '{}');
-        if (ui.date) $('sc-target-date').value = ui.date;
-        if (ui.facing) $('sc-facing').value = ui.facing;
-        if (ui.mode) mode = ui.mode;
+        if (ui.date && $('sc-target-date')) $('sc-target-date').value = ui.date;
+        if (ui.faceFacing === 'environment' || ui.faceFacing === 'user') faceFacing = ui.faceFacing;
       } catch (e) {}
-      switchScanMode(mode);
+      updateFaceCamUiLabels();
+      openModeChooser();
+      bootstrapScannerData({ light: false, includeFaces: false });
     }
 
     function logoutScanner(silent = false) {
@@ -414,27 +551,93 @@
         fetch(DEFAULT_APPS_SCRIPT_URL, { method: 'POST', redirect: 'follow', body: JSON.stringify({ action: 'logout', token: tok }) }).catch(() => {});
       }
       localStorage.removeItem(SC_TOKEN_KEY); localStorage.removeItem(SC_USER_KEY);
-      $('sc-workspace').classList.add('hidden'); $('btn-logout-sc').classList.add('hidden'); $('sc-login-box').classList.remove('hidden');
-      if (!silent) showToast('Akun scanner keluar.', 'info');
+      $('sc-workspace').classList.add('hidden');
+      $('btn-logout-sc').classList.add('hidden');
+      $('btn-back-chooser').classList.add('hidden');
+      $('sc-login-box').classList.remove('hidden');
+      if (!silent) showToast('Akun scanner keluar.', 'blue');
     }
 
-    async function bootstrapScannerData(light = false) {
+    async function bootstrapScannerData(opts = {}) {
+      const light = Boolean(opts.light);
+      const includeFaces = Boolean(opts.includeFaces);
       try {
-        const res = await apiCall({ action: 'scannerBootstrap', token: getToken(), light });
-        if (res.status !== 'ok') { showToast(res.message, 'error'); return; }
-        if (!light) {
-          participants = res.participants || [];
-          faceDescriptors = res.faces || [];
+        const res = await apiCall({ action: 'scannerBootstrap', token: getToken(), light, includeFaces });
+        if (res.status !== 'ok') { showToast(res.message, 'red'); return; }
+        if (!light && Array.isArray(res.participants)) {
+          participants = res.participants;
           renderManualList();
         }
-        presensiConfig = res.presensiConfig || [];
-        renderRecentLogs(res.recentLogs || []);
+        if (includeFaces && Array.isArray(res.faces)) {
+          faceDescriptors = res.faces;
+          facesLoaded = true;
+          if (faceApiLoaded && faceDescriptors.length) buildFaceMatcher();
+        }
+        presensiConfig = res.presensiConfig || presensiConfig;
+        if (Array.isArray(res.recentLogs)) renderRecentLogs(res.recentLogs);
         populateScannerTestDropdowns();
         updateActiveSessionBanner();
-        if (!light && faceApiLoaded && faceDescriptors.length) buildFaceMatcher();
-        if (!light && currentMode === 'face' && !faceStream && faceDescriptors.length) startFaceCamera();
-      } catch (err) { showToast(err.message, 'error'); }
+      } catch (err) { showToast(err.message, 'red'); }
     }
+
+    async function openModeChooser() {
+      currentScreen = 'chooser';
+      await stopAllCameras();
+      $('sc-mode-chooser').classList.remove('hidden');
+      $('panel-barcode').classList.add('hidden');
+      $('panel-face').classList.add('hidden');
+      $('panel-manual').classList.add('hidden');
+      $('btn-back-chooser').classList.add('hidden');
+      $('btn-home-link').classList.remove('hidden');
+      $('sc-header-sub').textContent = 'Pilih Mode Presensi';
+    }
+
+    async function startSelectedMode(mode) {
+      unlockAudio();
+      currentScreen = mode;
+      await stopAllCameras();
+      $('sc-mode-chooser').classList.add('hidden');
+      $('panel-barcode').classList.toggle('hidden', mode !== 'barcode');
+      $('panel-face').classList.toggle('hidden', mode !== 'face');
+      $('panel-manual').classList.toggle('hidden', mode !== 'manual');
+      $('btn-back-chooser').classList.remove('hidden');
+      $('btn-home-link').classList.add('hidden');
+
+      if (mode === 'barcode') {
+        $('sc-header-sub').textContent = 'Scan Barcode (Kamera Belakang)';
+        startQrCamera();
+      } else if (mode === 'face') {
+        $('sc-header-sub').textContent = 'Scan Muka / Wajah';
+        updateFaceCamUiLabels();
+        startFaceCamera();
+      } else if (mode === 'manual') {
+        $('sc-header-sub').textContent = 'Absensi Manual';
+        renderManualList();
+      }
+    }
+
+    function updateFaceCamUiLabels() {
+      const isFront = faceFacing === 'user';
+      if ($('face-cam-badge')) $('face-cam-badge').textContent = isFront ? 'KAMERA DEPAN' : 'KAMERA BELAKANG';
+      if ($('btn-toggle-face-cam')) $('btn-toggle-face-cam').textContent = isFront ? 'Pakai Belakang' : 'Pakai Depan';
+      if ($('face-video')) $('face-video').style.transform = isFront ? 'scaleX(-1)' : 'none';
+    }
+
+    function toggleFaceCameraFacing() {
+      faceFacing = faceFacing === 'user' ? 'environment' : 'user';
+      saveScannerUi();
+      updateFaceCamUiLabels();
+      if (currentScreen === 'face') startFaceCamera();
+    }
+
+    function openUtilityModal(mode) {
+      $('util-qr-box').classList.toggle('hidden', mode !== 'barcode');
+      $('util-face-box').classList.toggle('hidden', mode !== 'face');
+      populateScannerTestDropdowns();
+      renderRecentLogs(recentLogsCache);
+      $('sc-util-modal').classList.remove('hidden');
+    }
+    function closeUtilityModal() { $('sc-util-modal').classList.add('hidden'); }
 
     function populateScannerTestDropdowns() {
       const opts = participants.map(p => `<option value="${esc(p.nama)}">${esc(p.nama)} (K${p.kelompok})</option>`).join('');
@@ -446,82 +649,17 @@
       if ($('face-test-peserta')) {
         const faceSet = new Set(faceDescriptors.map(f => f.nama));
         const prevF = $('face-test-peserta').value;
-        $('face-test-peserta').innerHTML = participants.map(p => `<option value="${esc(p.nama)}">${esc(p.nama)}${faceSet.has(p.nama) ? ' ✓' : ' (belum ekstrak)'}</option>`).join('');
+        $('face-test-peserta').innerHTML = participants.map(p => `<option value="${esc(p.nama)}">${esc(p.nama)}${faceSet.has(p.nama) ? ' ✓' : ''}</option>`).join('');
         if (prevF) $('face-test-peserta').value = prevF;
       }
       if ($('face-db-badge')) {
-        $('face-db-badge').textContent = faceDescriptors.length
-          ? `${faceDescriptors.length} wajah siap`
-          : '0 wajah (klik Proses Data Wajah di Admin)';
+        $('face-db-badge').textContent = faceDescriptors.length ? `${faceDescriptors.length} wajah siap` : 'Memuat / kosong';
       }
     }
 
-    async function scanQrFromFile(ev) {
-      const file = ev.target.files && ev.target.files[0];
-      if (!file) return;
-      try {
-        if (!html5Qr) html5Qr = new Html5Qrcode('qr-reader');
-        const wasScanning = html5Qr.isScanning;
-        if (wasScanning) { try { await html5Qr.stop(); } catch (e) {} }
-        const decoded = await html5Qr.scanFile(file, false);
-        if (wasScanning) startQrCamera();
-        const name = String(decoded || '').trim();
-        if (name) {
-          showToast('QR terbaca: ' + name, 'info');
-          await enqueueScan(name, 'BARCODE');
-        } else showToast('Gambar QR tidak berisi nama.', 'warn');
-      } catch (err) {
-        showToast('QR tidak terbaca pada gambar: ' + (err.message || err), 'error');
-        if (currentMode === 'barcode') startQrCamera();
-      } finally { ev.target.value = ''; }
-    }
-
-    function runTestBarcodeScan() {
-      const nama = $('qr-test-peserta')?.value || '';
-      if (!nama) { showToast('Pilih peserta untuk tes QR.', 'warn'); return; }
-      enqueueScan(nama, 'BARCODE');
-    }
-
-    async function scanFaceFromFile(ev) {
-      const file = ev.target.files && ev.target.files[0];
-      if (!file) return;
-      try {
-        await ensureFaceApiLoaded();
-        if (!faceMatcher) {
-          showToast('Database wajah masih kosong. Klik "Proses Data Wajah dari Drive" di Portal Admin dulu.', 'warn');
-          return;
-        }
-        $('face-status').textContent = 'Mencocokkan wajah dari foto...';
-        const dataUrl = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file); });
-        const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = dataUrl; });
-        const det = await faceapi.detectSingleFace(img, new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.35 })).withFaceLandmarks().withFaceDescriptor();
-        if (!det || !det.descriptor) {
-          $('face-status').textContent = 'Wajah tidak terdeteksi di foto tersebut.';
-          showToast('Wajah tidak terdeteksi di foto uji.', 'error');
-          return;
-        }
-        const best = faceMatcher.findBestMatch(det.descriptor);
-        if (!best || best.label === 'unknown') {
-          $('face-status').textContent = 'Wajah tidak cocok dengan data peserta mana pun.';
-          showToast('Wajah tidak dikenali di database peserta.', 'warn');
-          return;
-        }
-        const score = (1 - best.distance).toFixed(2);
-        $('face-status').textContent = `Cocok: ${best.label} (skor ${score})`;
-        await enqueueScan(best.label, 'SCAN_MUKA');
-      } catch (err) {
-        showToast('Gagal uji foto wajah: ' + (err.message || err), 'error');
-      } finally { ev.target.value = ''; }
-    }
-
-    function runTestFaceScan() {
-      const nama = $('face-test-peserta')?.value || '';
-      if (!nama) { showToast('Pilih peserta untuk tes Scan Muka.', 'warn'); return; }
-      enqueueScan(nama, 'SCAN_MUKA');
-    }
-
     function renderRecentLogs(logs) {
-      $('sc-recent-logs').innerHTML = logs.length ? logs.map(l => {
+      recentLogsCache = logs || [];
+      const html = recentLogsCache.length ? recentLogsCache.map(l => {
         const ket = String(l.statusKet || '');
         let badge = '';
         if (/TEPAT/i.test(ket)) badge = `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">TEPAT (+${l.poin})</span>`;
@@ -535,14 +673,16 @@
           <div class="font-mono text-[11px] font-bold text-amber-700 dark:text-amber-400 shrink-0">${esc(l.waktu)}</div>
         </div>`;
       }).join('') : '<p class="text-mut">Belum ada scan.</p>';
+      if ($('sc-recent-logs')) $('sc-recent-logs').innerHTML = html;
+      if ($('sc-modal-logs')) $('sc-modal-logs').innerHTML = html;
     }
 
     function renderManualList() {
-      const q = ($('manual-search').value || '').toLowerCase();
+      const q = ($('manual-search')?.value || '').toLowerCase();
       $('manual-list').innerHTML = participants.filter(p => p.nama.toLowerCase().includes(q)).map(p => `
         <div class="subcard rounded-xl px-3 py-2.5 flex items-center justify-between gap-2">
           <div class="min-w-0"><div class="text-xs font-bold truncate">${esc(p.nama)}</div><div class="text-[11px] text-mut">Kelompok ${p.kelompok}</div></div>
-          <button type="button" onclick="enqueueScan('${esc(p.nama)}','MANUAL')" class="btn-primary px-3 py-1.5 rounded-lg text-xs font-bold shrink-0">Hadir</button>
+          <button type="button" onclick="enqueueScan('${esc(p.nama)}','MANUAL')" class="btn-primary px-3.5 py-2 rounded-xl text-xs font-bold shrink-0">Hadir</button>
         </div>`).join('');
     }
 
@@ -552,64 +692,97 @@
       if (faceStream) { faceStream.getTracks().forEach(t => t.stop()); faceStream = null; }
     }
 
-    async function switchScanMode(mode) {
-      currentMode = mode; saveScannerUi(); await stopAllCameras();
-      ['barcode', 'face', 'manual'].forEach(m => {
-        $('panel-' + m).classList.toggle('hidden', m !== mode);
-        $('mode-btn-' + m).className = m === mode ? 'py-2.5 rounded-xl font-bold bg-emerald-700 text-white' : 'py-2.5 rounded-xl font-semibold text-mut';
-      });
-      if (mode === 'barcode') startQrCamera();
-      if (mode === 'face') startFaceCamera();
-    }
-    function restartActiveCamera() { if (currentMode === 'barcode') startQrCamera(); if (currentMode === 'face') startFaceCamera(); }
-
     async function startQrCamera() {
       await stopAllCameras();
-      $('qr-status').textContent = 'Membuka kamera...';
+      $('qr-status').textContent = 'Membuka kamera belakang...';
       try {
-        if (!html5Qr) html5Qr = new Html5Qrcode('qr-reader');
-        await html5Qr.start(
-          { facingMode: $('sc-facing').value || 'environment' },
-          { fps: 10, qrbox: { width: 220, height: 220 } },
-          (decoded) => {
-            const name = String(decoded || '').trim();
-            if (!name) return;
-            const now = Date.now();
-            if (scanCooldown[name] && (now - scanCooldown[name]) < 4500) return;
-            scanCooldown[name] = now;
-            enqueueScan(name, 'BARCODE');
-          }, () => {}
-        );
+        if (!html5Qr) {
+          html5Qr = new Html5Qrcode('qr-reader', {
+            verbose: false,
+            experimentalFeatures: { useBarCodeDetectorIfSupported: true }
+          });
+        }
+        const config = {
+          fps: 15,
+          qrbox: (vw, vh) => {
+            const side = Math.min(280, Math.max(180, Math.round(Math.min(vw, vh) * 0.72)));
+            return { width: side, height: side };
+          }
+        };
+        const onDecoded = (decoded) => {
+          const name = String(decoded || '').trim();
+          if (!name) return;
+          const now = Date.now();
+          if (scanCooldown[name] && (now - scanCooldown[name]) < 4500) return;
+          scanCooldown[name] = now;
+          enqueueScan(name, 'BARCODE');
+        };
+        try {
+          await html5Qr.start({ facingMode: { exact: 'environment' } }, config, onDecoded, () => {});
+        } catch (exactErr) {
+          await html5Qr.start({ facingMode: 'environment' }, config, onDecoded, () => {});
+        }
         $('qr-status').textContent = 'Kamera aktif. Arahkan ke QR peserta.';
-      } catch (err) { $('qr-status').textContent = 'Kamera gagal dibuka: ' + (err.message || err); }
+      } catch (err) {
+        $('qr-status').textContent = 'Kamera gagal dibuka: ' + (err.message || err);
+      }
     }
 
     async function ensureFaceApiLoaded() {
       if (faceApiLoaded) return;
-      $('face-status').textContent = 'Memuat model wajah...';
-      await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.14/dist/face-api.js'; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
-      await Promise.all([faceapi.nets.tinyFaceDetector.loadFromUri(FACE_MODEL_URL), faceapi.nets.faceLandmark68Net.loadFromUri(FACE_MODEL_URL), faceapi.nets.faceRecognitionNet.loadFromUri(FACE_MODEL_URL)]);
-      faceApiLoaded = true; buildFaceMatcher();
+      $('face-status').textContent = 'Memuat model AI wajah...';
+      await new Promise((res, rej) => {
+        const s = document.createElement('script');
+        s.src = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.14/dist/face-api.js';
+        s.onload = res; s.onerror = rej; document.head.appendChild(s);
+      });
+      await Promise.all([
+        faceapi.nets.tinyFaceDetector.loadFromUri(FACE_MODEL_URL),
+        faceapi.nets.faceLandmark68Net.loadFromUri(FACE_MODEL_URL),
+        faceapi.nets.faceRecognitionNet.loadFromUri(FACE_MODEL_URL)
+      ]);
+      faceApiLoaded = true;
+      buildFaceMatcher();
     }
+
     function buildFaceMatcher() {
       if (!faceDescriptors.length || !window.faceapi) { faceMatcher = null; return; }
-      faceMatcher = new faceapi.FaceMatcher(faceDescriptors.map(f => new faceapi.LabeledFaceDescriptors(f.nama, [new Float32Array(f.descriptor)])), 0.48);
+      faceMatcher = new faceapi.FaceMatcher(
+        faceDescriptors.map(f => new faceapi.LabeledFaceDescriptors(f.nama, [new Float32Array(f.descriptor)])),
+        0.48
+      );
     }
 
     async function startFaceCamera() {
-      await stopAllCameras(); $('face-match-banner').classList.add('hidden');
+      await stopAllCameras();
+      $('face-match-banner').classList.add('hidden');
       try {
-        await ensureFaceApiLoaded();
-        if (!faceMatcher) { $('face-status').textContent = 'Data wajah belum dibuat oleh Admin.'; return; }
-        faceStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: $('sc-facing').value || 'environment', width: { ideal: 640 } }, audio: false });
+        $('face-status').textContent = facesLoaded ? 'Membuka kamera...' : 'Mengunduh model & data wajah...';
+        await Promise.all([
+          ensureFaceApiLoaded(),
+          facesLoaded ? Promise.resolve() : bootstrapScannerData({ light: true, includeFaces: true })
+        ]);
+        if (currentScreen !== 'face') return;
+        buildFaceMatcher();
+        if (!faceMatcher) {
+          $('face-status').textContent = 'Data wajah belum dibuat oleh Admin.';
+          return;
+        }
+        faceStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: faceFacing, width: { ideal: 640 } },
+          audio: false
+        });
         $('face-video').srcObject = faceStream;
+        updateFaceCamUiLabels();
         $('face-status').textContent = `Aktif (${faceDescriptors.length} wajah). Arahkan wajah ke kamera...`;
         runFaceDetectLoop();
-      } catch (err) { $('face-status').textContent = 'Gagal buka kamera: ' + (err.message || err); }
+      } catch (err) {
+        $('face-status').textContent = 'Gagal buka kamera: ' + (err.message || err);
+      }
     }
 
     async function runFaceDetectLoop() {
-      if (currentMode !== 'face' || !faceStream) return;
+      if (currentScreen !== 'face' || !faceStream) return;
       const vid = $('face-video');
       if (vid.readyState >= 2 && faceMatcher && !isSubmittingScan) {
         try {
@@ -623,52 +796,93 @@
               if ($('face-auto-submit').checked) {
                 const now = Date.now();
                 if (!scanCooldown[best.label] || (now - scanCooldown[best.label]) > 6000) {
-                  scanCooldown[best.label] = now; await enqueueScan(best.label, 'SCAN_MUKA');
+                  scanCooldown[best.label] = now;
+                  await enqueueScan(best.label, 'SCAN_MUKA');
                 }
               }
             } else $('face-match-banner').classList.add('hidden');
           }
         } catch (e) {}
       }
-      faceLoopTimer = setTimeout(runFaceDetectLoop, 450);
+      faceLoopTimer = setTimeout(runFaceDetectLoop, 420);
     }
     function confirmMatchedFace() { if (lastMatchedCandidate) enqueueScan(lastMatchedCandidate, 'SCAN_MUKA'); }
 
-    function paintLastScanCard(theme, meta, name, detail, timeStr) {
-      const card = $('last-scan-card');
-      card.classList.remove('hidden');
-      const styles = {
-        green: { bg: '#ECFDF5', fg: '#065F46', border: '#047857' },
-        yellow: { bg: '#FFFBEB', fg: '#92400E', border: '#D97706' },
-        red: { bg: '#FEF2F2', fg: '#991B1B', border: '#DC2626' },
-        blue: { bg: '#EFF6FF', fg: '#1E40AF', border: '#2563EB' }
-      }[theme || 'green'];
-      card.style.background = styles.bg;
-      card.style.color = styles.fg;
-      card.style.borderColor = styles.border;
-      card.style.borderLeftColor = styles.border;
-      $('last-scan-meta').textContent = meta;
-      $('last-scan-name').textContent = name;
-      $('last-scan-detail').textContent = detail || '';
-      $('last-scan-time').textContent = timeStr || '--:--:--';
+    async function scanQrFromFile(ev) {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      try {
+        if (!html5Qr) html5Qr = new Html5Qrcode('qr-reader', { verbose: false });
+        const wasScanning = html5Qr.isScanning;
+        if (wasScanning) { try { await html5Qr.stop(); } catch (e) {} }
+        const decoded = await html5Qr.scanFile(file, false);
+        if (wasScanning && currentScreen === 'barcode') startQrCamera();
+        const name = String(decoded || '').trim();
+        if (name) {
+          closeUtilityModal();
+          await enqueueScan(name, 'BARCODE');
+        } else showToast('Gambar QR tidak berisi nama.', 'yellow');
+      } catch (err) {
+        showToast('QR tidak terbaca pada gambar: ' + (err.message || err), 'red');
+        if (currentScreen === 'barcode') startQrCamera();
+      } finally { ev.target.value = ''; }
     }
 
-    function updateSendingBanner(activeName) {
-      const box = $('sc-sending-banner');
-      if (!box) return;
+    function runTestBarcodeScan() {
+      const nama = $('qr-test-peserta')?.value || '';
+      if (!nama) { showToast('Pilih peserta untuk tes QR.', 'yellow'); return; }
+      closeUtilityModal();
+      enqueueScan(nama, 'BARCODE');
+    }
+
+    async function scanFaceFromFile(ev) {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      try {
+        await Promise.all([
+          ensureFaceApiLoaded(),
+          facesLoaded ? Promise.resolve() : bootstrapScannerData({ light: true, includeFaces: true })
+        ]);
+        buildFaceMatcher();
+        if (!faceMatcher) {
+          showToast('Database wajah kosong. Proses Data Wajah dulu di Portal Admin.', 'yellow');
+          return;
+        }
+        const dataUrl = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file); });
+        const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = dataUrl; });
+        const det = await faceapi.detectSingleFace(img, new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.35 })).withFaceLandmarks().withFaceDescriptor();
+        if (!det || !det.descriptor) {
+          showToast('Wajah tidak terdeteksi di foto uji.', 'red');
+          return;
+        }
+        const best = faceMatcher.findBestMatch(det.descriptor);
+        if (!best || best.label === 'unknown') {
+          showToast('Wajah tidak dikenali di database peserta.', 'yellow');
+          return;
+        }
+        closeUtilityModal();
+        await enqueueScan(best.label, 'SCAN_MUKA');
+      } catch (err) {
+        showToast('Gagal uji foto wajah: ' + (err.message || err), 'red');
+      } finally { ev.target.value = ''; }
+    }
+
+    function runTestFaceScan() {
+      const nama = $('face-test-peserta')?.value || '';
+      if (!nama) { showToast('Pilih peserta untuk tes Scan Muka.', 'yellow'); return; }
+      closeUtilityModal();
+      enqueueScan(nama, 'SCAN_MUKA');
+    }
+
+    function updateQueuePill(activeName) {
+      const pill = $('sc-queue-pill');
+      if (!pill) return;
       if (!activeName && !scanQueue.length) {
-        box.classList.add('hidden');
+        pill.classList.add('hidden');
         return;
       }
-      box.classList.remove('hidden');
-      $('sc-sending-text').textContent = activeName ? `Mengirim presensi: ${activeName}...` : 'Memproses antrean presensi...';
-      const qb = $('sc-queue-badge');
-      if (scanQueue.length > 0) {
-        qb.textContent = `Antrean: ${scanQueue.length}`;
-        qb.classList.remove('hidden');
-      } else {
-        qb.classList.add('hidden');
-      }
+      pill.textContent = scanQueue.length > 0 ? `Mengirim (${scanQueue.length + (activeName ? 1 : 0)})` : 'Mengirim...';
+      pill.classList.remove('hidden');
     }
 
     function enqueueScan(namaPeserta, mode) {
@@ -676,12 +890,17 @@
       if (!cleanName) return;
       if (scanQueue.some(q => q.namaPeserta === cleanName)) return;
       if (scanQueue.length >= 15) {
-        showToast('Antrean scan penuh, tunggu sebentar hingga pengiriman selesai.', 'warn');
+        showToast('Antrean scan penuh, tunggu sebentar.', 'yellow');
         return;
       }
       const { tanggalStr, waktuStr } = getEffectiveScanDateTime();
+      // Umpan balik 0ms segera setelah kamera membaca QR / Muka
+      playBeep('tick');
+      if (!isSubmittingScan) {
+        showLiveToast('pending', 'TERDETEKSI • MENGIRIM...', cleanName, `Mencatat presensi (${mode}) ke Google Sheets...`, waktuStr, 0);
+      }
       scanQueue.push({ namaPeserta: cleanName, mode, tanggalStr, waktuStr });
-      updateSendingBanner(isSubmittingScan ? null : cleanName);
+      updateQueuePill(isSubmittingScan ? null : cleanName);
       if (!isSubmittingScan) return processScanQueue();
     }
 
@@ -691,12 +910,13 @@
       try {
         while (scanQueue.length > 0) {
           const item = scanQueue.shift();
-          updateSendingBanner(item.namaPeserta);
+          updateQueuePill(item.namaPeserta);
+          showLiveToast('pending', 'MENGIRIM PRESENSI...', item.namaPeserta, `Sedang menyimpan (${item.mode})...`, item.waktuStr, 0);
           await submitScan(item.namaPeserta, item.mode, item.tanggalStr, item.waktuStr);
         }
       } finally {
         isSubmittingScan = false;
-        updateSendingBanner(null);
+        updateQueuePill(null);
       }
     }
 
@@ -712,60 +932,54 @@
           playBeep(isYellow ? 'warn' : 'ok');
           const sp = res.sheetProof;
           const proofTxt = sp
-            ? `Sheets (${sp.sheetName} • Kolom ${sp.cellCol || '-'}): ${sp.cellValue || '-'} | FINAL: Mat ${sp.finalMateri}, Ib ${sp.finalIbadah}, Total ${sp.finalTotal}`
-            : `Kelompok ${res.kelompok} • ${res.tanggal}`;
-          paintLastScanCard(
+            ? `${res.sessionNama || mode} • ${sp.sheetName} (Kol ${sp.cellCol || '-'}): ${sp.cellValue || '-'} | Mat: ${sp.presensiMateri}, Ib: ${sp.presensiIbadah}`
+            : `Kelompok ${res.kelompok} • ${res.sessionNama || mode}`;
+          showLiveToast(
             isYellow ? 'yellow' : 'green',
-            `${res.statusLabel || 'TERCATAT'} (+${res.poin} poin) • ${res.sessionNama || mode}`,
+            `${isYellow ? '⚠' : '✓'} ${res.statusLabel || 'TERCATAT'} (+${res.poin} POIN)`,
             res.nama,
             proofTxt,
-            res.waktu
+            res.waktu,
+            5000
           );
-          showToast(res.message, isYellow ? 'warn' : 'success');
-          if (Array.isArray(res.recentLogs)) renderRecentLogs(res.recentLogs);
-          else bootstrapScannerData(true);
+          if (res.logItem) {
+            renderRecentLogs([res.logItem].concat(recentLogsCache).slice(0, 20));
+          } else if (Array.isArray(res.recentLogs)) {
+            renderRecentLogs(res.recentLogs);
+          }
         } else if (res.status === 'already_present') {
           playBeep('info');
-          paintLastScanCard(
+          showLiveToast(
             'blue',
-            `SUDAH ABSEN • ${res.sessionNama || ''}`,
+            `ℹ SUDAH ABSEN • ${res.sessionNama || ''}`,
             res.nama || namaPeserta,
             'Double absen pada sesi yang sama ditolak otomatis.',
-            res.waktu || waktuStr
+            res.waktu || waktuStr,
+            4500
           );
-          showToast(res.message, 'info');
-        } else if (res.status === 'blocked_prev_absent') {
-          playBeep('error');
-          paintLastScanCard(
-            'red',
-            `TERKUNCI MERAH • ${res.sessionNama || ''}`,
-            res.nama || namaPeserta,
-            `Tidak absen pada ${res.prevSessionNama || 'sesi sebelumnya'}. Hubungi Panitia untuk buka sesi.`,
-            res.waktu || waktuStr
-          );
-          showToast(res.message, 'error');
         } else {
           playBeep(res.color === 'red' ? 'error' : 'warn');
-          paintLastScanCard(
+          showLiveToast(
             res.color === 'red' ? 'red' : 'blue',
             res.status === 'outside_schedule' ? 'DI LUAR JADWAL SESI' : 'GAGAL TERCATAT',
             res.nama || namaPeserta,
             res.message || 'Gagal mencatat presensi.',
-            res.waktu || waktuStr
+            res.waktu || waktuStr,
+            5000
           );
-          showToast(res.message || 'Gagal mencatat.', res.color === 'red' ? 'error' : (res.color === 'blue' ? 'info' : 'warn'));
         }
       } catch (err) {
         delete scanCooldown[namaPeserta];
         playBeep('error');
-        paintLastScanCard('red', 'KONEKSI TERGANGGU / GAGAL KIRIM', namaPeserta, err.message || 'Coba scan ulang.', waktuStr);
-        showToast(err.message, 'error');
+        showLiveToast('red', '✕ KONEKSI GAGAL / TIMEOUT', namaPeserta, err.message || 'Silakan scan ulang.', waktuStr, 5500);
       }
     }
 
     setInterval(() => {
       const p = getWibParts();
-      $('sc-clock').textContent = `${p.hh}:${p.min}:${p.sec} WIB`;
+      const t = `${p.hh}:${p.min}:${p.sec}`;
+      if ($('sc-clock')) $('sc-clock').textContent = t + ' WIB';
+      if ($('sc-clock-mobile')) $('sc-clock-mobile').textContent = t;
       updateActiveSessionBanner();
     }, 1000);
 
