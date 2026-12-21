@@ -157,6 +157,11 @@
         <div id="manual-list" class="space-y-1.5 max-h-72 overflow-y-auto"></div>
       </div>
 
+      <div id="sc-sending-banner" class="hidden card rounded-2xl px-3.5 py-2.5 border-l-4 border-l-amber-500 text-xs font-bold flex items-center justify-between gap-2 bg-amber-50/90 text-amber-900 dark:bg-amber-950/60 dark:text-amber-200">
+        <span id="sc-sending-text" class="truncate">Mengirim presensi...</span>
+        <span id="sc-queue-badge" class="hidden px-2 py-0.5 rounded-full bg-amber-600 text-white text-[10px] font-extrabold shrink-0"></span>
+      </div>
+
       <div id="last-scan-card" class="hidden card rounded-2xl p-3.5 border-l-4 border-l-emerald-700 flex items-center justify-between gap-2">
         <div class="min-w-0">
           <div class="text-[11px] font-extrabold" id="last-scan-meta">Tercatat</div>
@@ -189,7 +194,7 @@
 
     let participants = [], presensiConfig = [], faceDescriptors = [], faceMatcher = null, currentMode = 'barcode';
     let html5Qr = null, faceStream = null, faceLoopTimer = null, faceApiLoaded = false;
-    let lastMatchedCandidate = null, scanCooldown = {}, isSubmittingScan = false;
+    let lastMatchedCandidate = null, scanCooldown = {}, isSubmittingScan = false, scanQueue = [];
 
     function $(id) { return document.getElementById(id); }
     function esc(s) { return String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
@@ -224,11 +229,30 @@
       try { localStorage.setItem(SC_UI_KEY, JSON.stringify({ mode: currentMode, date: $('sc-target-date').value, facing: $('sc-facing').value })); } catch (e) {}
     }
 
-    async function apiCall(payload) {
-      const res = await fetch(DEFAULT_APPS_SCRIPT_URL, { method: 'POST', redirect: 'follow', body: JSON.stringify(payload) });
-      const json = JSON.parse(await res.text());
-      if (json.status === 'unauthorized') { logoutScanner(true); throw new Error(json.message || 'Sesi berakhir.'); }
-      return json;
+    async function apiCall(payload, timeoutMs = 25000) {
+      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+      try {
+        const res = await fetch(DEFAULT_APPS_SCRIPT_URL, {
+          method: 'POST',
+          redirect: 'follow',
+          body: JSON.stringify(payload),
+          signal: ctrl ? ctrl.signal : undefined
+        });
+        const txt = await res.text();
+        let json;
+        try { json = JSON.parse(txt); }
+        catch (parseErr) { throw new Error('Server sibuk/lambat (respon bukan JSON). Silakan scan ulang.'); }
+        if (json.status === 'unauthorized') { logoutScanner(true); throw new Error(json.message || 'Sesi berakhir.'); }
+        return json;
+      } catch (err) {
+        if (err && err.name === 'AbortError') {
+          throw new Error('Koneksi timeout (>25 detik). Periksa sinyal internet dan scan ulang.');
+        }
+        throw err;
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
     }
 
     function playBeep(kind = 'ok') {
@@ -249,17 +273,52 @@
       return parseInt(m[1], 10) * 3600 + parseInt(m[2], 10) * 60 + (m[3] ? parseInt(m[3], 10) : 0);
     }
 
+    function getWibParts() {
+      try {
+        const parts = new Intl.DateTimeFormat('en-US', {
+          timeZone: 'Asia/Jakarta',
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: false
+        }).formatToParts(new Date());
+        const map = {};
+        parts.forEach(pt => { map[pt.type] = pt.value; });
+        const hh = map.hour === '24' ? '00' : String(map.hour || '00').padStart(2, '0');
+        return {
+          yyyy: String(map.year || '2026'),
+          mm: String(map.month || '01').padStart(2, '0'),
+          dd: String(map.day || '01').padStart(2, '0'),
+          hh,
+          min: String(map.minute || '00').padStart(2, '0'),
+          sec: String(map.second || '00').padStart(2, '0')
+        };
+      } catch (e) {
+        const d = new Date();
+        return {
+          yyyy: String(d.getFullYear()),
+          mm: String(d.getMonth() + 1).padStart(2, '0'),
+          dd: String(d.getDate()).padStart(2, '0'),
+          hh: String(d.getHours()).padStart(2, '0'),
+          min: String(d.getMinutes()).padStart(2, '0'),
+          sec: String(d.getSeconds()).padStart(2, '0')
+        };
+      }
+    }
+
     function getEffectiveScanDateTime() {
-      const wib = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Jakarta' }));
-      const yyyy = wib.getFullYear(), mm = String(wib.getMonth() + 1).padStart(2, '0'), dd = String(wib.getDate()).padStart(2, '0');
-      const hh = String(wib.getHours()).padStart(2, '0'), min = String(wib.getMinutes()).padStart(2, '0'), sec = String(wib.getSeconds()).padStart(2, '0');
+      const p = getWibParts();
       const sel = $('sc-target-date') ? $('sc-target-date').value : 'AUTO';
-      const tanggalStr = sel === 'AUTO' ? `${yyyy}-${mm}-${dd}` : sel;
-      const simRaw = ($('sc-sim-time')?.value || '').trim();
-      let waktuStr = `${hh}:${min}:${sec}`;
+      const tanggalStr = sel === 'AUTO' ? `${p.yyyy}-${p.mm}-${p.dd}` : sel;
+      const simRaw = ($('sc-sim-time')?.value || '').trim().replace(/\./g, ':');
+      let waktuStr = `${p.hh}:${p.min}:${p.sec}`;
       let isSim = false;
-      if (/^\d{2}:\d{2}(:\d{2})?$/.test(simRaw)) {
-        waktuStr = simRaw.length === 5 ? simRaw + ':00' : simRaw;
+      if (/^\d{1,2}:\d{2}(:\d{2})?$/.test(simRaw)) {
+        const sp = simRaw.split(':');
+        waktuStr = `${sp[0].padStart(2, '0')}:${sp[1]}:${(sp[2] || '00').padStart(2, '0')}`;
         isSim = true;
       }
       return { tanggalStr, waktuStr, isSim };
@@ -273,10 +332,14 @@
         return;
       }
       const { tanggalStr, waktuStr, isSim } = getEffectiveScanDateTime();
+      const selDate = $('sc-target-date') ? $('sc-target-date').value : 'AUTO';
+      const manualTag = (selDate !== 'AUTO' || isSim)
+        ? `<span class="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[10px] font-extrabold ml-1">MODE UJI: ${esc(tanggalStr)}${isSim ? ' ' + esc(waktuStr.slice(0,5)) : ''}</span>`
+        : '';
       const daySessions = presensiConfig.filter(s => s.tanggal === tanggalStr);
       if (!daySessions.length) {
         banner.style.background = ''; banner.style.borderColor = '';
-        banner.innerHTML = `<div class="font-bold text-mut">Tanggal ${esc(tanggalStr)} bukan jadwal presensi. Pilih tanggal 21/22/23 Des untuk uji coba.</div>`;
+        banner.innerHTML = `<div class="font-bold text-mut">Tanggal ${esc(tanggalStr)} bukan jadwal presensi.${manualTag} Pilih tanggal 21/22/23 Des untuk uji coba.</div>`;
         return;
       }
       const scanSec = timeToSec(waktuStr);
@@ -290,7 +353,7 @@
       }
       if (!active) {
         banner.style.background = ''; banner.style.borderColor = '';
-        banner.innerHTML = `<div class="font-bold text-mut">Di luar jam sesi (${esc(tanggalStr)} ${esc(waktuStr.slice(0, 5))}${isSim ? ' UJI' : ''}). Sesi hari ini: ${esc(daySessions[0].jamMulai)} – ${esc(daySessions[daySessions.length - 1].batasTerlambat)}</div>`;
+        banner.innerHTML = `<div class="font-bold text-mut">Di luar jam sesi (${esc(tanggalStr)} ${esc(waktuStr.slice(0, 5))})${manualTag}. Sesi hari ini: ${esc(daySessions[0].jamMulai)} – ${esc(daySessions[daySessions.length - 1].batasTerlambat)}</div>`;
         return;
       }
       const isLate = scanSec > (timeToSec(active.batasTepat) + 59);
@@ -298,7 +361,7 @@
         banner.style.background = '#FFFBEB'; banner.style.color = '#92400E'; banner.style.borderColor = '#F59E0B';
         banner.innerHTML = `
           <div class="flex items-center justify-between gap-2">
-            <span class="font-extrabold">SESI AKTIF: ${esc(active.nama)}</span>
+            <span class="font-extrabold">SESI AKTIF: ${esc(active.nama)}${manualTag}</span>
             <span class="px-2 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-extrabold shrink-0">TERLAMBAT (+${active.poinTerlambat})</span>
           </div>
           <div class="text-[11px] mt-0.5">Batas Tepat: ${esc(active.batasTepat)} • Batas Akhir: ${esc(active.batasTerlambat)} • Alpha: ${active.poinAbsent} poin</div>`;
@@ -306,7 +369,7 @@
         banner.style.background = '#ECFDF5'; banner.style.color = '#065F46'; banner.style.borderColor = '#10B981';
         banner.innerHTML = `
           <div class="flex items-center justify-between gap-2">
-            <span class="font-extrabold">SESI AKTIF: ${esc(active.nama)}</span>
+            <span class="font-extrabold">SESI AKTIF: ${esc(active.nama)}${manualTag}</span>
             <span class="px-2 py-0.5 rounded-full bg-emerald-700 text-white text-[10px] font-extrabold shrink-0">TEPAT WAKTU (+${active.poinTepat})</span>
           </div>
           <div class="text-[11px] mt-0.5">Tepat Waktu s.d. ${esc(active.batasTepat)} • Telat (+${active.poinTerlambat}) s.d. ${esc(active.batasTerlambat)}</div>`;
@@ -355,17 +418,21 @@
       if (!silent) showToast('Akun scanner keluar.', 'info');
     }
 
-    async function bootstrapScannerData() {
+    async function bootstrapScannerData(light = false) {
       try {
-        const res = await apiCall({ action: 'scannerBootstrap', token: getToken() });
+        const res = await apiCall({ action: 'scannerBootstrap', token: getToken(), light });
         if (res.status !== 'ok') { showToast(res.message, 'error'); return; }
-        participants = res.participants || [];
+        if (!light) {
+          participants = res.participants || [];
+          faceDescriptors = res.faces || [];
+          renderManualList();
+        }
         presensiConfig = res.presensiConfig || [];
-        faceDescriptors = res.faces || [];
-        renderManualList(); renderRecentLogs(res.recentLogs || []);
+        renderRecentLogs(res.recentLogs || []);
         populateScannerTestDropdowns();
         updateActiveSessionBanner();
-        if (faceApiLoaded && faceDescriptors.length) buildFaceMatcher();
+        if (!light && faceApiLoaded && faceDescriptors.length) buildFaceMatcher();
+        if (!light && currentMode === 'face' && !faceStream && faceDescriptors.length) startFaceCamera();
       } catch (err) { showToast(err.message, 'error'); }
     }
 
@@ -401,7 +468,7 @@
         const name = String(decoded || '').trim();
         if (name) {
           showToast('QR terbaca: ' + name, 'info');
-          await submitScan(name, 'BARCODE');
+          await enqueueScan(name, 'BARCODE');
         } else showToast('Gambar QR tidak berisi nama.', 'warn');
       } catch (err) {
         showToast('QR tidak terbaca pada gambar: ' + (err.message || err), 'error');
@@ -412,7 +479,7 @@
     function runTestBarcodeScan() {
       const nama = $('qr-test-peserta')?.value || '';
       if (!nama) { showToast('Pilih peserta untuk tes QR.', 'warn'); return; }
-      submitScan(nama, 'BARCODE');
+      enqueueScan(nama, 'BARCODE');
     }
 
     async function scanFaceFromFile(ev) {
@@ -441,7 +508,7 @@
         }
         const score = (1 - best.distance).toFixed(2);
         $('face-status').textContent = `Cocok: ${best.label} (skor ${score})`;
-        await submitScan(best.label, 'SCAN_MUKA');
+        await enqueueScan(best.label, 'SCAN_MUKA');
       } catch (err) {
         showToast('Gagal uji foto wajah: ' + (err.message || err), 'error');
       } finally { ev.target.value = ''; }
@@ -450,7 +517,7 @@
     function runTestFaceScan() {
       const nama = $('face-test-peserta')?.value || '';
       if (!nama) { showToast('Pilih peserta untuk tes Scan Muka.', 'warn'); return; }
-      submitScan(nama, 'SCAN_MUKA');
+      enqueueScan(nama, 'SCAN_MUKA');
     }
 
     function renderRecentLogs(logs) {
@@ -475,7 +542,7 @@
       $('manual-list').innerHTML = participants.filter(p => p.nama.toLowerCase().includes(q)).map(p => `
         <div class="subcard rounded-xl px-3 py-2.5 flex items-center justify-between gap-2">
           <div class="min-w-0"><div class="text-xs font-bold truncate">${esc(p.nama)}</div><div class="text-[11px] text-mut">Kelompok ${p.kelompok}</div></div>
-          <button type="button" onclick="submitScan('${esc(p.nama)}','MANUAL')" class="btn-primary px-3 py-1.5 rounded-lg text-xs font-bold shrink-0">Hadir</button>
+          <button type="button" onclick="enqueueScan('${esc(p.nama)}','MANUAL')" class="btn-primary px-3 py-1.5 rounded-lg text-xs font-bold shrink-0">Hadir</button>
         </div>`).join('');
     }
 
@@ -506,10 +573,11 @@
           { fps: 10, qrbox: { width: 220, height: 220 } },
           (decoded) => {
             const name = String(decoded || '').trim();
-            if (!name || isSubmittingScan) return;
+            if (!name) return;
             const now = Date.now();
-            if (scanCooldown[name] && (now - scanCooldown[name]) < 4000) return;
-            scanCooldown[name] = now; submitScan(name, 'BARCODE');
+            if (scanCooldown[name] && (now - scanCooldown[name]) < 4500) return;
+            scanCooldown[name] = now;
+            enqueueScan(name, 'BARCODE');
           }, () => {}
         );
         $('qr-status').textContent = 'Kamera aktif. Arahkan ke QR peserta.';
@@ -555,7 +623,7 @@
               if ($('face-auto-submit').checked) {
                 const now = Date.now();
                 if (!scanCooldown[best.label] || (now - scanCooldown[best.label]) > 6000) {
-                  scanCooldown[best.label] = now; await submitScan(best.label, 'SCAN_MUKA');
+                  scanCooldown[best.label] = now; await enqueueScan(best.label, 'SCAN_MUKA');
                 }
               }
             } else $('face-match-banner').classList.add('hidden');
@@ -564,7 +632,7 @@
       }
       faceLoopTimer = setTimeout(runFaceDetectLoop, 450);
     }
-    function confirmMatchedFace() { if (lastMatchedCandidate) submitScan(lastMatchedCandidate, 'SCAN_MUKA'); }
+    function confirmMatchedFace() { if (lastMatchedCandidate) enqueueScan(lastMatchedCandidate, 'SCAN_MUKA'); }
 
     function paintLastScanCard(theme, meta, name, detail, timeStr) {
       const card = $('last-scan-card');
@@ -585,10 +653,57 @@
       $('last-scan-time').textContent = timeStr || '--:--:--';
     }
 
-    async function submitScan(namaPeserta, mode) {
+    function updateSendingBanner(activeName) {
+      const box = $('sc-sending-banner');
+      if (!box) return;
+      if (!activeName && !scanQueue.length) {
+        box.classList.add('hidden');
+        return;
+      }
+      box.classList.remove('hidden');
+      $('sc-sending-text').textContent = activeName ? `Mengirim presensi: ${activeName}...` : 'Memproses antrean presensi...';
+      const qb = $('sc-queue-badge');
+      if (scanQueue.length > 0) {
+        qb.textContent = `Antrean: ${scanQueue.length}`;
+        qb.classList.remove('hidden');
+      } else {
+        qb.classList.add('hidden');
+      }
+    }
+
+    function enqueueScan(namaPeserta, mode) {
+      const cleanName = String(namaPeserta || '').trim();
+      if (!cleanName) return;
+      if (scanQueue.some(q => q.namaPeserta === cleanName)) return;
+      if (scanQueue.length >= 15) {
+        showToast('Antrean scan penuh, tunggu sebentar hingga pengiriman selesai.', 'warn');
+        return;
+      }
+      const { tanggalStr, waktuStr } = getEffectiveScanDateTime();
+      scanQueue.push({ namaPeserta: cleanName, mode, tanggalStr, waktuStr });
+      updateSendingBanner(isSubmittingScan ? null : cleanName);
+      if (!isSubmittingScan) return processScanQueue();
+    }
+
+    async function processScanQueue() {
       if (isSubmittingScan) return;
       isSubmittingScan = true;
-      const { tanggalStr, waktuStr } = getEffectiveScanDateTime();
+      try {
+        while (scanQueue.length > 0) {
+          const item = scanQueue.shift();
+          updateSendingBanner(item.namaPeserta);
+          await submitScan(item.namaPeserta, item.mode, item.tanggalStr, item.waktuStr);
+        }
+      } finally {
+        isSubmittingScan = false;
+        updateSendingBanner(null);
+      }
+    }
+
+    async function submitScan(namaPeserta, mode, tanggalOverride, waktuOverride) {
+      const eff = getEffectiveScanDateTime();
+      const tanggalStr = tanggalOverride || eff.tanggalStr;
+      const waktuStr = waktuOverride || eff.waktuStr;
 
       try {
         const res = await apiCall({ action: 'recordAttendance', token: getToken(), namaPeserta, tanggalStr, waktuStr, mode });
@@ -607,7 +722,8 @@
             res.waktu
           );
           showToast(res.message, isYellow ? 'warn' : 'success');
-          bootstrapScannerData();
+          if (Array.isArray(res.recentLogs)) renderRecentLogs(res.recentLogs);
+          else bootstrapScannerData(true);
         } else if (res.status === 'already_present') {
           playBeep('info');
           paintLastScanCard(
@@ -629,16 +745,27 @@
           );
           showToast(res.message, 'error');
         } else {
-          playBeep('warn');
+          playBeep(res.color === 'red' ? 'error' : 'warn');
+          paintLastScanCard(
+            res.color === 'red' ? 'red' : 'blue',
+            res.status === 'outside_schedule' ? 'DI LUAR JADWAL SESI' : 'GAGAL TERCATAT',
+            res.nama || namaPeserta,
+            res.message || 'Gagal mencatat presensi.',
+            res.waktu || waktuStr
+          );
           showToast(res.message || 'Gagal mencatat.', res.color === 'red' ? 'error' : (res.color === 'blue' ? 'info' : 'warn'));
         }
-      } catch (err) { playBeep('error'); showToast(err.message, 'error'); }
-      finally { isSubmittingScan = false; }
+      } catch (err) {
+        delete scanCooldown[namaPeserta];
+        playBeep('error');
+        paintLastScanCard('red', 'KONEKSI TERGANGGU / GAGAL KIRIM', namaPeserta, err.message || 'Coba scan ulang.', waktuStr);
+        showToast(err.message, 'error');
+      }
     }
 
     setInterval(() => {
-      const wib = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Jakarta' }));
-      $('sc-clock').textContent = wib.toTimeString().slice(0, 8) + ' WIB';
+      const p = getWibParts();
+      $('sc-clock').textContent = `${p.hh}:${p.min}:${p.sec} WIB`;
       updateActiveSessionBanner();
     }, 1000);
 
