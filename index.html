@@ -317,6 +317,9 @@
         </div>
         <div id="rundown-content" class="space-y-2.5"></div>
       </div>
+
+      <!-- JADWAL IMAM & KULTUM (TERBUKA UNTUK SEMUA) -->
+      <div id="rundown-imam-kultum" class="card rounded-2xl p-4 sm:p-5 space-y-4"></div>
     </section>
 
     <!-- ==================== TAB 4: PORTAL LOGIN & WORKSPACE ==================== -->
@@ -381,14 +384,15 @@
           <div class="card rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <div class="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-400">Ruang Kerja Instruktur</div>
-              <h2 class="text-base font-extrabold">Indeks &amp; Skrining Kelompok</h2>
+              <h2 class="text-base font-extrabold">Indeks, Skrining &amp; Imam/Kultum</h2>
               <p id="ins-info-text" class="text-xs text-mut">Memuat data...</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <select id="ins-group-select" onchange="onInstructorGroupChange(this.value)" class="inp rounded-xl px-3 py-2 text-xs font-bold"></select>
-              <div class="flex rounded-xl p-1 subcard gap-1">
+              <div class="flex flex-wrap rounded-xl p-1 subcard gap-1">
                 <button type="button" id="ins-tab-indeks" onclick="switchInstrukturTab('indeks')" class="px-3 py-1.5 rounded-lg text-xs font-bold">Indeks</button>
                 <button type="button" id="ins-tab-skrining" onclick="switchInstrukturTab('skrining')" class="px-3 py-1.5 rounded-lg text-xs font-semibold">Skrining</button>
+                <button type="button" id="ins-tab-imam" onclick="switchInstrukturTab('imam')" class="px-3 py-1.5 rounded-lg text-xs font-semibold">Imam &amp; Kultum</button>
               </div>
             </div>
           </div>
@@ -484,6 +488,9 @@
               </div>
             </div>
           </div>
+
+          <!-- IMAM DAN KULTUM SUB-PANEL -->
+          <div id="ins-panel-imam" class="hidden space-y-4"></div>
         </div>
 
         <!-- ==================== WORKSPACE: PENILAI AKAD AMANAH ==================== -->
@@ -708,6 +715,7 @@
                 <p class="text-xs text-mut">Edit jadwal kegiatan 3 hari; perubahan langsung tampil ke seluruh peserta.</p>
               </div>
               <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="switchWorkspaceMode('instruktur');switchInstrukturTab('imam')" class="btn-secondary px-3 py-2 rounded-xl text-xs font-bold">Jadwal Imam &amp; Kultum</button>
                 <button type="button" onclick="addAdminRundownRow()" class="btn-secondary px-3 py-2 rounded-xl text-xs font-bold">+ Tambah Kegiatan</button>
                 <button type="button" id="btn-save-rundown" onclick="saveAdminRundown()" class="btn-primary px-4 py-2 rounded-xl text-xs font-bold">Simpan Rundown</button>
               </div>
@@ -1018,11 +1026,13 @@
   const STORAGE_UI_KEY = 'ba2026_ui_state_v2';
   const FACE_MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.14/model/';
 
-  let publicData = { dashboard: { aspects: [], totalTarget: {}, levels: [] }, final: [], rundown: [], instructors: [], cbtStatus: {} };
+  let publicData = { dashboard: { aspects: [], totalTarget: {}, levels: [] }, final: [], rundown: [], imamKultum: { imam: [], kultum: [] }, instructors: [], cbtStatus: {} };
   let rankedFinal = [];
   let currentUser = null;
   let adminState = null;
   let insState = null;
+  let imamKultumState = { imam: [], kultum: [] };
+  let ikDayFilter = 'ALL';
   let akadState = null;
   let profileNewPhotoBase64 = '';
   let accNewPhotoBase64 = '';
@@ -1197,6 +1207,7 @@
       const json = await apiCall({ action: 'publicOverview' });
       if (json.status === 'ok') {
         publicData = json;
+        if (json.imamKultum) imamKultumState = json.imamKultum;
         applyAppBranding(json.appConfig || { logoUrl: json.logoDataUrl });
         computeRankedFinal();
         renderDashboard();
@@ -1409,6 +1420,50 @@
             <div class="sm:col-span-6 font-bold whitespace-pre-line">${esc(it.kegiatan)}</div>
             <div class="sm:col-span-4 text-sec whitespace-pre-line">${esc(it.keterangan)}</div>
           </div>`).join('')}
+      </div>`;
+    renderPublicImamKultum();
+  }
+
+  function renderPublicImamKultum() {
+    const box = $('rundown-imam-kultum');
+    if (!box) return;
+    const ik = publicData.imamKultum || imamKultumState || { imam: [], kultum: [] };
+    const im = ik.imam || [];
+    const kt = ik.kultum || [];
+    box.innerHTML = `
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2.5" style="border-color:var(--border-main)">
+        <div>
+          <h2 class="text-base font-extrabold">Jadwal Imam Shalat &amp; Kultum</h2>
+          <p class="text-xs text-mut">Sinkron langsung dari sheet <code>IMAM DAN KULTUM</code></p>
+        </div>
+        <button type="button" onclick="loadPublicOverview(false)" class="btn-secondary px-3 py-1.5 rounded-xl text-xs font-bold">Segarkan</button>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="space-y-2">
+          <h3 class="text-xs font-extrabold uppercase text-emerald-700 dark:text-emerald-400">Jadwal Imam Shalat (${im.length})</h3>
+          ${im.length ? im.map((r, i) => `
+            <div class="subcard rounded-xl p-2.5 text-xs flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-extrabold">${i + 1}. ${esc(r.petugas)}</div>
+                <div class="text-[11px] text-mut mt-0.5">${esc(r.hariTanggal)} • ${esc(r.waktuShalat)}</div>
+              </div>
+              <span class="px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200 text-[10px] font-bold shrink-0">${esc(r.kelompok)}</span>
+            </div>`).join('') : '<p class="text-xs text-mut">Belum ada jadwal Imam.</p>'}
+        </div>
+        <div class="space-y-2">
+          <h3 class="text-xs font-extrabold uppercase text-amber-700 dark:text-amber-400">Jadwal Kultum (${kt.length})</h3>
+          ${kt.length ? kt.map((r, i) => `
+            <div class="subcard rounded-xl p-2.5 text-xs space-y-1">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="font-extrabold">${i + 1}. ${esc(r.petugas)}</div>
+                  <div class="text-[11px] text-mut">${esc(r.hariTanggal)} • ${esc(r.waktuShalat)}</div>
+                </div>
+                <span class="px-2 py-0.5 rounded-lg bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200 text-[10px] font-bold shrink-0">${esc(r.kelompok)}</span>
+              </div>
+              ${r.tema ? `<div class="text-[11px] font-semibold text-sec">Tema: ${esc(r.tema)}</div>` : ''}
+            </div>`).join('') : '<p class="text-xs text-mut">Belum ada jadwal Kultum.</p>'}
+        </div>
       </div>`;
   }
 
@@ -1659,6 +1714,11 @@
       renderIndeksSessionGrid();
       setSkriningFocus(ui.insSkriningFocus || 'BOTH', false);
       renderSkriningParticipantList();
+      if (res.imamKultum) {
+        imamKultumState = res.imamKultum;
+        publicData.imamKultum = res.imamKultum;
+      }
+      renderImamKultumEditor();
 
       const tab = ui.insTab || 'indeks';
       switchInstrukturTab(tab, false);
@@ -1674,9 +1734,12 @@
   function switchInstrukturTab(t, persist = true) {
     $('ins-panel-indeks').classList.toggle('hidden', t !== 'indeks');
     $('ins-panel-skrining').classList.toggle('hidden', t !== 'skrining');
+    if ($('ins-panel-imam')) $('ins-panel-imam').classList.toggle('hidden', t !== 'imam');
     $('ins-tab-indeks').className = t === 'indeks' ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-700 text-white' : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-sec';
     $('ins-tab-skrining').className = t === 'skrining' ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-700 text-white' : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-sec';
+    if ($('ins-tab-imam')) $('ins-tab-imam').className = t === 'imam' ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-700 text-white' : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-sec';
     if (persist) saveUiState({ insTab: t });
+    if (t === 'imam') renderImamKultumEditor();
   }
 
   function renderInstrukturSessionStepper() {
@@ -1949,6 +2012,270 @@
     } catch (err) { showToast(err.message, 'error'); }
   }
 
+
+  /* ---------- IMAM DAN KULTUM (INSTRUKTUR & ADMIN, SINKRON 2 ARAH KE SHEETS) ---------- */
+  const IK_DAYS = ['Senin, 21 Desember 2026', 'Selasa, 22 Desember 2026', 'Rabu, 23 Desember 2026'];
+  const IK_WAKTU = ['Tahajjud', 'Shubuh', 'Dzuhur', 'Ashar', 'Maghrib', "Isya'"];
+
+  async function refreshImamKultumFromSheet() {
+    try {
+      const res = await authCall({ action: 'getImamKultum' });
+      if (res.status === 'ok') {
+        imamKultumState = { imam: res.imam || [], kultum: res.kultum || [] };
+        publicData.imamKultum = imamKultumState;
+        renderImamKultumEditor();
+        renderPublicImamKultum();
+        showToast('Data terbaru berhasil ditarik dari sheet IMAM DAN KULTUM.', 'success');
+      } else {
+        showToast(res.message || 'Gagal memuat jadwal.', 'error');
+      }
+    } catch (err) { showToast(err.message, 'error'); }
+  }
+
+  function setIkDayFilter(d) {
+    ikDayFilter = d;
+    renderImamKultumEditor();
+  }
+
+  function renderImamKultumEditor() {
+    const box = $('ins-panel-imam');
+    if (!box) return;
+    const im = imamKultumState.imam || [];
+    const kt = imamKultumState.kultum || [];
+    const allDays = Array.from(new Set(IK_DAYS.concat(im.map(x => x.hariTanggal), kt.map(x => x.hariTanggal)).filter(Boolean)));
+    const matchDay = (r) => ikDayFilter === 'ALL' || String(r.hariTanggal || '').trim() === ikDayFilter;
+
+    box.innerHTML = `
+      <div class="card rounded-2xl p-4 space-y-3 border-l-4 border-l-emerald-700">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm sm:text-base font-extrabold">Pengaturan Jadwal Imam Shalat &amp; Kultum</h3>
+            <p class="text-xs text-mut">Setiap tambah, edit, atau hapus langsung tersimpan ke sheet <code>IMAM DAN KULTUM</code>. Edit dari Google Sheets juga dapat ditarik langsung.</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="refreshImamKultumFromSheet()" class="btn-secondary px-3 py-2 rounded-xl text-xs font-bold">Segarkan dari Sheets</button>
+            <button type="button" onclick="openImamKultumModal('imam', -1)" class="btn-primary px-3 py-2 rounded-xl text-xs font-bold">+ Tambah Imam</button>
+            <button type="button" onclick="openImamKultumModal('kultum', -1)" class="px-3 py-2 rounded-xl text-xs font-bold bg-amber-600 text-white">+ Tambah Kultum</button>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" onclick="setIkDayFilter('ALL')" class="${ikDayFilter === 'ALL' ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-700 text-white' : 'btn-secondary px-3 py-1.5 rounded-xl text-xs font-semibold'}">Semua Hari</button>
+          ${allDays.map(d => `<button type="button" onclick="setIkDayFilter('${esc(d)}')" class="${ikDayFilter === d ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-700 text-white' : 'btn-secondary px-3 py-1.5 rounded-xl text-xs font-semibold'}">${esc(d.split(',')[0])}</button>`).join('')}
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+        <div class="card rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-extrabold uppercase text-emerald-700 dark:text-emerald-400">1. Jadwal Imam Shalat (${im.filter(matchDay).length})</h4>
+            <button type="button" onclick="openImamKultumModal('imam', -1)" class="text-xs font-bold text-emerald-700 dark:text-emerald-400">+ Tambah</button>
+          </div>
+          <div class="space-y-2">
+            ${im.map((r, idx) => ({ r, idx })).filter(x => matchDay(x.r)).map(({ r, idx }) => `
+              <div class="subcard rounded-xl p-3 space-y-2 text-xs">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200 text-[10px] font-extrabold">${esc(r.waktuShalat)}</span>
+                      <span class="px-2 py-0.5 rounded-md card text-[10px] font-bold">${esc(r.kelompok)}</span>
+                    </div>
+                    <div class="font-extrabold text-sm mt-1">${idx + 1}. ${esc(r.petugas)}</div>
+                    <div class="text-[11px] text-mut">${esc(r.hariTanggal)}</div>
+                  </div>
+                </div>
+                <div class="flex items-center justify-end gap-1.5 pt-1 border-t" style="border-color:var(--border-main)">
+                  <button type="button" onclick="moveImamKultumRow('imam', ${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="btn-secondary px-2 py-1 rounded-lg text-[11px] font-bold disabled:opacity-40">&uarr;</button>
+                  <button type="button" onclick="moveImamKultumRow('imam', ${idx}, 1)" ${idx === im.length - 1 ? 'disabled' : ''} class="btn-secondary px-2 py-1 rounded-lg text-[11px] font-bold disabled:opacity-40">&darr;</button>
+                  <button type="button" onclick="openImamKultumModal('imam', ${idx})" class="btn-secondary px-2.5 py-1 rounded-lg text-[11px] font-bold">Edit</button>
+                  <button type="button" onclick="deleteImamKultumRow('imam', ${idx})" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-bold">Hapus</button>
+                </div>
+              </div>`).join('') || '<p class="text-xs text-mut">Belum ada jadwal Imam pada filter ini.</p>'}
+          </div>
+        </div>
+
+        <div class="card rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-extrabold uppercase text-amber-700 dark:text-amber-400">2. Jadwal Kultum (${kt.filter(matchDay).length})</h4>
+            <button type="button" onclick="openImamKultumModal('kultum', -1)" class="text-xs font-bold text-amber-700 dark:text-amber-400">+ Tambah</button>
+          </div>
+          <div class="space-y-2">
+            ${kt.map((r, idx) => ({ r, idx })).filter(x => matchDay(x.r)).map(({ r, idx }) => `
+              <div class="subcard rounded-xl p-3 space-y-2 text-xs">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200 text-[10px] font-extrabold">${esc(r.waktuShalat)}</span>
+                      <span class="px-2 py-0.5 rounded-md card text-[10px] font-bold">${esc(r.kelompok)}</span>
+                    </div>
+                    <div class="font-extrabold text-sm mt-1">${idx + 1}. ${esc(r.petugas)}</div>
+                    <div class="text-[11px] text-mut">${esc(r.hariTanggal)}</div>
+                    <div class="text-xs font-semibold text-sec mt-1">Tema: ${esc(r.tema || '-')}</div>
+                  </div>
+                </div>
+                <div class="flex items-center justify-end gap-1.5 pt-1 border-t" style="border-color:var(--border-main)">
+                  <button type="button" onclick="moveImamKultumRow('kultum', ${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="btn-secondary px-2 py-1 rounded-lg text-[11px] font-bold disabled:opacity-40">&uarr;</button>
+                  <button type="button" onclick="moveImamKultumRow('kultum', ${idx}, 1)" ${idx === kt.length - 1 ? 'disabled' : ''} class="btn-secondary px-2 py-1 rounded-lg text-[11px] font-bold disabled:opacity-40">&darr;</button>
+                  <button type="button" onclick="openImamKultumModal('kultum', ${idx})" class="btn-secondary px-2.5 py-1 rounded-lg text-[11px] font-bold">Edit</button>
+                  <button type="button" onclick="deleteImamKultumRow('kultum', ${idx})" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-bold">Hapus</button>
+                </div>
+              </div>`).join('') || '<p class="text-xs text-mut">Belum ada jadwal Kultum pada filter ini.</p>'}
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function openImamKultumModal(section, idx) {
+    const isEdit = idx >= 0;
+    const arr = section === 'imam' ? (imamKultumState.imam || []) : (imamKultumState.kultum || []);
+    const existing = isEdit ? arr[idx] : null;
+
+    const defDay = existing ? existing.hariTanggal : (ikDayFilter !== 'ALL' ? ikDayFilter : IK_DAYS[0]);
+    const isCustomDay = defDay && !IK_DAYS.includes(defDay);
+    const defWaktu = existing ? existing.waktuShalat : 'Dzuhur';
+    const isCustomWaktu = defWaktu && !IK_WAKTU.includes(defWaktu);
+    const defKel = existing ? existing.kelompok : ('Kelompok ' + ((insState && insState.activeGroup) || 1));
+    const defPetugas = existing ? existing.petugas : '';
+    const defTema = existing ? (existing.tema || '') : '';
+
+    openModal(
+      `${isEdit ? 'Edit' : 'Tambah'} Jadwal ${section === 'imam' ? 'Imam Shalat' : 'Kultum'}`,
+      `<div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-bold mb-1">Hari / Tanggal</label>
+          <select id="ik-day-sel" onchange="toggleIkCustomInput('ik-day-sel','ik-day-custom')" class="inp w-full rounded-xl px-3 py-2.5 font-semibold">
+            ${IK_DAYS.map(d => `<option value="${esc(d)}" ${defDay === d ? 'selected' : ''}>${esc(d)}</option>`).join('')}
+            <option value="__CUSTOM__" ${isCustomDay ? 'selected' : ''}>Lainnya (Tulis Sendiri)...</option>
+          </select>
+          <input type="text" id="ik-day-custom" value="${esc(isCustomDay ? defDay : '')}" placeholder="Contoh: Kamis, 24 Desember 2026" class="${isCustomDay ? '' : 'hidden'} inp w-full rounded-xl px-3 py-2 mt-1.5" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold mb-1">Waktu Shalat</label>
+            <select id="ik-waktu-sel" onchange="toggleIkCustomInput('ik-waktu-sel','ik-waktu-custom')" class="inp w-full rounded-xl px-3 py-2.5 font-semibold">
+              ${IK_WAKTU.map(w => `<option value="${esc(w)}" ${defWaktu === w ? 'selected' : ''}>${esc(w)}</option>`).join('')}
+              <option value="__CUSTOM__" ${isCustomWaktu ? 'selected' : ''}>Lainnya...</option>
+            </select>
+            <input type="text" id="ik-waktu-custom" value="${esc(isCustomWaktu ? defWaktu : '')}" placeholder="Contoh: Dhuha" class="${isCustomWaktu ? '' : 'hidden'} inp w-full rounded-xl px-3 py-2 mt-1.5" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Kelompok</label>
+            <select id="ik-kel-sel" onchange="updateIkParticipantDropdown()" class="inp w-full rounded-xl px-3 py-2.5 font-semibold">
+              ${[1,2,3,4,5,6].map(g => `<option value="Kelompok ${g}" ${defKel === ('Kelompok ' + g) ? 'selected' : ''}>Kelompok ${g}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold mb-1">${section === 'imam' ? 'Nama Imam (Pilih dari Kelompok atau Tulis)' : 'Penceramah / Perwakilan (Pilih atau Tulis)'}</label>
+          <select id="ik-petugas-pick" onchange="onIkParticipantPick()" class="inp w-full rounded-xl px-3 py-2.5 font-semibold mb-1.5"></select>
+          <input type="text" id="ik-petugas-input" value="${esc(defPetugas)}" placeholder="Ketik nama peserta..." class="inp w-full rounded-xl px-3 py-2.5 font-bold" />
+        </div>
+        ${section === 'kultum' ? `
+        <div>
+          <label class="block font-bold mb-1">Tema Kultum</label>
+          <textarea id="ik-tema-input" rows="2" placeholder="Tuliskan tema kultum..." class="inp w-full rounded-xl px-3 py-2">${esc(defTema)}</textarea>
+        </div>` : ''}
+      </div>`,
+      `<button type="button" onclick="closeModal()" class="btn-secondary px-4 py-2 rounded-xl text-xs font-bold">Batal</button>
+       <button type="button" id="btn-save-ik-modal" onclick="submitImamKultumForm('${section}', ${idx})" class="btn-primary px-5 py-2 rounded-xl text-xs font-bold">Simpan ke Sheets</button>`
+    );
+    updateIkParticipantDropdown(defPetugas);
+  }
+
+  function toggleIkCustomInput(selId, inpId) {
+    const isC = $(selId)?.value === '__CUSTOM__';
+    if ($(inpId)) $(inpId).classList.toggle('hidden', !isC);
+  }
+
+  function updateIkParticipantDropdown(selectedName = '') {
+    const kelTxt = $('ik-kel-sel')?.value || '';
+    const m = kelTxt.match(/(\d+)/);
+    const kelNum = m ? Number(m[1]) : 0;
+    const allParts = (publicData.final && publicData.final.length)
+      ? publicData.final
+      : ((insState && insState.indeksParticipants) || []).map(p => ({ nama: p.nama, kelompok: insState.activeGroup }));
+    const filtered = allParts.filter(p => !kelNum || Number(p.kelompok) === kelNum);
+    const sel = $('ik-petugas-pick');
+    if (!sel) return;
+    sel.innerHTML = `<option value="">-- Pilih Peserta ${esc(kelTxt)} (Opsional) --</option>` +
+      filtered.map(p => `<option value="${esc(p.nama)}" ${selectedName === p.nama ? 'selected' : ''}>${esc(p.nama)}</option>`).join('');
+  }
+
+  function onIkParticipantPick() {
+    const v = $('ik-petugas-pick')?.value || '';
+    if (v && $('ik-petugas-input')) $('ik-petugas-input').value = v;
+  }
+
+  async function submitImamKultumForm(section, idx) {
+    const daySel = $('ik-day-sel')?.value;
+    const hariTanggal = daySel === '__CUSTOM__' ? ($('ik-day-custom')?.value || '').trim() : daySel;
+    const wSel = $('ik-waktu-sel')?.value;
+    const waktuShalat = wSel === '__CUSTOM__' ? ($('ik-waktu-custom')?.value || '').trim() : wSel;
+    const kelompok = $('ik-kel-sel')?.value || '';
+    const petugas = ($('ik-petugas-input')?.value || '').trim();
+    const tema = section === 'kultum' ? ($('ik-tema-input')?.value || '').trim() : '';
+
+    if (!hariTanggal || !waktuShalat || !kelompok || !petugas) {
+      showToast('Hari/Tanggal, Waktu Shalat, Kelompok, dan Petugas wajib diisi.', 'warn');
+      return;
+    }
+    if (section === 'kultum' && !tema) {
+      showToast('Tema Kultum wajib diisi.', 'warn');
+      return;
+    }
+
+    const btn = $('btn-save-ik-modal');
+    if (btn) { btn.disabled = true; btn.textContent = 'Menyimpan...'; }
+    try {
+      const res = await authCall({
+        action: 'saveImamKultum',
+        section,
+        op: idx >= 0 ? 'update' : 'add',
+        index: idx,
+        item: { hariTanggal, waktuShalat, kelompok, petugas, tema }
+      });
+      showToast(res.message || 'Tersimpan.', res.status === 'ok' ? 'success' : 'error');
+      if (res.status === 'ok') {
+        imamKultumState = { imam: res.imam || [], kultum: res.kultum || [] };
+        publicData.imamKultum = imamKultumState;
+        closeModal();
+        renderImamKultumEditor();
+        renderPublicImamKultum();
+      }
+    } catch (err) { showToast(err.message, 'error'); }
+    finally { if (btn) { btn.disabled = false; btn.textContent = 'Simpan ke Sheets'; } }
+  }
+
+  async function deleteImamKultumRow(section, idx) {
+    const arr = section === 'imam' ? (imamKultumState.imam || []) : (imamKultumState.kultum || []);
+    const row = arr[idx];
+    if (!row) return;
+    if (!confirm(`Hapus jadwal ${section === 'imam' ? 'Imam' : 'Kultum'}: ${row.petugas} (${row.hariTanggal} • ${row.waktuShalat})?`)) return;
+    try {
+      const res = await authCall({ action: 'saveImamKultum', section, op: 'delete', index: idx });
+      showToast(res.message || 'Dihapus.', res.status === 'ok' ? 'success' : 'error');
+      if (res.status === 'ok') {
+        imamKultumState = { imam: res.imam || [], kultum: res.kultum || [] };
+        publicData.imamKultum = imamKultumState;
+        renderImamKultumEditor();
+        renderPublicImamKultum();
+      }
+    } catch (err) { showToast(err.message, 'error'); }
+  }
+
+  async function moveImamKultumRow(section, idx, dir) {
+    try {
+      const res = await authCall({ action: 'saveImamKultum', section, op: 'move', index: idx, dir });
+      if (res.status === 'ok') {
+        imamKultumState = { imam: res.imam || [], kultum: res.kultum || [] };
+        publicData.imamKultum = imamKultumState;
+        renderImamKultumEditor();
+        renderPublicImamKultum();
+      } else {
+        showToast(res.message || 'Gagal memindah urutan.', 'error');
+      }
+    } catch (err) { showToast(err.message, 'error'); }
+  }
+
   /* ---------- WORKSPACE: PENILAI AKAD AMANAH ---------- */
   async function loadAkadWorkspace() {
     try {
@@ -2080,6 +2407,7 @@
       renderAdminBarcodeLogs();
     } catch (err) { showToast(err.message, 'error'); }
   }
+
 
   function switchAdminTab(t, persist = true) {
     ['akun', 'peserta', 'akad', 'cbt', 'rundown', 'scanner'].forEach(k => {
@@ -3068,6 +3396,7 @@
     } catch (err) { showToast(err.message, 'error'); }
   }
 
+
   async function testFaceRecognitionPhoto(ev) {
     const file = ev.target.files && ev.target.files[0];
     if (!file) return;
@@ -3187,6 +3516,7 @@
     } catch (err) { showToast(err.message, 'error'); }
   }
 
+
   function renderAdminBarcodeLogs() {
     const logs = (adminState && adminState.recentBarcodes) || [];
     $('adm-barcode-log-box').innerHTML = logs.length ? logs.map((l, idx) => {
@@ -3233,6 +3563,7 @@
     } catch (err) { showToast(err.message, 'error'); }
   }
 
+
   function openClearPresensiModal() {
     openModal(
       'Hapus Log & Rekap Presensi',
@@ -3265,6 +3596,7 @@
       }
     } catch (err) { showToast(err.message, 'error'); }
   }
+
 
   async function loadPresensiRecap(tgl) {
     const res = await authCall({ action: 'adminGetPresensiRecap', tanggal: tgl });
