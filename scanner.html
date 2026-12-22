@@ -102,6 +102,12 @@
         <div id="sc-active-session-banner" class="subcard rounded-xl px-2.5 py-2 text-xs">
           <div class="font-bold text-mut">Memuat jadwal presensi...</div>
         </div>
+        <div class="grid grid-cols-3 gap-1 text-[11px]" id="sc-status-mode-bar">
+          <button type="button" onclick="setScanStatusType('')" id="st-btn-normal" class="py-1.5 rounded-xl font-extrabold bg-emerald-700 text-white">Hadir Normal</button>
+          <button type="button" onclick="setScanStatusType('SAKIT')" id="st-btn-sakit" class="py-1.5 rounded-xl font-bold btn-secondary">Sakit (0 Poin)</button>
+          <button type="button" onclick="setScanStatusType('IZIN')" id="st-btn-izin" class="py-1.5 rounded-xl font-bold btn-secondary">Izin (0 Poin)</button>
+        </div>
+        <div id="sc-sakit-izin-banner" class="hidden rounded-xl px-2.5 py-1.5 text-[11px] font-extrabold text-center"></div>
         <div id="sc-test-mode-warn" class="hidden flex items-center justify-between gap-2 rounded-xl px-2.5 py-1.5 bg-rose-50 text-rose-800 border border-rose-200 text-[11px] font-bold">
           <span id="sc-test-mode-warn-txt">Mode Uji Aktif</span>
           <button type="button" onclick="resetDateAndTimeToLive()" class="px-2 py-0.5 rounded-lg bg-rose-700 text-white text-[10px] font-extrabold shrink-0">Kembali Live</button>
@@ -135,7 +141,7 @@
           </div>
 
           <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-            <button type="button" onclick="startSelectedMode('manual')" class="btn-secondary px-3.5 py-2 rounded-xl text-xs font-bold">Input Manual (Cari Nama)</button>
+            <button type="button" onclick="startSelectedMode('manual')" class="btn-secondary px-3.5 py-2 rounded-xl text-xs font-bold">Manual / Catat Sakit &amp; Izin</button>
             <button type="button" onclick="$('sc-chooser-settings').classList.toggle('hidden')" class="btn-secondary px-3.5 py-2 rounded-xl text-xs font-semibold">Pengaturan Uji Tanggal/Jam ▾</button>
           </div>
 
@@ -276,6 +282,7 @@
 
     let participants = [], presensiConfig = [], faceDescriptors = [], facesLoaded = false, faceMatcher = null;
     let currentScreen = 'chooser'; // 'chooser' | 'barcode' | 'face' | 'manual'
+    let scanStatusType = ''; // '' (Normal) | 'SAKIT' | 'IZIN' (nilai 0)
     let faceFacing = 'user'; // Kamera Scan Muka bisa 'user' (depan) atau 'environment' (belakang); Barcode selalu 'environment'
     let html5Qr = null, faceStream = null, faceLoopTimer = null, faceApiLoaded = false;
     let lastMatchedCandidate = null, scanCooldown = {}, isSubmittingScan = false, scanQueue = [], recentLogsCache = [];
@@ -341,6 +348,7 @@
         green: { bg: '#ECFDF5', fg: '#065F46', border: '#059669' },
         yellow: { bg: '#FFFBEB', fg: '#92400E', border: '#D97706' },
         blue: { bg: '#EFF6FF', fg: '#1E40AF', border: '#2563EB' },
+        purple: { bg: '#FAF5FF', fg: '#6B21A8', border: '#9333EA' },
         red: { bg: '#FEF2F2', fg: '#991B1B', border: '#DC2626' }
       }[theme || 'green'];
       box.style.background = styles.bg;
@@ -657,12 +665,30 @@
       }
     }
 
+    function setScanStatusType(type) {
+      scanStatusType = (type === 'SAKIT' || type === 'IZIN') ? type : '';
+      if ($('st-btn-normal')) $('st-btn-normal').className = !scanStatusType ? 'py-1.5 rounded-xl font-extrabold bg-emerald-700 text-white' : 'py-1.5 rounded-xl font-bold btn-secondary';
+      if ($('st-btn-sakit')) $('st-btn-sakit').className = scanStatusType === 'SAKIT' ? 'py-1.5 rounded-xl font-extrabold bg-purple-700 text-white' : 'py-1.5 rounded-xl font-bold btn-secondary';
+      if ($('st-btn-izin')) $('st-btn-izin').className = scanStatusType === 'IZIN' ? 'py-1.5 rounded-xl font-extrabold bg-sky-700 text-white' : 'py-1.5 rounded-xl font-bold btn-secondary';
+      const bn = $('sc-sakit-izin-banner');
+      if (bn) {
+        if (scanStatusType) {
+          bn.className = `rounded-xl px-2.5 py-1.5 text-[11px] font-extrabold text-center ${scanStatusType === 'SAKIT' ? 'bg-purple-100 text-purple-900 border border-purple-300' : 'bg-sky-100 text-sky-900 border border-sky-300'}`;
+          bn.textContent = `Mode ${scanStatusType} (Nilai 0 Poin) Aktif — Scan berikutnya dicatat ${scanStatusType}`;
+        } else {
+          bn.className = 'hidden';
+        }
+      }
+    }
+
     function renderRecentLogs(logs) {
       recentLogsCache = logs || [];
       const html = recentLogsCache.length ? recentLogsCache.map(l => {
         const ket = String(l.statusKet || '');
         let badge = '';
-        if (/TEPAT/i.test(ket)) badge = `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">TEPAT (+${l.poin})</span>`;
+        if (/SAKIT/i.test(ket)) badge = `<span class="px-1.5 py-0.5 rounded bg-purple-100 text-purple-800 text-[10px] font-bold">SAKIT (0)</span>`;
+        else if (/IZIN/i.test(ket)) badge = `<span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 text-[10px] font-bold">IZIN (0)</span>`;
+        else if (/TEPAT/i.test(ket)) badge = `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">TEPAT (+${l.poin})</span>`;
         else if (/TERLAMBAT/i.test(ket)) badge = `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">TELAT (+${l.poin})</span>`;
         return `
         <div class="subcard rounded-xl px-3 py-2 flex items-center justify-between gap-2">
@@ -679,11 +705,18 @@
 
     function renderManualList() {
       const q = ($('manual-search')?.value || '').toLowerCase();
-      $('manual-list').innerHTML = participants.filter(p => p.nama.toLowerCase().includes(q)).map(p => `
-        <div class="subcard rounded-xl px-3 py-2.5 flex items-center justify-between gap-2">
-          <div class="min-w-0"><div class="text-xs font-bold truncate">${esc(p.nama)}</div><div class="text-[11px] text-mut">Kelompok ${p.kelompok}</div></div>
-          <button type="button" onclick="enqueueScan('${esc(p.nama)}','MANUAL')" class="btn-primary px-3.5 py-2 rounded-xl text-xs font-bold shrink-0">Hadir</button>
-        </div>`).join('');
+      $('manual-list').innerHTML = participants.filter(p => p.nama.toLowerCase().includes(q)).map(p => {
+        const nm = esc(p.nama).replace(/'/g, '&#39;');
+        return `
+        <div class="subcard rounded-xl px-3 py-2.5 flex flex-wrap items-center justify-between gap-2">
+          <div class="min-w-0 flex-1"><div class="text-xs font-bold truncate">${esc(p.nama)}</div><div class="text-[11px] text-mut">Kelompok ${p.kelompok}</div></div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" onclick="enqueueScan('${nm}','MANUAL','')" class="btn-primary px-2.5 py-1.5 rounded-lg text-[11px] font-bold">Hadir</button>
+            <button type="button" onclick="enqueueScan('${nm}','MANUAL','SAKIT')" class="px-2.5 py-1.5 rounded-lg bg-purple-700 text-white text-[11px] font-bold">Sakit (0)</button>
+            <button type="button" onclick="enqueueScan('${nm}','MANUAL','IZIN')" class="px-2.5 py-1.5 rounded-lg bg-sky-700 text-white text-[11px] font-bold">Izin (0)</button>
+          </div>
+        </div>`;
+      }).join('');
     }
 
     async function stopAllCameras() {
@@ -885,7 +918,7 @@
       pill.classList.remove('hidden');
     }
 
-    function enqueueScan(namaPeserta, mode) {
+    function enqueueScan(namaPeserta, mode, forcedStatusType) {
       const cleanName = String(namaPeserta || '').trim();
       if (!cleanName) return;
       if (scanQueue.some(q => q.namaPeserta === cleanName)) return;
@@ -893,13 +926,19 @@
         showToast('Antrean scan penuh, tunggu sebentar.', 'yellow');
         return;
       }
+      const statusType = forcedStatusType !== undefined ? forcedStatusType : scanStatusType;
+      if (forcedStatusType === undefined && scanStatusType) {
+        // Kembalikan otomatis ke Hadir Normal setelah 1 scan Sakit/Izin agar scan peserta berikutnya tetap normal
+        setScanStatusType('');
+      }
       const { tanggalStr, waktuStr } = getEffectiveScanDateTime();
       // Umpan balik 0ms segera setelah kamera membaca QR / Muka
       playBeep('tick');
+      const statusTag = statusType ? ` • ${statusType}` : '';
       if (!isSubmittingScan) {
-        showLiveToast('pending', 'TERDETEKSI • MENGIRIM...', cleanName, `Mencatat presensi (${mode}) ke Google Sheets...`, waktuStr, 0);
+        showLiveToast('pending', `TERDETEKSI${statusTag} • MENGIRIM...`, cleanName, `Mencatat presensi (${mode}${statusTag}) ke Google Sheets...`, waktuStr, 0);
       }
-      scanQueue.push({ namaPeserta: cleanName, mode, tanggalStr, waktuStr });
+      scanQueue.push({ namaPeserta: cleanName, mode, statusType, tanggalStr, waktuStr });
       updateQueuePill(isSubmittingScan ? null : cleanName);
       if (!isSubmittingScan) return processScanQueue();
     }
@@ -911,8 +950,9 @@
         while (scanQueue.length > 0) {
           const item = scanQueue.shift();
           updateQueuePill(item.namaPeserta);
-          showLiveToast('pending', 'MENGIRIM PRESENSI...', item.namaPeserta, `Sedang menyimpan (${item.mode})...`, item.waktuStr, 0);
-          await submitScan(item.namaPeserta, item.mode, item.tanggalStr, item.waktuStr);
+          const tag = item.statusType ? ` (${item.statusType})` : '';
+          showLiveToast('pending', `MENGIRIM PRESENSI${tag}...`, item.namaPeserta, `Sedang menyimpan (${item.mode}${tag})...`, item.waktuStr, 0);
+          await submitScan(item.namaPeserta, item.mode, item.tanggalStr, item.waktuStr, item.statusType || '');
         }
       } finally {
         isSubmittingScan = false;
@@ -920,23 +960,28 @@
       }
     }
 
-    async function submitScan(namaPeserta, mode, tanggalOverride, waktuOverride) {
+    async function submitScan(namaPeserta, mode, tanggalOverride, waktuOverride, statusType = '') {
       const eff = getEffectiveScanDateTime();
       const tanggalStr = tanggalOverride || eff.tanggalStr;
       const waktuStr = waktuOverride || eff.waktuStr;
 
       try {
-        const res = await apiCall({ action: 'recordAttendance', token: getToken(), namaPeserta, tanggalStr, waktuStr, mode });
+        const res = await apiCall({ action: 'recordAttendance', token: getToken(), namaPeserta, tanggalStr, waktuStr, mode, statusType });
         if (res.status === 'ok') {
-          const isYellow = res.color === 'yellow' || res.statusLabel === 'TERLAMBAT';
-          playBeep(isYellow ? 'warn' : 'ok');
+          const lbl = String(res.statusLabel || 'TERCATAT');
+          const isSakit = lbl === 'SAKIT';
+          const isIzin = lbl === 'IZIN';
+          const isYellow = res.color === 'yellow' || lbl === 'TERLAMBAT';
+          playBeep(isYellow ? 'warn' : (isSakit || isIzin ? 'info' : 'ok'));
           const sp = res.sheetProof;
           const proofTxt = sp
             ? `${res.sessionNama || mode} • ${sp.sheetName} (Kol ${sp.cellCol || '-'}): ${sp.cellValue || '-'} | Mat: ${sp.presensiMateri}, Ib: ${sp.presensiIbadah}`
             : `Kelompok ${res.kelompok} • ${res.sessionNama || mode}`;
+          const toastTheme = isSakit ? 'purple' : (isIzin ? 'blue' : (isYellow ? 'yellow' : 'green'));
+          const badgePrefix = (isSakit || isIzin) ? lbl : `${isYellow ? '⚠' : '✓'} ${lbl}`;
           showLiveToast(
-            isYellow ? 'yellow' : 'green',
-            `${isYellow ? '⚠' : '✓'} ${res.statusLabel || 'TERCATAT'} (+${res.poin} POIN)`,
+            toastTheme,
+            `${badgePrefix} (${res.poin >= 0 && !isSakit && !isIzin ? '+' : ''}${res.poin} POIN)`,
             res.nama,
             proofTxt,
             res.waktu,
