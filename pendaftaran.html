@@ -1,0 +1,1746 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Baitul Arqam Pegawai 2026 — Pendaftaran & Biodata</title>
+  <link id="dynamic-favicon" rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234f46e5'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='28' font-family='sans-serif' font-weight='bold'%3EBA%3C/text%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: { extend: { fontFamily: { sans: ['Plus Jakarta Sans', 'Inter', 'sans-serif'] } } },
+    };
+  </script>
+  <style>
+    :root {
+      --bg-canvas: #09090B;
+      --glass-bg: rgba(18, 18, 24, 0.78);
+      --glass-border: rgba(255, 255, 255, 0.13);
+      --glass-inner: inset 0 1px 0 0 rgba(255, 255, 255, 0.16), inset 0 -12px 24px -12px rgba(0, 0, 0, 0.65);
+      --input-bg: rgba(24, 24, 32, 0.75);
+      --card-subtle: rgba(255, 255, 255, 0.04);
+      --text-main: #F4F4F6;
+      --text-muted: #A1A1AA;
+      --accent-heading: #67E8F9;
+      --accent-sub: #FCD34D;
+    }
+    html:not(.dark) {
+      --bg-canvas: #F1F5F9;
+      --glass-bg: rgba(255, 255, 255, 0.94);
+      --glass-border: rgba(148, 163, 184, 0.35);
+      --glass-inner: inset 0 1px 0 0 rgba(255, 255, 255, 1), 0 12px 32px -10px rgba(15, 23, 42, 0.08);
+      --input-bg: #FFFFFF;
+      --card-subtle: #F8FAFC;
+      --text-main: #0F172A;
+      --text-muted: #475569;
+      --accent-heading: #1D4ED8;
+      --accent-sub: #B45309;
+    }
+    body {
+      background-color: var(--bg-canvas);
+      color: var(--text-main);
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    .aurora-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+    .aurora-orb { position: absolute; border-radius: 9999px; filter: blur(115px); opacity: 0.32; animation: auroraFloat 18s ease-in-out infinite alternate; }
+    html:not(.dark) .aurora-orb { opacity: 0.14; }
+    .orb-indigo { width: 540px; height: 540px; top: -120px; left: -100px; background: radial-gradient(circle, #6366f1, transparent 70%); }
+    .orb-cyan { width: 480px; height: 480px; top: 25%; right: -120px; background: radial-gradient(circle, #06b6d4, transparent 70%); animation-delay: -6s; }
+    .orb-champagne { width: 520px; height: 520px; bottom: -160px; left: 25%; background: radial-gradient(circle, #eab308, #f59e0b 45%, transparent 72%); animation-delay: -11s; }
+    @keyframes auroraFloat {
+      0% { transform: translate(0px, 0px) scale(1); }
+      50% { transform: translate(35px, -28px) scale(1.06); }
+      100% { transform: translate(-25px, 24px) scale(0.96); }
+    }
+    .neo-glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(22px) saturate(145%);
+      -webkit-backdrop-filter: blur(22px) saturate(145%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-inner), 0 20px 50px -15px rgba(0, 0, 0, 0.35);
+    }
+    html:not(.dark) .neo-glass { box-shadow: var(--glass-inner); }
+    .subtle-panel { background: var(--card-subtle); border: 1px solid var(--glass-border); }
+    .heading-accent { color: var(--accent-heading); }
+    .sub-accent { color: var(--accent-sub); }
+    .muted-text { color: var(--text-muted); }
+    .glass-input, .glass-select, .glass-textarea {
+      background: var(--input-bg);
+      border: 1px solid var(--glass-border);
+      color: var(--text-main);
+      transition: all 0.2s ease;
+    }
+    .glass-input::placeholder, .glass-textarea::placeholder { color: var(--text-muted); opacity: 0.75; }
+    .glass-input:focus, .glass-select:focus, .glass-textarea:focus {
+      outline: none; border-color: #0284c7; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+    }
+    .nav-btn-inactive { background: var(--card-subtle); border: 1px solid var(--glass-border); color: var(--text-main); }
+    .cta-shimmer {
+      background: linear-gradient(135deg, #4338ca 0%, #0369a1 55%, #b45309 100%);
+      color: #ffffff;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+    }
+    .cta-shimmer:active { transform: scale(0.98); }
+    .cta-shimmer:disabled { opacity: 0.65; cursor: not-allowed; }
+
+    /* ============ CV / BIODATA: 1 LEMBAR A4 PER ORANG ============ */
+    #cv-print-area {
+      position: fixed; inset: 0; z-index: 60; overflow: auto;
+      background: #cbd5e1; color: #111827; padding: 0 12px 28px;
+    }
+    #cv-print-area.hidden { display: none; }
+    .cv-toolbar {
+      position: sticky; top: 0; z-index: 2; background: #ffffff; border-bottom: 1px solid #e2e8f0;
+      margin: 0 -12px 16px; padding: 10px 16px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    #cv-sheets { width: max-content; margin: 0 auto; }
+    .cv-sheet {
+      background: #fff; color: #111827;
+      width: 210mm; height: 296mm; box-sizing: border-box; padding: 11mm 12mm;
+      margin: 0 auto 16px; box-shadow: 0 8px 30px rgba(0, 0, 0, .25);
+      font-family: 'Plus Jakarta Sans', 'Inter', Arial, sans-serif;
+      font-size: var(--fs, 9.5pt); line-height: 1.3; overflow: hidden;
+    }
+    .cv-inner { height: 100%; overflow: hidden; display: flex; flex-direction: column; gap: .7em; }
+    .cv-head { display: flex; align-items: center; gap: .9em; border-bottom: 2px solid #1e293b; padding-bottom: .6em; }
+    .cv-head img { width: 15mm; height: 15mm; object-fit: contain; flex: none; }
+    .cv-kicker { font-size: .8em; letter-spacing: .12em; text-transform: uppercase; font-weight: 700; color: #4338ca; }
+    .cv-title { font-size: 1.6em; font-weight: 800; line-height: 1.1; }
+    .cv-sub { font-size: .85em; color: #475569; }
+    .cv-top { display: flex; gap: 1em; align-items: flex-start; }
+    .cv-photo { width: 30mm; flex: none; text-align: center; }
+    .cv-photo img, .cv-photo .noimg {
+      width: 30mm; height: 40mm; object-fit: cover; border: 1px solid #cbd5e1; border-radius: 6px; background: #f1f5f9; display: block;
+    }
+    .cv-photo .noimg { display: flex; align-items: center; justify-content: center; color: #64748b; font-size: .8em; }
+    .cv-main { flex: 1; min-width: 0; }
+    .cv-sec { font-size: .85em; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: #3730a3; border-bottom: 1px solid #cbd5e1; padding-bottom: .15em; margin: 0 0 .4em; }
+    .cv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .25em 1.2em; margin: 0; }
+    .cv-row { border-bottom: 1px solid #f1f5f9; padding-bottom: .15em; break-inside: avoid; }
+    .cv-row.wide { grid-column: 1 / -1; }
+    .cv-row dt { font-size: .82em; color: #64748b; font-weight: 600; }
+    .cv-row dd { margin: 0; font-weight: 700; word-break: break-word; }
+    .cv-boxes { display: grid; grid-template-columns: 1fr 1fr; gap: .8em; }
+    .cv-box { border: 1px solid #e2e8f0; background: #f8fafc; border-radius: 6px; padding: .6em .8em; }
+    .cv-box b { display: block; font-size: .9em; margin-bottom: .2em; }
+    .cv-box p { margin: 0; white-space: pre-line; word-break: break-word; }
+    .cv-foot { margin-top: auto; font-size: .75em; color: #94a3b8; display: flex; justify-content: space-between; }
+
+    @media print {
+      @page { size: A4; margin: 0; }
+      html, body { background: #fff !important; overflow: visible !important; height: auto !important; }
+      body > #app-root, #toast-box { display: none !important; }
+      #cv-print-area {
+        position: static !important; display: block !important; background: #fff !important;
+        padding: 0 !important; overflow: visible !important;
+      }
+      #cv-print-area.hidden { display: none !important; }
+      .no-print { display: none !important; }
+      #cv-sheets { width: auto !important; margin: 0 !important; }
+      .cv-sheet { margin: 0 !important; box-shadow: none !important; break-after: page; page-break-after: always; }
+      .cv-sheet:last-child { break-after: auto; page-break-after: auto; }
+      * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body class="min-h-screen relative">
+<div id="app-root">
+  <div class="aurora-bg" aria-hidden="true">
+    <div class="aurora-orb orb-indigo"></div>
+    <div class="aurora-orb orb-cyan"></div>
+    <div class="aurora-orb orb-champagne"></div>
+  </div>
+
+  <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-5">
+    <!-- Header -->
+    <header class="neo-glass rounded-3xl p-4 sm:p-5 mb-6 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3.5">
+        <img id="brand-logo-img" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234f46e5'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='26' font-family='sans-serif' font-weight='bold'%3EBA%3C/text%3E%3C/svg%3E" alt="Logo Baitul Arqam" class="w-12 h-12 rounded-2xl object-cover border border-slate-400/30 bg-indigo-950/60" />
+        <div>
+          <div class="inline-flex items-center gap-2 text-xs uppercase tracking-widest sub-accent font-bold"><span>PPDA • 2026</span></div>
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight">Baitul Arqam Pegawai 2026</h1>
+          <p class="text-xs muted-text">Formulir Pengisian Biodata &amp; Profil Persyarikatan</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" onclick="toggleTheme()" class="nav-btn-inactive px-3.5 py-2 rounded-xl text-xs font-semibold transition"><span id="theme-label">Mode Terang</span></button>
+        <button type="button" id="tab-btn-form" onclick="switchView('form')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-md transition">Form Peserta</button>
+        <button type="button" id="tab-btn-admin" onclick="switchView('admin')" class="nav-btn-inactive px-3.5 py-2 rounded-xl text-xs font-semibold transition">Portal Admin</button>
+      </div>
+    </header>
+
+    <!-- VIEW 1: FORM PESERTA -->
+    <main id="view-form" class="space-y-6">
+      <!-- GATE -->
+      <section id="gate-card" class="neo-glass rounded-3xl p-5 sm:p-8 space-y-6">
+        <div class="border-b border-slate-400/20 pb-4">
+          <span class="inline-block text-xs uppercase tracking-widest font-extrabold sub-accent mb-1">Pertanyaan Utama Pra-Pendaftaran</span>
+          <h2 class="text-lg sm:text-xl font-extrabold heading-accent">Kepastian Mengikuti Kegiatan Baitul Arqam Pegawai 2026</h2>
+          <p class="text-xs muted-text mt-1">Silakan jawab pertanyaan utama berikut sebelum melanjutkan ke formulir biodata.</p>
+        </div>
+
+        <div class="grid grid-cols-1 gap-4">
+          <div>
+            <label for="kepastianMengikuti" class="block text-xs font-bold mb-1.5">Kepastian Mengikuti / Menghadiri Baitul Arqam *</label>
+            <select id="kepastianMengikuti" onchange="handleKepastianChange()" class="glass-select w-full rounded-2xl px-4 py-3 text-sm font-semibold">
+              <option value="">-- Pilih Kepastian Mengikuti Baitul Arqam --</option>
+              <option value="Ya, Hadir / Mengikuti">Ya, Hadir / Mengikuti</option>
+              <option value="Tidak Dapat Hadir / Tidak Mengikuti">Tidak Dapat Hadir / Tidak Mengikuti</option>
+            </select>
+          </div>
+          <div id="alasan-tidak-ikut-box" class="hidden subtle-panel p-4 rounded-2xl border border-amber-500/40 space-y-2">
+            <label for="alasanTidakMengikuti" class="block text-xs font-bold sub-accent">Alasan Tidak Dapat Mengikuti (Wajib Diisi Uraian) *</label>
+            <textarea id="alasanTidakMengikuti" rows="3" oninput="saveFormDraft()" placeholder="Tuliskan uraian alasan tidak dapat mengikuti Baitul Arqam Pegawai 2026 secara jelas..." class="glass-textarea w-full rounded-2xl px-3.5 py-2.5 text-sm"></textarea>
+          </div>
+        </div>
+
+        <div class="subtle-panel rounded-2xl p-4 sm:p-5 border border-amber-500/35 space-y-2.5 text-xs leading-relaxed">
+          <div class="font-extrabold uppercase tracking-wider sub-accent">Ketentuan &amp; Catatan Wajib Panitia</div>
+          <ul class="list-disc pl-5 space-y-1.5">
+            <li><strong>Jika tidak dapat mengikuti:</strong> tetap <strong>wajib mengisi form pendaftaran sampai akhir</strong> untuk keperluan pendataan awal, <strong>serta mengirimkan surat permohonan izin tidak mengikuti Baitul Arqam yang ditujukan kepada Mudir</strong> lengkap dengan alasannya.</li>
+            <li><strong>Seluruh kolom form pendaftaran wajib diisi</strong> — jangan ada bagian atau pilihan yang dikosongkan maupun dilewati.</li>
+            <li><strong>Upload pas foto wajib menampilkan wajah/muka yang jelas</strong> dan terlihat terang.</li>
+          </ul>
+        </div>
+
+        <div class="flex justify-end pt-2">
+          <button type="button" onclick="enterMainFormFromGate()" class="cta-shimmer px-7 py-3.5 rounded-2xl text-sm font-bold shadow-lg">Lanjut ke Form Pendaftaran &rarr;</button>
+        </div>
+      </section>
+
+      <!-- PROGRESS -->
+      <section id="form-progress-card" class="hidden neo-glass rounded-3xl p-4 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <p class="text-xs uppercase tracking-wider heading-accent font-bold">Progres Pengisian Biodata</p>
+              <span id="gate-status-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/15 border border-indigo-500/30"></span>
+            </div>
+            <h2 id="step-title" class="text-base sm:text-lg font-bold mt-1">Langkah 1 dari 3</h2>
+          </div>
+          <button type="button" onclick="backToGate()" class="nav-btn-inactive px-3.5 py-2 rounded-xl text-xs font-bold transition self-start sm:self-auto">&larr; Ubah Kepastian Mengikuti</button>
+        </div>
+        <div class="grid grid-cols-3 gap-2.5">
+          <button type="button" onclick="goToStep(1)" id="step-pill-1" class="p-2.5 rounded-2xl text-left border border-indigo-500 bg-indigo-500/15 transition"><div class="text-xs font-bold heading-accent">STEP 01</div><div class="text-xs font-semibold truncate">Biodata &amp; Al-Qur'an</div></button>
+          <button type="button" onclick="goToStep(2)" id="step-pill-2" class="subtle-panel p-2.5 rounded-2xl text-left opacity-80 transition"><div class="text-xs font-bold muted-text">STEP 02</div><div class="text-xs font-semibold truncate">Tentang Muhammadiyah</div></button>
+          <button type="button" onclick="goToStep(3)" id="step-pill-3" class="subtle-panel p-2.5 rounded-2xl text-left opacity-80 transition"><div class="text-xs font-bold muted-text">STEP 03</div><div class="text-xs font-semibold truncate">Upload Foto &amp; Simpan</div></button>
+        </div>
+      </section>
+
+      <form id="biodata-form" onsubmit="event.preventDefault()" oninput="saveFormDraft()" onchange="saveFormDraft()" class="hidden neo-glass rounded-3xl p-5 sm:p-8 space-y-6" autocomplete="off">
+        <!-- Honeypot anti-spam (jangan diisi) -->
+        <input type="text" id="website" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0" />
+
+        <!-- STEP 1 -->
+        <div id="step-panel-1" class="space-y-5">
+          <div class="border-b border-slate-400/20 pb-3">
+            <h3 class="text-base font-bold heading-accent">A. Identitas &amp; Biodata Peserta</h3>
+            <p class="text-xs muted-text mt-0.5">Seluruh kolom wajib diisi. Pilih nama dari daftar atau tulis sendiri bila belum tercantum.</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label for="namaDropdown" class="block text-xs font-semibold mb-1.5">Nama Lengkap (Pilih Daftar / Isi Manual) *</label>
+              <select id="namaDropdown" onchange="onNameChanged()" class="glass-select w-full rounded-2xl px-3.5 py-2.5 text-sm">
+                <option value="">-- Pilih Nama Peserta --</option>
+              </select>
+            </div>
+            <div>
+              <label for="namaManual" class="block text-xs font-semibold mb-1.5">Tulis Sendiri jika tidak terdapat nama pesertanya *</label>
+              <input type="text" id="namaManual" maxlength="150" oninput="onNameChanged()" placeholder="Ketik nama lengkap jika tidak ada di daftar..." class="glass-input w-full rounded-2xl px-3.5 py-2.5 text-sm" />
+            </div>
+          </div>
+          <p id="nama-registered-hint" class="hidden text-xs font-semibold sub-accent subtle-panel rounded-xl px-3 py-2 border border-amber-500/35">
+            Nama ini sudah terdaftar. Jika ingin memperbarui data, isi <strong>No. HP yang sama</strong> dengan pendaftaran sebelumnya. Jika berbeda, sistem akan menolak demi keamanan data.
+          </p>
+
+          <div class="subtle-panel p-3.5 rounded-2xl flex flex-col sm:flex-row sm:items-center gap-3">
+            <label class="inline-flex items-center gap-2 text-xs font-semibold cursor-pointer">
+              <input type="checkbox" id="gantiNamaCheck" onchange="toggleGantiNama()" class="rounded accent-indigo-600 w-4 h-4" />
+              <span>Ganti Nama Jika Tidak Sesuai (Tidak Sesuai)</span>
+            </label>
+            <input type="text" id="namaKoreksi" maxlength="150" disabled aria-label="Penulisan nama yang benar" oninput="onNameChanged()" placeholder="Isi penulisan nama yang benar..." class="glass-input flex-1 rounded-xl px-3 py-2 text-xs disabled:opacity-45" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div data-select="jenisKelamin"></div>
+            <div data-select="statusNikah"></div>
+            <div data-select="jabatanAum"></div>
+            <div>
+              <label for="tempatLahir" class="block text-xs font-semibold mb-1.5">Tempat Lahir *</label>
+              <input type="text" id="tempatLahir" maxlength="150" placeholder="Contoh: Garut" class="glass-input w-full rounded-2xl px-3.5 py-2.5 text-sm" />
+            </div>
+            <div>
+              <label for="tanggalLahirManual" class="block text-xs font-semibold mb-1.5">Tanggal Lahir (Klik Tanggal / Manual) *</label>
+              <div class="flex gap-2">
+                <input type="date" id="tanggalLahirPicker" aria-label="Pilih tanggal lahir" onchange="syncDateFromPicker()" class="glass-input rounded-2xl px-3 py-2 text-xs" />
+                <input type="text" id="tanggalLahirManual" maxlength="40" placeholder="06 Maret 1987" class="glass-input flex-1 min-w-0 rounded-2xl px-3.5 py-2.5 text-sm" />
+              </div>
+            </div>
+            <div>
+              <label for="noHp" class="block text-xs font-semibold mb-1.5">No. HP / WhatsApp *</label>
+              <input type="tel" id="noHp" inputmode="tel" maxlength="20" onblur="formatPhoneInput(this)" placeholder="081234567890" class="glass-input w-full rounded-2xl px-3.5 py-2.5 text-sm" />
+            </div>
+          </div>
+
+          <div>
+            <label for="alamatRumah" class="block text-xs font-semibold mb-1.5">Alamat Rumah *</label>
+            <textarea id="alamatRumah" rows="2" maxlength="1000" placeholder="Alamat lengkap tempat tinggal..." class="glass-textarea w-full rounded-2xl px-3.5 py-2.5 text-sm"></textarea>
+          </div>
+
+          <div class="border-t border-slate-400/20 pt-4">
+            <h3 class="text-base font-bold sub-accent mb-3">B. Kesiapan &amp; Literasi Al-Qur'an / Buku (Wajib Diisi Semua)</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div data-select="kesiapan"></div>
+              <div data-select="bacaQuran"></div>
+              <div data-select="pahamQuran"></div>
+              <div data-select="aktivitasQuran"></div>
+              <div data-select="koleksiBuku"></div>
+              <div data-select="waktuBacaBuku"></div>
+            </div>
+          </div>
+
+          <div class="flex justify-end pt-2">
+            <button type="button" onclick="nextFromStep1()" class="cta-shimmer px-6 py-3 rounded-2xl text-sm font-bold">Lanjut ke Tentang Muhammadiyah &rarr;</button>
+          </div>
+        </div>
+
+        <!-- STEP 2 -->
+        <div id="step-panel-2" class="hidden space-y-5">
+          <div class="border-b border-slate-400/20 pb-3">
+            <h3 class="text-base font-bold heading-accent">Tentang Muhammadiyah (Wajib Diisi Semua)</h3>
+            <p class="text-xs muted-text mt-0.5">Rekam jejak, keaktifan, serta pandangan terhadap Persyarikatan Muhammadiyah.</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div data-select="backgroundKeluarga"></div>
+            <div data-select="memilikiNktam"></div>
+            <div data-select="langgananMajalah"></div>
+            <div data-select="telahAktif"></div>
+            <div class="md:col-span-2">
+              <label for="tokohBerpengaruh" class="block text-xs font-semibold mb-1.5">Siapakah Tokoh Muhammadiyah Yang Paling Berpengaruh Bagi Anda (Tulis Sendiri) *</label>
+              <input type="text" id="tokohBerpengaruh" maxlength="300" placeholder="Contoh: KH. Ahmad Dahlan, Buya Syafii Ma'arif, dll." class="glass-input w-full rounded-2xl px-3.5 py-2.5 text-sm" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div data-checks="sumberInfoGroup"></div>
+            <div data-checks="ortomGroup"></div>
+            <div data-checks="aumAktifGroup"></div>
+            <div data-checks="pelatihanGroup"></div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label for="harapanMuhammadiyah" class="block text-xs font-semibold mb-1.5">Apa Harapan Anda Terhadap Muhammadiyah? (Tulis Sendiri) *</label>
+              <textarea id="harapanMuhammadiyah" rows="3" maxlength="2000" placeholder="Tuliskan harapan Anda..." class="glass-textarea w-full rounded-2xl px-3.5 py-2.5 text-sm"></textarea>
+            </div>
+            <div>
+              <label for="kontribusiMuhammadiyah" class="block text-xs font-semibold mb-1.5">Kontribusi Apa Yang Dapat Anda Berikan Di Persyarikatan Muhammadiyah? (Tulis Sendiri) *</label>
+              <textarea id="kontribusiMuhammadiyah" rows="3" maxlength="2000" placeholder="Tuliskan kontribusi yang dapat Anda berikan..." class="glass-textarea w-full rounded-2xl px-3.5 py-2.5 text-sm"></textarea>
+            </div>
+          </div>
+
+          <div class="flex justify-between pt-2">
+            <button type="button" onclick="goToStep(1)" class="nav-btn-inactive px-5 py-3 rounded-2xl text-xs font-bold transition">&larr; Kembali</button>
+            <button type="button" onclick="nextFromStep2()" class="cta-shimmer px-6 py-3 rounded-2xl text-sm font-bold">Lanjut ke Upload Foto &rarr;</button>
+          </div>
+        </div>
+
+        <!-- STEP 3 -->
+        <div id="step-panel-3" class="hidden space-y-5">
+          <div class="border-b border-slate-400/20 pb-3">
+            <h3 class="text-base font-bold heading-accent">Upload Foto Peserta Baitul Arqam Pegawai 2026 *</h3>
+            <p class="text-xs muted-text mt-0.5"><strong>Wajib foto wajah/muka yang jelas.</strong> Foto dikompresi otomatis agar cepat terkirim dari HP maupun PC dan tersimpan sesuai nama peserta.</p>
+          </div>
+
+          <div class="subtle-panel p-3.5 rounded-2xl border border-amber-500/35 text-xs">
+            <span class="font-bold sub-accent">Panduan Foto Wajib:</span> Pastikan <strong>wajah/muka terlihat jelas</strong>, tidak buram, tidak tertutup masker/kacamata gelap, dan bukan gambar/foto selain wajah peserta.
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+            <div class="subtle-panel p-5 rounded-2xl border-dashed border-2 text-center space-y-3">
+              <label for="fotoPesertaInput" class="block text-xs font-bold">Pilih Pas Foto Wajah Jelas (JPG / PNG / Kamera HP) *</label>
+              <input type="file" id="fotoPesertaInput" accept="image/*" onchange="handlePesertaPhotoUpload(event)" class="block w-full text-xs file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-indigo-600 file:text-white hover:file:bg-indigo-500 cursor-pointer" />
+              <p id="autoFileNameInfo" class="text-xs sub-accent font-semibold">Nama file otomatis di Drive: Belum dipilih</p>
+              <label class="inline-flex items-start gap-2 text-left text-xs font-semibold cursor-pointer pt-1">
+                <input type="checkbox" id="konfirmasiWajahJelas" class="rounded accent-indigo-600 w-4 h-4 mt-0.5 shrink-0" />
+                <span>Saya menyatakan foto yang diunggah menampilkan <strong>wajah/muka yang jelas</strong> sesuai ketentuan.</span>
+              </label>
+            </div>
+            <div class="subtle-panel flex flex-col items-center justify-center p-4 rounded-2xl">
+              <img id="fotoPesertaPreview" src="" alt="Pratinjau Foto Peserta" class="w-36 h-44 object-cover rounded-2xl border border-slate-400/30 shadow-md" />
+              <span class="text-xs muted-text mt-2">Pratinjau Pas Foto Peserta</span>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap justify-between gap-3 pt-4">
+            <button type="button" onclick="goToStep(2)" class="nav-btn-inactive px-5 py-3 rounded-2xl text-xs font-bold transition">&larr; Kembali</button>
+            <button type="button" id="submit-biodata-btn" onclick="handleFormSubmit()" class="cta-shimmer px-7 py-3.5 rounded-2xl text-sm font-bold shadow-lg">Simpan Biodata Peserta</button>
+          </div>
+        </div>
+      </form>
+
+      <!-- KONFIRMASI -->
+      <section id="peserta-saved-card" class="hidden neo-glass rounded-3xl p-6 sm:p-8 text-center space-y-4">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 text-2xl font-extrabold">✓</div>
+        <h3 class="text-xl font-extrabold">Biodata &amp; Foto Berhasil Disimpan</h3>
+        <p class="text-xs sm:text-sm muted-text max-w-lg mx-auto">
+          Terima kasih, <strong id="saved-participant-name"></strong>. Status kepastian Anda: <strong id="saved-participant-kepastian"></strong>. Data biodata dan pas foto Anda telah tersimpan ke Google Drive &amp; Spreadsheet untuk keperluan Baitul Arqam Pegawai 2026.
+        </p>
+        <p id="saved-surat-izin-note" class="hidden text-xs font-semibold sub-accent max-w-lg mx-auto">
+          Catatan: Karena Anda memilih tidak dapat mengikuti kegiatan, pastikan surat permohonan izin yang ditujukan kepada Mudir beserta alasannya telah dikirimkan sesuai ketentuan panitia.
+        </p>
+        <div class="pt-2">
+          <button type="button" onclick="resetFormForNextParticipant()" class="px-5 py-2.5 rounded-2xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-500 transition">Isi Biodata Peserta Lainnya</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- VIEW 2: ADMIN -->
+    <section id="view-admin" class="hidden space-y-6">
+      <div id="admin-login-box" class="neo-glass rounded-3xl p-6 max-w-md mx-auto space-y-4">
+        <h2 class="text-lg font-bold">Login Portal Panitia / Admin</h2>
+        <p class="text-xs muted-text">Masukkan kata sandi panitia untuk mengelola logo, foto admin, serta melihat, mengedit, menghapus, dan mencetak biodata seluruh peserta.</p>
+        <label for="admin-password-input" class="sr-only">Password admin</label>
+        <input type="password" id="admin-password-input" autocomplete="current-password" onkeydown="if(event.key==='Enter') loginAdmin()" placeholder="Masukkan Password Admin..." class="glass-input w-full rounded-2xl px-4 py-2.5 text-sm" />
+        <button type="button" id="admin-login-btn" onclick="loginAdmin()" class="cta-shimmer w-full py-3 rounded-2xl text-sm font-bold">Masuk Portal Admin</button>
+      </div>
+
+      <div id="admin-dashboard" class="hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="neo-glass rounded-3xl p-5 space-y-4">
+            <div class="flex items-center gap-3.5">
+              <img id="admin-avatar-img" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' rx='20' fill='%230369a1'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='26' font-family='sans-serif' font-weight='bold'%3EAD%3C/text%3E%3C/svg%3E" alt="Foto Admin" class="w-14 h-14 rounded-2xl object-cover border border-slate-400/30" />
+              <div class="space-y-1">
+                <div class="text-sm font-bold">Panitia Baitul Arqam</div>
+                <label class="inline-block cursor-pointer px-3 py-1 rounded-xl text-xs font-semibold bg-indigo-600/15 heading-accent border border-indigo-500/30 hover:bg-indigo-600/25">
+                  Upload Foto Admin ke Drive
+                  <input type="file" accept="image/*" class="hidden" onchange="handleAdminPhotoUpload(event)" />
+                </label>
+              </div>
+            </div>
+            <div class="border-t border-slate-400/20 pt-3 flex items-center justify-between gap-2">
+              <div>
+                <div class="text-xs font-bold">Logo &amp; Favicon Aplikasi</div>
+                <div class="text-xs muted-text">Tampil di semua PC &amp; HP</div>
+              </div>
+              <label class="cursor-pointer px-3 py-2 rounded-xl text-xs font-bold bg-amber-500/20 sub-accent border border-amber-500/30 hover:bg-amber-500/30">
+                Upload Logo ke Drive
+                <input type="file" accept="image/*" class="hidden" onchange="handleBrandLogoUpload(event)" />
+              </label>
+            </div>
+          </div>
+
+          <div class="neo-glass rounded-3xl p-5 lg:col-span-2 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold heading-accent uppercase">Sinkronisasi Google Sheets &amp; Google Drive</span>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="syncFromAppsScript()" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-500">Muat Ulang Data &amp; Logo</button>
+                <button type="button" onclick="logoutAdmin()" class="nav-btn-inactive px-3 py-1.5 rounded-xl text-xs font-semibold">Keluar Admin</button>
+              </div>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <label for="apps-script-url" class="sr-only">Web App URL</label>
+              <input type="url" id="apps-script-url" placeholder="Web App URL Google Apps Script..." class="glass-input flex-1 rounded-xl px-3.5 py-2 text-xs" onchange="saveScriptUrl()" />
+              <button type="button" onclick="saveScriptUrl()" class="nav-btn-inactive px-4 py-2 rounded-xl text-xs font-bold">Simpan URL</button>
+            </div>
+            <p class="text-xs muted-text">Status Koneksi: <span id="sync-status-label" class="font-semibold heading-accent">Siap terhubung ke Google Drive &amp; Sheets</span></p>
+          </div>
+        </div>
+
+        <!-- PANEL EDIT -->
+        <div id="admin-edit-panel" class="hidden neo-glass rounded-3xl p-5 sm:p-6 border border-amber-500/40 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-400/20 pb-3">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider sub-accent">Mode Edit Panitia</span>
+              <h3 class="text-base font-bold">Edit Biodata &amp; Foto: <span id="edit-target-title" class="heading-accent"></span></h3>
+            </div>
+            <button type="button" onclick="closeAdminEditPanel()" class="nav-btn-inactive px-3.5 py-1.5 rounded-xl text-xs font-bold">Batal</button>
+          </div>
+
+          <input type="hidden" id="edit-record-index" />
+          <input type="hidden" id="edit-original-nama" />
+
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-5 items-start">
+            <div class="flex flex-col items-center gap-2 subtle-panel p-4 rounded-2xl">
+              <img id="edit-photo-preview" src="" alt="Foto Edit" class="w-28 h-36 rounded-xl object-cover border border-slate-400/30" />
+              <label class="cursor-pointer px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500/20 sub-accent border border-amber-500/30 hover:bg-amber-500/30 text-center">
+                Ganti Foto Peserta
+                <input type="file" accept="image/*" class="hidden" onchange="handleEditPhotoChange(event)" />
+              </label>
+            </div>
+
+            <div class="md:col-span-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+              <div>
+                <label for="edit-kepastianMengikuti" class="block font-semibold mb-1">Kepastian Mengikuti</label>
+                <select id="edit-kepastianMengikuti" class="glass-select w-full rounded-xl px-3 py-2">
+                  <option value="">-- Pilih --</option>
+                  <option value="Ya, Hadir / Mengikuti">Ya, Hadir / Mengikuti</option>
+                  <option value="Tidak Dapat Hadir / Tidak Mengikuti">Tidak Dapat Hadir / Tidak Mengikuti</option>
+                </select>
+              </div>
+              <div class="sm:col-span-2">
+                <label for="edit-alasanTidakMengikuti" class="block font-semibold mb-1">Alasan Tidak Dapat Mengikuti</label>
+                <input type="text" id="edit-alasanTidakMengikuti" class="glass-input w-full rounded-xl px-3 py-2" />
+              </div>
+              <div>
+                <label for="edit-jenisKelamin" class="block font-semibold mb-1">Jenis Kelamin</label>
+                <select id="edit-jenisKelamin" class="glass-select w-full rounded-xl px-3 py-2">
+                  <option value="Laki-Laki">Laki-Laki</option>
+                  <option value="Perempuan">Perempuan</option>
+                </select>
+              </div>
+              <div id="edit-fields" class="contents"></div>
+            </div>
+          </div>
+
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeAdminEditPanel()" class="nav-btn-inactive px-4 py-2.5 rounded-xl text-xs font-bold">Batal</button>
+            <button type="button" id="edit-save-btn" onclick="saveAdminEdit()" class="cta-shimmer px-6 py-2.5 rounded-xl text-xs font-bold">Simpan Perubahan Data</button>
+          </div>
+        </div>
+
+        <!-- TABEL -->
+        <div class="neo-glass rounded-3xl p-5 space-y-4">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base font-bold">Data Seluruh Peserta Tersimpan (<span id="admin-count">0</span>)</h3>
+              <p id="admin-summary" class="text-xs muted-text mt-0.5"></p>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2 w-full lg:w-auto">
+              <input type="text" id="admin-search" aria-label="Cari peserta" oninput="renderAdminTable()" placeholder="Cari nama, status ikut, jabatan, atau HP..." class="glass-input rounded-xl px-3.5 py-2 text-xs w-full sm:w-64" />
+              <select id="admin-filter" aria-label="Filter kepastian" onchange="renderAdminTable()" class="glass-select rounded-xl px-3 py-2 text-xs">
+                <option value="">Semua status</option>
+                <option value="hadir">Hadir / Mengikuti</option>
+                <option value="tidak">Tidak Mengikuti</option>
+              </select>
+              <button type="button" onclick="printAllCv()" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-500 whitespace-nowrap">Cetak Semua (<span id="print-all-count">0</span>)</button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-slate-400/25 heading-accent">
+                  <th class="py-2.5 px-3">Foto</th>
+                  <th class="py-2.5 px-3">Nama Lengkap</th>
+                  <th class="py-2.5 px-3">Kepastian Mengikuti</th>
+                  <th class="py-2.5 px-3">Jabatan AUM</th>
+                  <th class="py-2.5 px-3">No. HP/WA</th>
+                  <th class="py-2.5 px-3">Aksi Panitia</th>
+                </tr>
+              </thead>
+              <tbody id="admin-table-body" class="divide-y divide-slate-400/15"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- PRATINJAU & CETAK CV (1 lembar A4 per orang) -->
+<div id="cv-print-area" class="hidden">
+  <div class="cv-toolbar no-print">
+    <span id="cv-toolbar-title" style="font-size:12px;font-weight:700;color:#4338ca;text-transform:uppercase">Pratinjau Cetak</span>
+    <div style="display:flex;gap:8px">
+      <button type="button" onclick="printCv()" style="padding:8px 16px;border-radius:12px;font-size:12px;font-weight:700;background:#4f46e5;color:#fff">Cetak / Simpan PDF</button>
+      <button type="button" onclick="closeCvPreview()" style="padding:8px 16px;border-radius:12px;font-size:12px;font-weight:700;background:#e2e8f0;color:#1e293b">Tutup Pratinjau</button>
+    </div>
+  </div>
+  <div id="cv-sheets"></div>
+</div>
+
+<div id="toast-box" class="hidden fixed bottom-5 left-4 right-4 sm:left-auto sm:right-5 sm:max-w-md z-[70] neo-glass px-4 py-3 rounded-2xl border border-indigo-500/50 text-xs sm:text-sm font-semibold shadow-2xl" role="status" aria-live="polite"></div>
+
+<script>
+  const DEFAULT_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyb1Or3qXKaKe8SYimT5gvPovho2_EJJcfKx8U8_0Y7LM2xtpT5HY1JZ3GdNhbnFxMc/exec';
+
+  const PARTICIPANT_NAMES = [
+    "Abid Daffa Khairullah, S.Pd.", "Aceng Tasmanuddin, S.Pd.", "Agi Muslih", "Agniya Tazkiya, S.Pd.",
+    "Agus Setiawan", "Ai Mindarwati", "Angga Tiana Nugraha, M.Pd.", "Ari Jaenal Bahri, S.Hum.",
+    "Ase Purwanto, K.ka.", "Asti Septiani", "Bagus Hambali", "Bayu Baihaqi Pemana, S.Pd.",
+    "Dandi Purwandi, S.Sos.", "Dani Ramdani, S.Pd.", "Dede Ilyas, S.Pd.", "Dewi Nurjanah Septiany, S.E.",
+    "Dinda Nurul Fazriah, S.E.", "Erias Hayi Sukma, S.Ag.", "Fadil Mahbubilah, S.Sos.", "Fajar Abdussalam, S.Pd.",
+    "Fatwa Andika Zayyin Al Zulfa I, S.H.", "Febriani Siti Barokah", "Giri Alghani Kartiwa, S.Pd.", "Hibban Muttaqin, S.Pd.",
+    "Ian Sudarisman", "Ikeu Munawaroh, S.Pd.", "Iman Saefurrahman", "Luki Alawi, S. Pd.",
+    "M. Fauzi Miftah, S. Pd.", "M. Wildan Aji Firmansyah S.Pd.", "M. Farhan Ma'mun, S.T.", "M. Syariful Ihsan, S.M, C.AHR.",
+    "Maulida Tasa Tsania Tsuraya", "Mega Purnama", "Muhamad Ali, S.Ag.", "Muhamad Bardan Salaman, S.H.",
+    "Muhammad Rifqi Rezatama, S.Pd.", "Mulki Nurfathurrahman Hidayat, S.Sos.", "Nabila Putri Irsalina, S.E.", "Najma Zahra Firstaliya",
+    "Neneng Mulkiyah Rahmawati, S.Pd.", "Nurhayati", "Nurul Aisyah Jamilah", "Rabih Ramadhan, S.Pd.",
+    "Rahmi Rahmawati", "Rani Mulyani, S. Sos.", "Rian Waroihan, S.Pd.", "Rifqi Zaenal",
+    "Risyan Ahmad Fauzi, Lc.", "Rizki Kurniawan, M.Pd.", "Rofifah Qonitatin, S.Hum.", "Sabrina Azzahra",
+    "Salman Alfarizi", "Salsa Nurfitriyani, Lc.", "Salsabila Rabiultsani, S.Ak.", "Shaddiq Amin Muttahid S.Ag.",
+    "Silmi Hanif Firyaal", "Siti Rachma Azzahra", "Sitta Nurul Luthfiyah, S.Pd.", "Sumi arianti",
+    "Tohid Nurhidayat, S.Ag.", "Ulfi Siti Hanifah, S.Pd.", "Utruza Imba Bidara, M.Pd.", "Wandi Abdul Rojak, S.Ag.",
+    "Yeti", "Yunita Sulistiani, S.Pd."
+  ];
+
+  const OTHER = 'Lainnya (Tulis Sendiri)';
+  const NOT_ATTENDING = 'Tidak Dapat Hadir / Tidak Mengikuti';
+
+  const SELECTS = {
+    jenisKelamin: { label: 'Jenis Kelamin', ph: '-- Pilih Jenis Kelamin --', opts: ['Laki-Laki', 'Perempuan'] },
+    statusNikah: { label: 'Status', ph: '-- Pilih Status --', opts: ['Belum Menikah', 'Menikah', 'Duda', 'Janda'] },
+    jabatanAum: {
+      label: 'Jabatan di AUM / Jabatan Pekerjaan', ph: '-- Pilih Jabatan di AUM --', other: 'Tulis jabatan lainnya (wajib diisi)...',
+      opts: ['Guru', 'Musyrif/ah', 'Murafiq/ah', 'Staf Keuangan', 'Staf Kesekretariatan', 'Staf Baitul Marhamah', 'Red Guard', 'Garda', 'PMR', 'Paskibra', 'Tapak Suci', 'Panahan', 'Padus', 'Marching Band', 'Futsal']
+    },
+    kesiapan: { label: 'Kesiapan Mengikuti Baitul Arqam', ph: '-- Pilih Kesiapan --', opts: ['Sangat Siap', 'Siap', 'Cukup Siap', 'Tidak Siap'] },
+    bacaQuran: { label: 'Kemampuan Tentang Membaca Al-Quran', ph: '-- Pilih Kemampuan Membaca --', opts: ['Sangat Lancar', 'Lancar', 'Cukup', 'Masih Terbata-Bata', 'Belum Bisa'] },
+    pahamQuran: { label: 'Kemampuan Memahami Bacaan Al-Qur’an', ph: '-- Pilih Kemampuan Memahami --', opts: ['Sangat Baik', 'Baik', 'Cukup', 'Kurang', 'Tidak Memahami'] },
+    aktivitasQuran: { label: 'Aktifitas Membaca Al-Qur’an Dalam Sehari', ph: '-- Pilih Aktifitas Membaca --', other: 'Tulis kebiasaan membaca Al-Qur\'an (wajib diisi)...', opts: ['Tidak Pernah', 'Kurang dari 1 Halaman', '1 - 2 Halaman', '3 - 5 Halaman'] },
+    koleksiBuku: { label: 'Jumlah Koleksi Buku Agama', ph: '-- Pilih Koleksi Buku Agama --', other: 'Tulis jumlah koleksi buku (wajib diisi)...', opts: ['Tidak Ada', '1 - 5 Buku', '6 - 10 Buku', '11 - 15 Buku'] },
+    waktuBacaBuku: { label: 'Waktu Yang Diluangkan Untuk Membaca Buku Per Hari', ph: '-- Pilih Waktu Baca Buku --', other: 'Tulis waktu baca buku per hari (wajib diisi)...', opts: ['Tidak Membaca', 'Kurang dari 15 Menit', '15 - 30 Menit', '30 - 60 Menit'] },
+    backgroundKeluarga: { label: 'Background Keluarga', ph: '-- Pilih Background Keluarga --', other: 'Tulis background keluarga (wajib diisi)...', opts: ['Muhammadiyah', 'Persis', 'Nahdlatul Ulama'] },
+    memilikiNktam: { label: 'Memiliki NKTAM (Nomor Kartu Tanda Anggota Muhammadiyah)', ph: '-- Pilih Kepemilikan NKTAM --', opts: ['Ya', 'Tidak'] },
+    langgananMajalah: { label: 'Apakah Berlangganan Majalah Suara Muhammadiyah / Aisyiyah', ph: '-- Pilih Langganan Majalah --', opts: ['Ya, Suara Muhammadiyah', 'Ya, Suara Aisyiyah', 'Ya, Keduanya', 'Tidak'] },
+    telahAktif: { label: 'Telah Aktif Di Muhammadiyah', ph: '-- Pilih Lama Aktif --', other: 'Tulis lama aktif di Muhammadiyah (wajib diisi)...', opts: ['Tidak Pernah', 'Kurang dari 1 Tahun', '1 - 2 Tahun', '3 - 5 Tahun'] },
+  };
+
+  const CHECKS = {
+    sumberInfoGroup: {
+      other: 'sumberInfoLainnya', label: 'Sumber Mengetahui Informasi Tentang Muhammadiyah (Pilih Minimal 1 / Isi Lainnya) *',
+      labelCls: 'heading-accent', color: 'accent-indigo-600', exclusive: [],
+      items: ['Keluarga', 'Guru / Dosen', 'Teman', 'Media Sosial', 'Pengajian / Tabligh', 'Kegiatan AUM']
+    },
+    ortomGroup: {
+      other: 'ortomLainnya', label: 'Pernah / Aktif Di Ortom Muhammadiyah (Pilih Minimal 1 / Isi Lainnya) *',
+      labelCls: 'sub-accent', color: 'accent-amber-600', exclusive: ['Tidak Pernah'],
+      items: ['Hizbul Wathan', 'IPM', 'IMM', 'Nasyiatul ‘Aisyiyah', 'Tapak Suci', 'Tidak Pernah']
+    },
+    aumAktifGroup: {
+      other: 'aumAktifLainnya', label: 'Aktif Di Amal Usaha Muhammadiyah (Pilih Minimal 1 / Isi Lainnya) *',
+      labelCls: 'heading-accent', color: 'accent-indigo-600', exclusive: ['Tidak Pernah'],
+      items: ['Sekolah / Madrasah', 'Perguruan Tinggi', 'Rumah Sakit / Klinik', 'Panti Asuhan', 'Masjid', 'Koperasi', 'Tidak Pernah']
+    },
+    pelatihanGroup: {
+      other: 'pelatihanLainnya', label: 'Pelatihan / Training Yang Pernah Diikuti Di Muhammadiyah (Pilih Minimal 1 / Isi Lainnya) *',
+      labelCls: 'sub-accent', color: 'accent-emerald-600', exclusive: ['Belum Pernah Mengikuti'],
+      items: ['Latihan Instruktur', 'Pelatihan Kepemimpinan', 'Tabligh Training', 'Belum Pernah Mengikuti']
+    },
+  };
+
+  // [field, label, lebar kolom (3 = penuh), daftar (array)]
+  const EDIT_FIELDS = [
+    ['namaLengkap', 'Nama Lengkap'], ['status', 'Status'], ['jabatan', 'Jabatan di AUM'], ['tempatLahir', 'Tempat Lahir'],
+    ['tanggalLahir', 'Tanggal Lahir'], ['noHp', 'No. HP / WhatsApp'], ['nktam', 'Memiliki NKTAM'], ['kesiapan', 'Kesiapan Baitul Arqam'],
+    ['alamat', 'Alamat Rumah', 3], ['bacaQuran', 'Membaca Al-Qur\'an'], ['pahamQuran', 'Memahami Bacaan'],
+    ['aktivitasQuran', 'Aktivitas Baca Al-Qur\'an / Hari'], ['koleksiBuku', 'Koleksi Buku Agama'], ['waktuBacaBuku', 'Waktu Baca Buku / Hari'],
+    ['backgroundKeluarga', 'Background Keluarga'], ['majalah', 'Majalah SM / Aisyiyah'], ['tokohBerpengaruh', 'Tokoh Paling Berpengaruh'],
+    ['lamaAktif', 'Telah Aktif di Muhammadiyah'], ['sumberInfo', 'Sumber Info Muhammadiyah', 1, true], ['ortom', 'Ortom Muhammadiyah', 1, true],
+    ['aumAktif', 'Aktif di AUM', 1, true], ['pelatihan', 'Pelatihan Diikuti (pisahkan dengan koma)', 3, true],
+    ['harapan', 'Harapan Terhadap Muhammadiyah', 3, false, true], ['kontribusi', 'Kontribusi di Persyarikatan', 3, false, true],
+  ];
+
+  const STORAGE_KEY_LOGO = 'ba2026_brand_logo_v10';
+  const STORAGE_KEY_ADMIN_PHOTO = 'ba2026_admin_photo_v10';
+  const STORAGE_KEY_SCRIPT_URL = 'ba2026_apps_script_url_v10';
+  const STORAGE_KEY_UI_STATE = 'ba2026_ui_state_v10';
+  const STORAGE_KEY_DRAFT = 'ba2026_form_draft_v11';
+  const TOKEN_KEY = 'ba2026_admin_token_v11'; // sessionStorage: hilang saat tab ditutup
+  const DRAFT_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+  const PHOTO_PLACEHOLDER = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='200' viewBox='0 0 160 200'%3E%3Crect width='160' height='200' rx='14' fill='%23334155'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%23e2e8f0' font-size='13' font-family='sans-serif'%3EFoto 3x4 / 4x6%3C/text%3E%3C/svg%3E";
+  const THUMB_PLACEHOLDER = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='48'%3E%3Crect width='40' height='48' rx='6' fill='%2364748b'/%3E%3C/svg%3E";
+
+  let cachedRecords = [];
+  let registeredKeys = new Set();
+  let currentPesertaPhotoBase64 = '';
+  let currentPesertaPhotoMime = 'image/jpeg';
+  let editNewPhotoBase64 = '';
+  let editNewPhotoMime = 'image/jpeg';
+  let draftTimer = null;
+
+  /* ---------- Util keamanan & umum ---------- */
+  function esc(s) {
+    return String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, (c) =>
+      ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+  function safeUrl(u) {
+    const s = String(u || '').trim();
+    return /^(https:\/\/|data:image\/)/i.test(s) ? s : '';
+  }
+  function nameKey(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
+  function safeSetLocalStorage(key, value) { try { localStorage.setItem(key, value); } catch (e) {} }
+  function splitList(s) { return String(s || '').split(',').map((x) => x.trim()).filter(Boolean); }
+  function $(id) { return document.getElementById(id); }
+
+  function normalizePhoneText(val) {
+    if (!val) return '';
+    let s = String(val).trim();
+    if (!s) return '';
+    s = s.replace(/^'+/, '').replace(/[^\d+]/g, '');
+    if (s.startsWith('+62')) s = '0' + s.slice(3);
+    else if (/^62\d{8,}$/.test(s)) s = '0' + s.slice(2);
+    else if (/^8\d{7,}$/.test(s)) s = '0' + s;
+    return s;
+  }
+  function isValidPhone(s) { return /^0\d{8,14}$/.test(s); }
+  function formatPhoneInput(el) { if (el) el.value = normalizePhoneText(el.value); }
+
+  const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+  const BULAN_KEYS = { jan: 0, feb: 1, mar: 2, apr: 3, mei: 4, may: 4, jun: 5, jul: 6, agu: 7, agt: 7, aug: 7, sep: 8, okt: 9, oct: 9, nov: 10, des: 11, dec: 11 };
+  function fmtTgl(d, m, y) { return `${String(d).padStart(2, '0')} ${BULAN[m]} ${y}`; }
+
+  function formatTanggalIndonesia(val) {
+    if (!val) return '';
+    const str = String(val).trim();
+    if (!str) return '';
+    if (/^\d{4}-\d{1,2}-\d{1,2}T/.test(str)) {
+      const d = new Date(str);
+      if (!isNaN(d.getTime())) return fmtTgl(d.getDate(), d.getMonth(), d.getFullYear());
+    }
+    let m = str.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+    if (m) { const bi = +m[2] - 1; if (bi >= 0 && bi < 12) return fmtTgl(+m[3], bi, m[1]); }
+    m = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+    if (m) { const bi = +m[2] - 1; if (bi >= 0 && bi < 12) return fmtTgl(+m[1], bi, m[3]); }
+    return str;
+  }
+
+  // Validasi ketat untuk input baru. Hasil '' = tidak valid.
+  function normalizeTanggalStrict(val) {
+    const str = String(val || '').trim();
+    if (!str) return '';
+    let d, m, y, x;
+    if ((x = str.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/))) { y = +x[1]; m = +x[2] - 1; d = +x[3]; }
+    else if ((x = str.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/))) { d = +x[1]; m = +x[2] - 1; y = +x[3]; }
+    else if ((x = str.match(/^(\d{1,2})\s+([A-Za-z]+)\.?\s+(\d{4})$/))) {
+      d = +x[1]; y = +x[3];
+      const k = BULAN_KEYS[x[2].toLowerCase().slice(0, 3)];
+      if (k === undefined) return '';
+      m = k;
+    } else return '';
+    const dt = new Date(y, m, d);
+    if (dt.getFullYear() !== y || dt.getMonth() !== m || dt.getDate() !== d) return '';
+    if (y < 1930 || y > new Date().getFullYear() - 15) return '';
+    return fmtTgl(d, m, y);
+  }
+
+  function compressImageFile(file, maxDim = 480, quality = 0.68, outType = 'image/jpeg') {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          let width = img.width, height = img.height;
+          if (width > maxDim || height > maxDim) {
+            if (width > height) { height = Math.round((height * maxDim) / width); width = maxDim; }
+            else { width = Math.round((width * maxDim) / height); height = maxDim; }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width; canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          if (outType === 'image/jpeg') { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, width, height); } // PNG transparan tidak jadi hitam
+          ctx.drawImage(img, 0, 0, width, height);
+          resolve({ dataUrl: canvas.toDataURL(outType, quality), mimeType: outType });
+        };
+        img.onerror = reject;
+        img.src = ev.target.result;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  /* ---------- API ---------- */
+  function getScriptUrl() {
+    const el = $('apps-script-url');
+    const fromInput = el ? el.value.trim() : '';
+    return fromInput || localStorage.getItem(STORAGE_KEY_SCRIPT_URL) || DEFAULT_APPS_SCRIPT_URL;
+  }
+  function getToken() { try { return sessionStorage.getItem(TOKEN_KEY) || ''; } catch (e) { return ''; } }
+
+  function parseServerJson(text) {
+    try { return JSON.parse(text); }
+    catch (e) { throw new Error('Server tidak mengembalikan data yang valid. Pastikan Web App sudah di-deploy ulang sebagai versi baru dan aksesnya "Anyone".'); }
+  }
+  async function apiPost(payload) {
+    const url = getScriptUrl();
+    if (!url) throw new Error('URL Apps Script belum diatur.');
+    const res = await fetch(url, { method: 'POST', redirect: 'follow', body: JSON.stringify(payload) });
+    return parseServerJson(await res.text());
+  }
+  async function apiGet(params) {
+    const url = getScriptUrl();
+    if (!url) throw new Error('URL Apps Script belum diatur.');
+    const qs = new URLSearchParams({ ...params, t: Date.now() }).toString();
+    const res = await fetch(url + (url.includes('?') ? '&' : '?') + qs, { method: 'GET', redirect: 'follow' });
+    return parseServerJson(await res.text());
+  }
+  async function adminPost(payload) {
+    const json = await apiPost({ ...payload, token: getToken() });
+    if (json && json.status === 'unauthorized') {
+      handleUnauthorized();
+      throw new Error('Sesi admin berakhir, silakan login ulang.');
+    }
+    return json;
+  }
+  function handleUnauthorized() {
+    try { sessionStorage.removeItem(TOKEN_KEY); } catch (e) {}
+    cachedRecords = [];
+    $('admin-dashboard').classList.add('hidden');
+    $('admin-login-box').classList.remove('hidden');
+    closeAdminEditPanel();
+    closeCvPreview();
+  }
+
+  /* ---------- UI state ---------- */
+  function getUiState() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY_UI_STATE) || '{}'); } catch (e) { return {}; } }
+  function saveUiState(patch) { safeSetLocalStorage(STORAGE_KEY_UI_STATE, JSON.stringify({ ...getUiState(), ...patch })); }
+
+  function showToast(msg) {
+    const box = $('toast-box');
+    box.textContent = msg;
+    box.classList.remove('hidden');
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => box.classList.add('hidden'), 5000);
+  }
+
+  function toggleTheme() {
+    const html = document.documentElement;
+    html.classList.toggle('dark');
+    const isDark = html.classList.contains('dark');
+    $('theme-label').textContent = isDark ? 'Mode Terang' : 'Mode Gelap';
+    saveUiState({ theme: isDark ? 'dark' : 'light' });
+  }
+
+  function applyBrandLogo(urlOrData) {
+    const u = safeUrl(urlOrData);
+    if (!u) return;
+    $('brand-logo-img').src = u;
+    const fav = $('dynamic-favicon');
+    fav.removeAttribute('type'); // jangan paksa svg bila isinya PNG/JPEG
+    fav.href = u;
+  }
+
+  /* ---------- Render field dinamis ---------- */
+  function selectHtml(id) {
+    const c = SELECTS[id];
+    const opts = c.opts.concat(c.other ? [OTHER] : []).map((o) => `<option value="${esc(o)}">${esc(o)}</option>`).join('');
+    return `<div>
+      <label for="${id}" class="block text-xs font-semibold mb-1.5">${esc(c.label)} *</label>
+      <select id="${id}" ${c.other ? `onchange="toggleOtherInput('${id}','${id}Lainnya')"` : ''} class="glass-select w-full rounded-2xl px-3.5 py-2.5 text-sm">
+        <option value="">${esc(c.ph)}</option>${opts}
+      </select>
+      ${c.other ? `<input type="text" id="${id}Lainnya" maxlength="200" aria-label="${esc(c.label)} (lainnya)" placeholder="${esc(c.other)}" class="glass-input hidden w-full rounded-xl px-3 py-2 text-xs mt-2" />` : ''}
+    </div>`;
+  }
+  function checksHtml(id) {
+    const c = CHECKS[id];
+    const items = c.items.map((v) => `<label class="flex items-center gap-2"><input type="checkbox" value="${esc(v)}" class="${c.color}" /> ${esc(v)}</label>`).join('');
+    return `<div class="subtle-panel p-4 rounded-2xl space-y-2">
+      <div class="block text-xs font-bold ${c.labelCls}">${esc(c.label)}</div>
+      <div id="${id}" class="grid grid-cols-2 gap-2 text-xs">${items}</div>
+      <input type="text" id="${c.other}" maxlength="200" aria-label="Lainnya" placeholder="Lainnya (Tulis Sendiri)..." class="glass-input w-full rounded-xl px-3 py-1.5 text-xs mt-1" />
+    </div>`;
+  }
+  function buildDynamicFields() {
+    document.querySelectorAll('[data-select]').forEach((el) => { el.outerHTML = selectHtml(el.dataset.select); });
+    document.querySelectorAll('[data-checks]').forEach((el) => { el.outerHTML = checksHtml(el.dataset.checks); });
+
+    $('edit-fields').innerHTML = EDIT_FIELDS.map(([f, label, span, , area]) => {
+      const cls = span === 3 ? 'sm:col-span-2 lg:col-span-3' : '';
+      const input = area
+        ? `<textarea id="edit-${f}" rows="2" class="glass-textarea w-full rounded-xl px-3 py-2"></textarea>`
+        : `<input type="text" id="edit-${f}" class="glass-input w-full rounded-xl px-3 py-2" ${f === 'noHp' ? 'onblur="formatPhoneInput(this)"' : ''} />`;
+      return `<div class="${cls}"><label for="edit-${f}" class="block font-semibold mb-1">${esc(label)}</label>${input}</div>`;
+    }).join('');
+
+    // Pilihan "Tidak Pernah" tidak boleh bersama pilihan lain
+    Object.entries(CHECKS).forEach(([gid, c]) => {
+      const group = $(gid);
+      const other = $(c.other);
+      group.addEventListener('change', (e) => {
+        const cb = e.target;
+        if (!cb || cb.type !== 'checkbox' || !cb.checked) return;
+        if (c.exclusive.includes(cb.value)) {
+          group.querySelectorAll('input[type="checkbox"]').forEach((o) => { if (o !== cb) o.checked = false; });
+          other.value = '';
+        } else {
+          group.querySelectorAll('input[type="checkbox"]').forEach((o) => { if (c.exclusive.includes(o.value)) o.checked = false; });
+        }
+      });
+      other.addEventListener('input', () => {
+        if (other.value.trim()) group.querySelectorAll('input[type="checkbox"]').forEach((o) => { if (c.exclusive.includes(o.value)) o.checked = false; });
+      });
+    });
+
+    // Enter di kolom teks tidak boleh melompat/mengirim form
+    $('biodata-form').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && e.target.tagName === 'INPUT') e.preventDefault();
+    });
+  }
+
+  function resetAllDropdownsToPlaceholder() {
+    document.querySelectorAll('select.glass-select').forEach((sel) => {
+      if (sel.id.startsWith('edit-') || sel.id === 'admin-filter') return;
+      sel.selectedIndex = 0;
+    });
+  }
+  function refreshOtherInputs() {
+    Object.entries(SELECTS).forEach(([id, c]) => { if (c.other) toggleOtherInput(id, id + 'Lainnya'); });
+  }
+  function toggleOtherInput(selectId, inputId) {
+    const t = $(inputId);
+    if (t) t.classList.toggle('hidden', $(selectId).value !== OTHER);
+  }
+
+  /* ---------- Gate ---------- */
+  function handleKepastianChange(skipSave) {
+    const val = $('kepastianMengikuti').value;
+    const isNot = val === NOT_ATTENDING;
+    $('alasan-tidak-ikut-box').classList.toggle('hidden', !isNot);
+    if (!isNot) $('alasanTidakMengikuti').value = '';
+    updateGateStatusBadge();
+    if (skipSave !== true) saveFormDraft();
+  }
+  function updateGateStatusBadge() {
+    const val = $('kepastianMengikuti').value;
+    const badge = $('gate-status-badge');
+    if (val === NOT_ATTENDING) {
+      badge.textContent = 'Status: Tidak Dapat Mengikuti (Wajib Surat Izin ke Mudir)';
+      badge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-500/20 sub-accent border border-amber-500/40';
+    } else if (val) {
+      badge.textContent = `Status: ${val}`;
+      badge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/40';
+    } else {
+      badge.textContent = '';
+    }
+  }
+  function validateGateSilent() {
+    const k = $('kepastianMengikuti').value.trim();
+    if (!k) return false;
+    if (k === NOT_ATTENDING) return Boolean($('alasanTidakMengikuti').value.trim());
+    return true;
+  }
+  function validateGate() {
+    const k = $('kepastianMengikuti').value.trim();
+    if (!k) {
+      showToast('Silakan pilih Kepastian Mengikuti / Menghadiri Baitul Arqam terlebih dahulu.');
+      $('kepastianMengikuti').focus();
+      return false;
+    }
+    if (k === NOT_ATTENDING && !$('alasanTidakMengikuti').value.trim()) {
+      showToast('Karena memilih Tidak Dapat Mengikuti, uraian Alasan Tidak Dapat Mengikuti wajib diisi.');
+      $('alasanTidakMengikuti').focus();
+      return false;
+    }
+    return true;
+  }
+  function enterMainFormFromGate() {
+    if (!validateGate()) return;
+    saveFormDraft();
+    setFormGateEntered(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function backToGate() { setFormGateEntered(false); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  function setFormGateEntered(entered) {
+    $('gate-card').classList.toggle('hidden', entered);
+    $('form-progress-card').classList.toggle('hidden', !entered);
+    $('biodata-form').classList.toggle('hidden', !entered);
+    updateGateStatusBadge();
+    saveUiState({ gateEntered: entered });
+  }
+
+  /* ---------- Init ---------- */
+  async function initApp() {
+    try { localStorage.removeItem('ba2026_participants_v8'); localStorage.removeItem('ba2026_participants_v7'); localStorage.removeItem('ba2026_form_draft_v10'); } catch (e) {}
+
+    buildDynamicFields();
+    $('fotoPesertaPreview').src = PHOTO_PLACEHOLDER;
+
+    const selectEl = $('namaDropdown');
+    PARTICIPANT_NAMES.forEach((name) => {
+      const opt = document.createElement('option');
+      opt.value = name; opt.textContent = name;
+      selectEl.appendChild(opt);
+    });
+
+    resetAllDropdownsToPlaceholder();
+    const uiState = getUiState();
+
+    if (uiState.theme === 'light') {
+      document.documentElement.classList.remove('dark');
+      $('theme-label').textContent = 'Mode Gelap';
+    }
+
+    const savedLogo = localStorage.getItem(STORAGE_KEY_LOGO);
+    if (savedLogo) applyBrandLogo(savedLogo);
+    const savedAdminPhoto = safeUrl(localStorage.getItem(STORAGE_KEY_ADMIN_PHOTO));
+    if (savedAdminPhoto) $('admin-avatar-img').src = savedAdminPhoto;
+
+    $('apps-script-url').value = localStorage.getItem(STORAGE_KEY_SCRIPT_URL) || DEFAULT_APPS_SCRIPT_URL;
+
+    restoreFormDraft();
+    refreshOtherInputs();
+    handleKepastianChange(true);
+    goToStep(uiState.step || 1, false);
+
+    const show = Boolean(uiState.gateEntered) && validateGateSilent();
+    $('gate-card').classList.toggle('hidden', show);
+    $('form-progress-card').classList.toggle('hidden', !show);
+    $('biodata-form').classList.toggle('hidden', !show);
+    onNameChanged();
+
+    const hasToken = Boolean(getToken());
+    if (hasToken) {
+      $('admin-login-box').classList.add('hidden');
+      $('admin-dashboard').classList.remove('hidden');
+    }
+    switchView(uiState.view || 'form', false);
+    renderAdminTable();
+
+    loadPublicConfig();
+    if (hasToken && (uiState.view === 'admin')) fetchAdminData(true);
+  }
+
+  async function loadPublicConfig() {
+    try {
+      const json = await apiGet({ action: 'config' });
+      if (json.logoDataUrl) { safeSetLocalStorage(STORAGE_KEY_LOGO, json.logoDataUrl); applyBrandLogo(json.logoDataUrl); }
+      if (Array.isArray(json.registeredNames)) {
+        registeredKeys = new Set(json.registeredNames.map(nameKey));
+        Array.from($('namaDropdown').options).forEach((opt) => {
+          if (!opt.value) return;
+          opt.textContent = opt.value + (registeredKeys.has(nameKey(opt.value)) ? '  ✓ (sudah terdaftar)' : '');
+        });
+        onNameChanged();
+      }
+    } catch (e) { /* form tetap bisa dipakai tanpa data publik */ }
+  }
+
+  function switchView(view, persist = true) {
+    $('view-form').classList.toggle('hidden', view !== 'form');
+    $('view-admin').classList.toggle('hidden', view !== 'admin');
+    $('tab-btn-form').className = view === 'form'
+      ? 'px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-md transition'
+      : 'nav-btn-inactive px-3.5 py-2 rounded-xl text-xs font-semibold transition';
+    $('tab-btn-admin').className = view === 'admin'
+      ? 'px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-md transition'
+      : 'nav-btn-inactive px-3.5 py-2 rounded-xl text-xs font-semibold transition';
+    if (persist) saveUiState({ view });
+    if (view === 'admin' && getToken()) { renderAdminTable(); fetchAdminData(true); }
+  }
+
+  /* ---------- Validasi ---------- */
+  function checkSelectOrOtherValid(selectId, otherId, label) {
+    const sel = $(selectId);
+    const val = sel ? sel.value.trim() : '';
+    if (!val) { showToast(`Kolom "${label}" wajib dipilih dan tidak boleh kosong.`); if (sel) sel.focus(); return false; }
+    if (val === OTHER) {
+      const o = $(otherId);
+      if (!o || !o.value.trim()) { showToast(`Uraian "${label} (Lainnya)" wajib diisi.`); if (o) o.focus(); return false; }
+    }
+    return true;
+  }
+  function checkCheckboxOrOtherValid(groupId, otherId, label) {
+    const n = document.querySelectorAll(`#${groupId} input[type="checkbox"]:checked`).length;
+    if (n === 0 && !$(otherId).value.trim()) {
+      showToast(`Bagian "${label}" wajib dipilih minimal satu atau ditulis pada kolom Lainnya.`);
+      document.querySelector(`#${groupId} input[type="checkbox"]`).focus();
+      return false;
+    }
+    return true;
+  }
+  function fail(step, msg, el) { goToStep(step); showToast(msg); if (el) el.focus(); return false; }
+
+  function validateStep1() {
+    if (!validateGate()) { setFormGateEntered(false); return false; }
+
+    const drop = $('namaDropdown').value.trim();
+    const manual = $('namaManual').value.trim();
+    const koreksi = $('namaKoreksi').value.trim();
+    const ganti = $('gantiNamaCheck').checked;
+    if (ganti && !koreksi) return fail(1, 'Karena centang Ganti Nama aktif, penulisan nama yang benar wajib diisi.', $('namaKoreksi'));
+    if (!((ganti && koreksi) || manual || drop)) return fail(1, 'Nama Lengkap wajib dipilih dari daftar atau ditulis sendiri.', $('namaDropdown'));
+
+    for (const [id, label] of [['jenisKelamin', 'Jenis Kelamin'], ['statusNikah', 'Status']]) {
+      if (!$(id).value.trim()) return fail(1, `Kolom "${label}" wajib diisi.`, $(id));
+    }
+    if (!checkSelectOrOtherValid('jabatanAum', 'jabatanAumLainnya', 'Jabatan di AUM / Jabatan Pekerjaan')) { goToStep(1); return false; }
+    if (!$('tempatLahir').value.trim()) return fail(1, 'Kolom "Tempat Lahir" wajib diisi.', $('tempatLahir'));
+
+    const tglRaw = $('tanggalLahirManual').value.trim() || $('tanggalLahirPicker').value.trim();
+    if (!tglRaw) return fail(1, 'Kolom "Tanggal Lahir" wajib diisi.', $('tanggalLahirManual'));
+    if (!normalizeTanggalStrict(tglRaw)) return fail(1, 'Format Tanggal Lahir tidak valid. Contoh: 06 Maret 1987 atau 06/03/1987.', $('tanggalLahirManual'));
+
+    const hp = normalizePhoneText($('noHp').value);
+    if (!hp) return fail(1, 'Kolom "No. HP / WhatsApp" wajib diisi.', $('noHp'));
+    if (!isValidPhone(hp)) return fail(1, 'No. HP tidak valid. Gunakan 9-15 digit, contoh: 081234567890.', $('noHp'));
+    $('noHp').value = hp;
+
+    if (!$('alamatRumah').value.trim()) return fail(1, 'Kolom "Alamat Rumah" wajib diisi.', $('alamatRumah'));
+
+    for (const [id, label] of [['kesiapan', 'Kesiapan Mengikuti Baitul Arqam'], ['bacaQuran', 'Kemampuan Tentang Membaca Al-Quran'], ['pahamQuran', 'Kemampuan Memahami Bacaan Al-Qur’an']]) {
+      if (!$(id).value.trim()) return fail(1, `Kolom "${label}" wajib dipilih.`, $(id));
+    }
+    for (const id of ['aktivitasQuran', 'koleksiBuku', 'waktuBacaBuku']) {
+      if (!checkSelectOrOtherValid(id, id + 'Lainnya', SELECTS[id].label)) { goToStep(1); return false; }
+    }
+    return true;
+  }
+
+  function validateStep2() {
+    for (const id of ['backgroundKeluarga', 'telahAktif']) {
+      if (!checkSelectOrOtherValid(id, id + 'Lainnya', SELECTS[id].label)) { goToStep(2); return false; }
+    }
+    for (const id of ['memilikiNktam', 'langgananMajalah']) {
+      if (!$(id).value.trim()) return fail(2, `Kolom "${SELECTS[id].label}" wajib dipilih.`, $(id));
+    }
+    if (!$('tokohBerpengaruh').value.trim()) return fail(2, 'Kolom "Tokoh Muhammadiyah Yang Paling Berpengaruh" wajib diisi.', $('tokohBerpengaruh'));
+    const names = { sumberInfoGroup: 'Sumber Mengetahui Informasi Tentang Muhammadiyah', ortomGroup: 'Pernah / Aktif Di Ortom Muhammadiyah', aumAktifGroup: 'Aktif Di Amal Usaha Muhammadiyah', pelatihanGroup: 'Pelatihan / Training Yang Pernah Diikuti Di Muhammadiyah' };
+    for (const [gid, c] of Object.entries(CHECKS)) {
+      if (!checkCheckboxOrOtherValid(gid, c.other, names[gid])) { goToStep(2); return false; }
+    }
+    if (!$('harapanMuhammadiyah').value.trim()) return fail(2, 'Kolom "Harapan Anda Terhadap Muhammadiyah" wajib diisi.', $('harapanMuhammadiyah'));
+    if (!$('kontribusiMuhammadiyah').value.trim()) return fail(2, 'Kolom "Kontribusi Yang Dapat Anda Berikan Di Persyarikatan Muhammadiyah" wajib diisi.', $('kontribusiMuhammadiyah'));
+    return true;
+  }
+
+  function validateStep3() {
+    if (!currentPesertaPhotoBase64) return fail(3, 'Pas foto wajib diunggah dan harus menampilkan wajah/muka yang jelas.', $('fotoPesertaInput'));
+    const box = $('konfirmasiWajahJelas');
+    if (!box.checked) return fail(3, 'Centang pernyataan bahwa foto yang diunggah menampilkan wajah/muka yang jelas.', box);
+    return true;
+  }
+
+  function nextFromStep1() { if (validateStep1()) { goToStep(2); window.scrollTo({ top: 0, behavior: 'smooth' }); } }
+  function nextFromStep2() { if (validateStep1() && validateStep2()) { goToStep(3); window.scrollTo({ top: 0, behavior: 'smooth' }); } }
+
+  function goToStep(step, persist = true) {
+    [1, 2, 3].forEach((s) => {
+      $(`step-panel-${s}`).classList.toggle('hidden', s !== step);
+      $(`step-pill-${s}`).className = s === step
+        ? 'p-2.5 rounded-2xl text-left border border-indigo-500 bg-indigo-500/15 transition'
+        : 'subtle-panel p-2.5 rounded-2xl text-left opacity-80 transition';
+    });
+    const titles = {
+      1: "Langkah 1 dari 3: Pengisian Biodata & Literasi Al-Qur'an",
+      2: 'Langkah 2 dari 3: Tentang Muhammadiyah',
+      3: 'Langkah 3 dari 3: Upload Foto & Simpan',
+    };
+    $('step-title').textContent = titles[step] || titles[1];
+    updateAutoFileNameLabel();
+    if (persist) saveUiState({ step });
+  }
+
+  /* ---------- Draft (kedaluwarsa 24 jam; foto tidak disimpan) ---------- */
+  const DRAFT_FIELDS = [
+    'kepastianMengikuti', 'alasanTidakMengikuti', 'namaDropdown', 'namaManual', 'namaKoreksi', 'jenisKelamin', 'statusNikah',
+    'jabatanAum', 'jabatanAumLainnya', 'tempatLahir', 'tanggalLahirPicker', 'tanggalLahirManual', 'noHp', 'alamatRumah',
+    'kesiapan', 'bacaQuran', 'pahamQuran', 'aktivitasQuran', 'aktivitasQuranLainnya', 'koleksiBuku', 'koleksiBukuLainnya',
+    'waktuBacaBuku', 'waktuBacaBukuLainnya', 'backgroundKeluarga', 'backgroundKeluargaLainnya', 'memilikiNktam',
+    'langgananMajalah', 'telahAktif', 'telahAktifLainnya', 'tokohBerpengaruh', 'sumberInfoLainnya', 'ortomLainnya',
+    'aumAktifLainnya', 'pelatihanLainnya', 'harapanMuhammadiyah', 'kontribusiMuhammadiyah'
+  ];
+  function saveFormDraft() {
+    clearTimeout(draftTimer);
+    draftTimer = setTimeout(() => {
+      const draft = { savedAt: Date.now(), values: {}, gantiNamaCheck: $('gantiNamaCheck').checked, checks: {} };
+      DRAFT_FIELDS.forEach((id) => { const el = $(id); if (el) draft.values[id] = el.value; });
+      Object.keys(CHECKS).forEach((gid) => { draft.checks[gid] = collectChecked(gid, ''); });
+      safeSetLocalStorage(STORAGE_KEY_DRAFT, JSON.stringify(draft));
+    }, 300);
+  }
+  function restoreFormDraft() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY_DRAFT);
+      if (!raw) return;
+      const draft = JSON.parse(raw);
+      if (!draft.savedAt || Date.now() - draft.savedAt > DRAFT_MAX_AGE_MS) { localStorage.removeItem(STORAGE_KEY_DRAFT); return; }
+      Object.entries(draft.values || {}).forEach(([id, val]) => { const el = $(id); if (el && val !== undefined) el.value = val; });
+      if (draft.gantiNamaCheck) { $('gantiNamaCheck').checked = true; toggleGantiNama(); }
+      Object.entries(draft.checks || {}).forEach(([gid, arr]) => {
+        if (!Array.isArray(arr)) return;
+        document.querySelectorAll(`#${gid} input[type="checkbox"]`).forEach((cb) => { cb.checked = arr.includes(cb.value); });
+      });
+    } catch (e) {}
+  }
+
+  /* ---------- Nama & foto ---------- */
+  function toggleGantiNama() {
+    const checked = $('gantiNamaCheck').checked;
+    const input = $('namaKoreksi');
+    input.disabled = !checked;
+    if (!checked) input.value = '';
+    onNameChanged();
+  }
+  function syncDateFromPicker() {
+    const v = $('tanggalLahirPicker').value;
+    if (v) $('tanggalLahirManual').value = formatTanggalIndonesia(v);
+  }
+  function getActiveParticipantName() {
+    const koreksi = $('namaKoreksi').value.trim();
+    if ($('gantiNamaCheck').checked && koreksi) return koreksi;
+    const manual = $('namaManual').value.trim();
+    if (manual) return manual;
+    return $('namaDropdown').value.trim() || 'Peserta_Baitul_Arqam';
+  }
+  function sanitizeDriveFileName(name) { return String(name).trim().replace(/[\\/:*?"<>|]/g, '_').replace(/\s+/g, '_'); }
+  function updateAutoFileNameLabel() {
+    $('autoFileNameInfo').textContent = `Nama file otomatis di Drive: ${sanitizeDriveFileName(getActiveParticipantName())}.jpg`;
+  }
+  function onNameChanged() {
+    updateAutoFileNameLabel();
+    const name = getActiveParticipantName();
+    const known = name !== 'Peserta_Baitul_Arqam' && registeredKeys.has(nameKey(name));
+    $('nama-registered-hint').classList.toggle('hidden', !known);
+  }
+
+  async function handlePesertaPhotoUpload(e) {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    showToast('Memproses foto peserta (pastikan wajah terlihat jelas)...');
+    try {
+      const c = await compressImageFile(file, 480, 0.68);
+      currentPesertaPhotoBase64 = c.dataUrl;
+      currentPesertaPhotoMime = c.mimeType;
+      $('fotoPesertaPreview').src = c.dataUrl;
+      updateAutoFileNameLabel();
+      showToast('Foto siap. Pastikan wajah terlihat jelas lalu centang pernyataan wajib.');
+    } catch (err) { showToast('Gagal memproses foto. Silakan pilih ulang.'); }
+  }
+
+  function collectChecked(groupId, otherInputId) {
+    const arr = Array.from(document.querySelectorAll(`#${groupId} input[type="checkbox"]:checked`)).map((el) => el.value);
+    if (otherInputId) { const o = $(otherInputId).value.trim(); if (o) arr.push(o); }
+    return arr;
+  }
+  function resolveSelectOrOther(selectId, otherId) {
+    const v = $(selectId).value;
+    return v === OTHER ? ($(otherId).value.trim() || 'Lainnya') : v;
+  }
+
+  /* ---------- Simpan ---------- */
+  async function handleFormSubmit() {
+    if (!validateStep1() || !validateStep2() || !validateStep3()) return;
+
+    const kepastian = $('kepastianMengikuti').value.trim();
+    const alasan = kepastian === NOT_ATTENDING ? $('alasanTidakMengikuti').value.trim() : '-';
+    const namaLengkap = getActiveParticipantName();
+    const cleanName = sanitizeDriveFileName(namaLengkap);
+    const photoSnapshot = currentPesertaPhotoBase64;
+    const mimeSnapshot = currentPesertaPhotoMime;
+
+    const btn = $('submit-biodata-btn');
+    btn.disabled = true;
+    btn.textContent = 'Mengirim ke Server...';
+    showToast('Sedang mengirim biodata & foto, mohon tunggu...');
+
+    const record = {
+      kepastianMengikuti: kepastian,
+      alasanTidakMengikuti: alasan,
+      namaLengkap,
+      catatanNama: $('gantiNamaCheck').checked
+        ? `Tidak Sesuai -> ${$('namaKoreksi').value.trim()}`
+        : ($('namaManual').value.trim() ? 'Nama Ditulis Sendiri' : 'Sesuai Dropdown'),
+      jenisKelamin: $('jenisKelamin').value,
+      status: $('statusNikah').value,
+      jabatan: resolveSelectOrOther('jabatanAum', 'jabatanAumLainnya'),
+      tempatLahir: $('tempatLahir').value.trim(),
+      tanggalLahir: normalizeTanggalStrict($('tanggalLahirManual').value.trim() || $('tanggalLahirPicker').value),
+      alamat: $('alamatRumah').value.trim(),
+      noHp: normalizePhoneText($('noHp').value),
+      kesiapan: $('kesiapan').value,
+      bacaQuran: $('bacaQuran').value,
+      pahamQuran: $('pahamQuran').value,
+      aktivitasQuran: resolveSelectOrOther('aktivitasQuran', 'aktivitasQuranLainnya'),
+      koleksiBuku: resolveSelectOrOther('koleksiBuku', 'koleksiBukuLainnya'),
+      waktuBacaBuku: resolveSelectOrOther('waktuBacaBuku', 'waktuBacaBukuLainnya'),
+      backgroundKeluarga: resolveSelectOrOther('backgroundKeluarga', 'backgroundKeluargaLainnya'),
+      nktam: $('memilikiNktam').value,
+      sumberInfo: collectChecked('sumberInfoGroup', 'sumberInfoLainnya'),
+      majalah: $('langgananMajalah').value,
+      tokohBerpengaruh: $('tokohBerpengaruh').value.trim(),
+      lamaAktif: resolveSelectOrOther('telahAktif', 'telahAktifLainnya'),
+      ortom: collectChecked('ortomGroup', 'ortomLainnya'),
+      aumAktif: collectChecked('aumAktifGroup', 'aumAktifLainnya'),
+      pelatihan: collectChecked('pelatihanGroup', 'pelatihanLainnya'),
+      harapan: $('harapanMuhammadiyah').value.trim(),
+      kontribusi: $('kontribusiMuhammadiyah').value.trim(),
+    };
+
+    try {
+      const res = await apiPost({
+        action: 'save', ...record,
+        website: $('website').value, // honeypot
+        fileName: cleanName, mimeType: mimeSnapshot, photoBase64: photoSnapshot,
+      });
+
+      if (res && res.status === 'ok') {
+        clearTimeout(draftTimer);
+        try { localStorage.removeItem(STORAGE_KEY_DRAFT); } catch (e) {}
+        registeredKeys.add(nameKey(namaLengkap));
+        saveUiState({ step: 1, gateEntered: false });
+
+        $('biodata-form').classList.add('hidden');
+        $('form-progress-card').classList.add('hidden');
+        $('gate-card').classList.add('hidden');
+        $('saved-participant-name').textContent = namaLengkap;
+        $('saved-participant-kepastian').textContent = kepastian;
+        $('saved-surat-izin-note').classList.toggle('hidden', kepastian !== NOT_ATTENDING);
+        $('peserta-saved-card').classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        showToast(res.photoSaved === false ? res.message : `Biodata & foto ${namaLengkap} berhasil masuk ke Sheets & Drive!`);
+      } else if (res && res.status === 'duplicate') {
+        showToast(res.message);
+        $('nama-registered-hint').classList.remove('hidden');
+      } else {
+        showToast('Gagal menyimpan ke server: ' + ((res && res.message) || 'Cek deployment Apps Script'));
+      }
+    } catch (err) {
+      showToast('Gagal mengirim data: ' + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Simpan Biodata Peserta';
+    }
+  }
+
+  function resetFormForNextParticipant() {
+    $('biodata-form').reset();
+    resetAllDropdownsToPlaceholder();
+    refreshOtherInputs();
+    toggleGantiNama();
+    document.querySelectorAll('#biodata-form input[type="checkbox"]').forEach((cb) => { cb.checked = false; });
+    $('kepastianMengikuti').value = '';
+    $('alasanTidakMengikuti').value = '';
+    handleKepastianChange(true);
+    clearTimeout(draftTimer);
+    try { localStorage.removeItem(STORAGE_KEY_DRAFT); } catch (e) {}
+    currentPesertaPhotoBase64 = '';
+    $('fotoPesertaInput').value = '';
+    $('fotoPesertaPreview').src = PHOTO_PLACEHOLDER;
+    $('peserta-saved-card').classList.add('hidden');
+    $('form-progress-card').classList.add('hidden');
+    $('biodata-form').classList.add('hidden');
+    $('gate-card').classList.remove('hidden');
+    saveUiState({ step: 1, gateEntered: false });
+    goToStep(1);
+    onNameChanged();
+  }
+
+  /* ---------- Admin: login & sinkronisasi ---------- */
+  async function loginAdmin() {
+    const pwd = $('admin-password-input').value;
+    if (!pwd) { showToast('Masukkan password admin.'); return; }
+    const btn = $('admin-login-btn');
+    btn.disabled = true; btn.textContent = 'Memeriksa...';
+    try {
+      const json = await apiPost({ action: 'adminLogin', password: pwd });
+      if (json && json.status === 'ok' && json.token) {
+        try { sessionStorage.setItem(TOKEN_KEY, json.token); } catch (e) {}
+        $('admin-login-box').classList.add('hidden');
+        $('admin-dashboard').classList.remove('hidden');
+        $('admin-password-input').value = '';
+        saveUiState({ view: 'admin' });
+        showToast('Selamat datang di Portal Panitia / Admin.');
+        await fetchAdminData(true);
+      } else {
+        showToast((json && json.message) || 'Password tidak sesuai.');
+      }
+    } catch (err) {
+      showToast('Gagal login: ' + err.message);
+    } finally {
+      btn.disabled = false; btn.textContent = 'Masuk Portal Admin';
+    }
+  }
+  function logoutAdmin() {
+    handleUnauthorized();
+    showToast('Sesi admin ditutup.');
+  }
+  function saveScriptUrl() {
+    const url = $('apps-script-url').value.trim();
+    safeSetLocalStorage(STORAGE_KEY_SCRIPT_URL, url);
+    showToast('Web App URL disimpan.');
+    if (url && getToken()) fetchAdminData(false);
+  }
+  async function syncFromAppsScript() { await fetchAdminData(false); }
+
+  async function fetchAdminData(silent) {
+    if (!getToken()) return;
+    const label = $('sync-status-label');
+    if (label) label.textContent = 'Menghubungkan ke Google Apps Script...';
+    try {
+      const json = await adminPost({ action: 'list' });
+      if (json.logoDataUrl) { safeSetLocalStorage(STORAGE_KEY_LOGO, json.logoDataUrl); applyBrandLogo(json.logoDataUrl); }
+      if (json.adminPhotoDataUrl && safeUrl(json.adminPhotoDataUrl)) {
+        safeSetLocalStorage(STORAGE_KEY_ADMIN_PHOTO, json.adminPhotoDataUrl);
+        $('admin-avatar-img').src = json.adminPhotoDataUrl;
+      }
+      if (json.status === 'ok' && Array.isArray(json.data)) {
+        cachedRecords = json.data.map((row) => ({
+          ...row,
+          kepastianMengikuti: row.kepastianMengikuti || '',
+          alasanTidakMengikuti: row.alasanTidakMengikuti || '',
+          noHp: normalizePhoneText(row.noHp || ''),
+          tanggalLahir: formatTanggalIndonesia(row.tanggalLahir || ''),
+          photoData: row.photoUrl || '',
+        }));
+        registeredKeys = new Set(cachedRecords.map((r) => nameKey(r.namaLengkap)));
+        renderAdminTable();
+        if (label) label.textContent = `Terhubung (${cachedRecords.length} data di Sheets)`;
+        if (!silent) showToast(`Sinkronisasi berhasil (${cachedRecords.length} peserta di Sheets).`);
+      } else if (json.status === 'error') {
+        throw new Error(json.message || 'Server menolak permintaan');
+      }
+    } catch (err) {
+      if (label) label.textContent = `Gagal terhubung (${err.message})`;
+      if (!silent) showToast('Gagal terhubung: ' + err.message);
+    }
+  }
+
+  async function handleBrandLogoUpload(e) {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    try {
+      const c = await compressImageFile(file, 256, 0.92, 'image/png'); // PNG agar transparansi tetap
+      showToast('Mengunggah logo ke Drive...');
+      const json = await adminPost({ action: 'saveLogo', fileName: 'LOGO_BAITUL_ARQAM_2026', mimeType: c.mimeType, photoBase64: c.dataUrl });
+      if (json && json.status === 'ok') {
+        safeSetLocalStorage(STORAGE_KEY_LOGO, c.dataUrl);
+        applyBrandLogo(c.dataUrl);
+        showToast('Logo tersimpan di Drive & siap di semua perangkat.');
+      } else showToast('Error Drive: ' + ((json && json.message) || 'Gagal simpan logo'));
+    } catch (err) { showToast('Gagal: ' + err.message); }
+    e.target.value = '';
+  }
+  async function handleAdminPhotoUpload(e) {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    try {
+      const c = await compressImageFile(file, 320, 0.78);
+      showToast('Mengunggah foto admin ke Drive...');
+      const json = await adminPost({ action: 'saveAdminPhoto', fileName: 'FOTO_ADMIN_BAITUL_ARQAM_2026', mimeType: c.mimeType, photoBase64: c.dataUrl });
+      if (json && json.status === 'ok') {
+        safeSetLocalStorage(STORAGE_KEY_ADMIN_PHOTO, c.dataUrl);
+        $('admin-avatar-img').src = c.dataUrl;
+        showToast('Foto admin tersimpan di Drive & siap di semua perangkat.');
+      } else showToast('Error Drive: ' + ((json && json.message) || 'Gagal simpan foto admin'));
+    } catch (err) { showToast('Gagal: ' + err.message); }
+    e.target.value = '';
+  }
+
+  /* ---------- Admin: tabel ---------- */
+  function isNotAttending(r) { return String(r.kepastianMengikuti || '').indexOf('Tidak') === 0; }
+
+  function getFilteredList() {
+    const q = ($('admin-search').value || '').toLowerCase();
+    const f = $('admin-filter').value;
+    return cachedRecords
+      .map((r, originalIdx) => ({ r, originalIdx }))
+      .filter(({ r }) => {
+        const hay = `${r.namaLengkap} ${r.kepastianMengikuti || ''} ${r.jabatan} ${r.status} ${r.noHp}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+        if (f === 'hadir') return String(r.kepastianMengikuti || '').indexOf('Ya') === 0;
+        if (f === 'tidak') return isNotAttending(r);
+        return true;
+      });
+  }
+
+  function renderAdminTable() {
+    const all = cachedRecords;
+    const filtered = getFilteredList();
+
+    $('admin-count').textContent = all.length;
+    $('print-all-count').textContent = filtered.length;
+    const hadir = all.filter((r) => String(r.kepastianMengikuti || '').indexOf('Ya') === 0).length;
+    const tidak = all.filter(isNotAttending).length;
+    const belum = PARTICIPANT_NAMES.filter((n) => !registeredKeys.has(nameKey(n))).length;
+    $('admin-summary').textContent = `Hadir: ${hadir} • Tidak mengikuti: ${tidak} • Dari daftar nama, belum mengisi: ${belum}`;
+
+    const tbody = $('admin-table-body');
+    if (filtered.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center muted-text">Belum ada data peserta tersimpan.</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = filtered.map(({ r, originalIdx }) => {
+      const thumb = safeUrl(r.photoData) || THUMB_PLACEHOLDER;
+      const ikut = r.kepastianMengikuti || '-';
+      const cls = isNotAttending(r) ? 'text-amber-400 font-bold' : 'text-emerald-400 font-semibold';
+      return `<tr>
+        <td class="py-2.5 px-3"><img src="${esc(thumb)}" alt="Foto ${esc(r.namaLengkap)}" loading="lazy" class="w-10 h-12 rounded-lg object-cover border border-slate-400/30" /></td>
+        <td class="py-2.5 px-3 font-bold">${esc(r.namaLengkap)}</td>
+        <td class="py-2.5 px-3 ${cls}">${esc(ikut)}</td>
+        <td class="py-2.5 px-3">${esc(r.jabatan || '-')}</td>
+        <td class="py-2.5 px-3">${esc(normalizePhoneText(r.noHp) || '-')}</td>
+        <td class="py-2.5 px-3">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" onclick="openCvByIndex(${originalIdx})" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 text-white hover:bg-indigo-500 font-semibold">Lihat &amp; Cetak CV</button>
+            <button type="button" onclick="openAdminEditPanel(${originalIdx})" class="px-2.5 py-1.5 rounded-lg bg-amber-500/20 sub-accent border border-amber-500/30 hover:bg-amber-500/30 font-semibold">Edit Data</button>
+            <button type="button" onclick="deleteParticipantByIndex(${originalIdx})" class="px-2.5 py-1.5 rounded-lg bg-rose-600/20 text-rose-400 border border-rose-500/30 hover:bg-rose-600/30 font-semibold">Hapus</button>
+          </div>
+        </td>
+      </tr>`;
+    }).join('');
+  }
+
+  /* ---------- Admin: edit ---------- */
+  function openAdminEditPanel(idx) {
+    const rec = cachedRecords[idx];
+    if (!rec) return;
+    editNewPhotoBase64 = '';
+    editNewPhotoMime = 'image/jpeg';
+
+    $('edit-record-index').value = String(idx);
+    $('edit-original-nama').value = rec.namaLengkap || '';
+    $('edit-target-title').textContent = rec.namaLengkap || '';
+    $('edit-photo-preview').src = safeUrl(rec.photoData) || THUMB_PLACEHOLDER;
+    $('edit-kepastianMengikuti').value = rec.kepastianMengikuti || '';
+    $('edit-alasanTidakMengikuti').value = rec.alasanTidakMengikuti || '';
+    $('edit-jenisKelamin').value = rec.jenisKelamin || 'Laki-Laki';
+
+    EDIT_FIELDS.forEach(([f, , , isList]) => {
+      let v = rec[f];
+      if (f === 'tanggalLahir') v = formatTanggalIndonesia(v || '');
+      if (f === 'noHp') v = normalizePhoneText(v || '');
+      $(`edit-${f}`).value = isList ? (Array.isArray(v) ? v.join(', ') : (v || '')) : (v || '');
+    });
+
+    const panel = $('admin-edit-panel');
+    panel.classList.remove('hidden');
+    panel.scrollIntoView({ behavior: 'smooth' });
+  }
+  function closeAdminEditPanel() {
+    editNewPhotoBase64 = '';
+    $('admin-edit-panel').classList.add('hidden');
+  }
+  async function handleEditPhotoChange(e) {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    try {
+      const c = await compressImageFile(file, 480, 0.68);
+      editNewPhotoBase64 = c.dataUrl;
+      editNewPhotoMime = c.mimeType;
+      $('edit-photo-preview').src = c.dataUrl;
+    } catch (err) { showToast('Gagal memproses foto.'); }
+  }
+
+  async function saveAdminEdit() {
+    const idx = parseInt($('edit-record-index').value, 10);
+    const originalNama = $('edit-original-nama').value;
+    const current = cachedRecords[idx];
+    if (isNaN(idx) || !current) return;
+
+    const namaBaru = $('edit-namaLengkap').value.trim();
+    if (!namaBaru) { showToast('Nama lengkap tidak boleh kosong.'); return; }
+    const hp = normalizePhoneText($('edit-noHp').value);
+    if (hp && !isValidPhone(hp)) { showToast('No. HP tidak valid (9-15 digit, diawali 0).'); return; }
+
+    // Ambil foto baru SEBELUM panel ditutup (closeAdminEditPanel mengosongkan variabelnya)
+    const newPhoto = editNewPhotoBase64;
+    const newMime = editNewPhotoMime;
+
+    const updated = {
+      ...current,
+      kepastianMengikuti: $('edit-kepastianMengikuti').value.trim(),
+      alasanTidakMengikuti: $('edit-alasanTidakMengikuti').value.trim(),
+      jenisKelamin: $('edit-jenisKelamin').value,
+      noHp: hp,
+      tanggalLahir: formatTanggalIndonesia($('edit-tanggalLahir').value.trim()),
+    };
+    EDIT_FIELDS.forEach(([f, , , isList]) => {
+      if (f === 'noHp' || f === 'tanggalLahir') return;
+      const v = $(`edit-${f}`).value.trim();
+      updated[f] = isList ? splitList(v) : v; // daftar selalu array, sama seperti form peserta
+    });
+    updated.namaLengkap = namaBaru;
+    updated.photoData = newPhoto || current.photoData || '';
+    const cleanName = sanitizeDriveFileName(namaBaru);
+
+    const btn = $('edit-save-btn');
+    btn.disabled = true;
+    cachedRecords[idx] = updated;
+    renderAdminTable();
+    closeAdminEditPanel();
+    showToast(`Menyimpan perubahan data ${namaBaru}...`);
+
+    try {
+      const res = await adminPost({
+        action: 'updateParticipant',
+        originalNamaLengkap: originalNama,
+        ...updated,
+        photoData: undefined,
+        fileName: cleanName,
+        mimeType: newMime,
+        photoBase64: newPhoto || '',
+      });
+      if (res && res.status === 'ok') {
+        showToast(res.photoSaved === false ? res.message : `Data ${namaBaru} berhasil diperbarui di Sheets & Drive!`);
+        await fetchAdminData(true);
+      } else {
+        cachedRecords[idx] = current; // rollback
+        renderAdminTable();
+        showToast('Gagal update di Sheets: ' + ((res && res.message) || 'Cek deployment'));
+      }
+    } catch (err) {
+      cachedRecords[idx] = current; // rollback
+      renderAdminTable();
+      showToast('Gagal terhubung ke server Apps Script: ' + err.message);
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  async function deleteParticipantByIndex(idx) {
+    const target = cachedRecords[idx];
+    if (!target) return;
+    if (!confirm(`Hapus data & foto peserta "${target.namaLengkap}" dari aplikasi, Google Sheets, dan Google Drive?`)) return;
+
+    const cleanName = sanitizeDriveFileName(target.namaLengkap);
+    cachedRecords.splice(idx, 1);
+    renderAdminTable();
+    closeAdminEditPanel();
+    showToast(`Menghapus ${target.namaLengkap}...`);
+
+    try {
+      const res = await adminPost({ action: 'deleteParticipant', namaLengkap: target.namaLengkap, fileName: cleanName });
+      if (res && res.status === 'ok') {
+        registeredKeys.delete(nameKey(target.namaLengkap));
+        renderAdminTable();
+        showToast(`Data ${target.namaLengkap} berhasil dihapus dari Sheets & Drive.`);
+      } else {
+        cachedRecords.splice(idx, 0, target); // rollback
+        renderAdminTable();
+        showToast('Gagal hapus di Sheets: ' + ((res && res.message) || 'Cek deployment'));
+      }
+    } catch (err) {
+      cachedRecords.splice(idx, 0, target); // rollback
+      renderAdminTable();
+      showToast('Gagal terhubung ke server Apps Script: ' + err.message);
+    }
+  }
+
+  /* ---------- CV / Cetak: 1 lembar A4 per orang ---------- */
+  function cvSheetHtml(rec, logo) {
+    const dash = (v) => (v === undefined || v === null || String(v).trim() === '' ? '-' : v);
+    const fmtArr = (v) => (Array.isArray(v) ? (v.length ? v.join(', ') : '-') : dash(v));
+    const row = (k, v, wide) => `<div class="cv-row${wide ? ' wide' : ''}"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`;
+    const tgl = formatTanggalIndonesia(rec.tanggalLahir) || '-';
+
+    const bio = [
+      row('Kepastian Mengikuti', dash(rec.kepastianMengikuti)),
+      row('Alasan Tidak Dapat Mengikuti', dash(rec.alasanTidakMengikuti)),
+      row('Nama Lengkap', dash(rec.namaLengkap)),
+      row('Catatan Nama', dash(rec.catatanNama)),
+      row('Jenis Kelamin', dash(rec.jenisKelamin)),
+      row('Status', dash(rec.status)),
+      row('Jabatan di AUM', dash(rec.jabatan)),
+      row('Tempat, Tanggal Lahir', `${dash(rec.tempatLahir)}, ${tgl}`),
+      row('No. HP / WhatsApp', dash(normalizePhoneText(rec.noHp))),
+      row('Kesiapan Baitul Arqam', dash(rec.kesiapan)),
+      row('Alamat Rumah', dash(rec.alamat), true),
+      row('Membaca Al-Qur\'an', dash(rec.bacaQuran)),
+      row('Memahami Bacaan', dash(rec.pahamQuran)),
+      row('Aktivitas Baca Al-Qur\'an / Hari', dash(rec.aktivitasQuran)),
+      row('Koleksi Buku Agama', dash(rec.koleksiBuku)),
+      row('Waktu Baca Buku / Hari', dash(rec.waktuBacaBuku)),
+    ].join('');
+
+    const muh = [
+      row('Background Keluarga', dash(rec.backgroundKeluarga)),
+      row('Memiliki NKTAM', dash(rec.nktam)),
+      row('Majalah SM / Aisyiyah', dash(rec.majalah)),
+      row('Telah Aktif di Muhammadiyah', dash(rec.lamaAktif)),
+      row('Tokoh Paling Berpengaruh', dash(rec.tokohBerpengaruh), true),
+      row('Sumber Info Muhammadiyah', fmtArr(rec.sumberInfo), true),
+      row('Ortom Muhammadiyah', fmtArr(rec.ortom), true),
+      row('Aktif di AUM', fmtArr(rec.aumAktif), true),
+      row('Pelatihan Diikuti', fmtArr(rec.pelatihan), true),
+    ].join('');
+
+    const photo = safeUrl(rec.photoData);
+    const photoHtml = photo
+      ? `<img src="${esc(photo)}" alt="Foto ${esc(rec.namaLengkap)}" />`
+      : `<div class="noimg">Tanpa Foto</div>`;
+
+    return `<section class="cv-sheet"><div class="cv-inner">
+      <div class="cv-head">
+        ${logo ? `<img src="${esc(logo)}" alt="Logo" />` : ''}
+        <div>
+          <div class="cv-kicker">Curriculum Vitae &amp; Biodata Peserta</div>
+          <div class="cv-title">BAITUL ARQAM PEGAWAI 2026</div>
+          <div class="cv-sub">Pimpinan Daerah Muhammadiyah / Amal Usaha Muhammadiyah</div>
+        </div>
+      </div>
+      <div class="cv-top">
+        <div class="cv-photo">${photoHtml}</div>
+        <div class="cv-main">
+          <h3 class="cv-sec">I. Kepastian Mengikuti, Biodata &amp; Literasi Al-Qur'an</h3>
+          <dl class="cv-grid">${bio}</dl>
+        </div>
+      </div>
+      <div>
+        <h3 class="cv-sec">II. Rekam Jejak &amp; Pandangan Tentang Muhammadiyah</h3>
+        <dl class="cv-grid">${muh}</dl>
+      </div>
+      <div class="cv-boxes">
+        <div class="cv-box"><b>Harapan Terhadap Muhammadiyah</b><p>${esc(dash(rec.harapan))}</p></div>
+        <div class="cv-box"><b>Kontribusi di Persyarikatan Muhammadiyah</b><p>${esc(dash(rec.kontribusi))}</p></div>
+      </div>
+      <div class="cv-foot"><span>Baitul Arqam Pegawai 2026</span><span>${esc(rec.namaLengkap || '')}</span></div>
+    </div></section>`;
+  }
+
+  // Perkecil font otomatis bila isi terlalu panjang, agar tetap muat 1 halaman A4
+  function fitSheets() {
+    document.querySelectorAll('#cv-sheets .cv-sheet').forEach((sh) => {
+      const inner = sh.querySelector('.cv-inner');
+      let fs = 9.5;
+      sh.style.setProperty('--fs', fs + 'pt');
+      while (fs > 6 && inner.scrollHeight > inner.clientHeight + 1) {
+        fs -= 0.25;
+        sh.style.setProperty('--fs', fs + 'pt');
+      }
+    });
+  }
+
+  function showCvSheets(records, title) {
+    const logo = safeUrl(localStorage.getItem(STORAGE_KEY_LOGO)) || safeUrl($('brand-logo-img').src);
+    $('cv-sheets').innerHTML = records.map((r) => cvSheetHtml(r, logo)).join('');
+    $('cv-toolbar-title').textContent = title;
+    const area = $('cv-print-area');
+    area.classList.remove('hidden');
+    area.scrollTop = 0;
+    fitSheets();
+  }
+  function openCvByIndex(idx) {
+    const rec = cachedRecords[idx];
+    if (rec) showCvSheets([rec], `Pratinjau Cetak: ${rec.namaLengkap} (1 lembar A4)`);
+  }
+  function printAllCv() {
+    const list = getFilteredList().map(({ r }) => r)
+      .sort((a, b) => String(a.namaLengkap).localeCompare(String(b.namaLengkap), 'id'));
+    if (list.length === 0) { showToast('Tidak ada data untuk dicetak.'); return; }
+    showCvSheets(list, `Pratinjau Cetak Semua: ${list.length} peserta (${list.length} lembar A4)`);
+  }
+  function closeCvPreview() {
+    $('cv-print-area').classList.add('hidden');
+    $('cv-sheets').innerHTML = '';
+  }
+  function waitForImages(root, timeoutMs) {
+    const pending = Array.from(root.querySelectorAll('img')).filter((i) => !i.complete);
+    if (!pending.length) return Promise.resolve();
+    return Promise.race([
+      Promise.all(pending.map((i) => new Promise((r) => { i.addEventListener('load', r); i.addEventListener('error', r); }))),
+      new Promise((r) => setTimeout(r, timeoutMs)),
+    ]);
+  }
+  async function printCv() {
+    showToast('Menyiapkan dokumen cetak...');
+    await waitForImages($('cv-sheets'), 6000);
+    fitSheets();
+    window.print();
+  }
+
+  initApp();
+</script>
+</body>
+</html>
