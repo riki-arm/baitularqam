@@ -121,23 +121,29 @@
       background: #fff; border: 1.5px solid #1E293B; border-radius: 10px; padding: 10px 14px;
       display: flex; align-items: center; gap: 12px; break-inside: avoid; page-break-inside: avoid;
     }
-    .rep-paper {
-      background: #fff; color: #0F172A; max-width: 210mm; margin: 16px auto; padding: 14mm 15mm;
+    .rep-paper, .rep-page {
+      background: #fff; color: #0F172A; max-width: 210mm; margin: 16px auto; padding: 12mm 14mm;
       border-radius: 8px; box-shadow: 0 4px 20px rgba(15, 23, 42, 0.12); font-size: 11px; line-height: 1.4;
     }
-    .rep-sec { margin-top: 14px; break-inside: auto; }
+    .rep-kop {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      border-bottom: 2px solid #047857; padding-bottom: 8px; margin-bottom: 10px;
+    }
+    .rep-sec { margin-top: 8px; break-inside: auto; }
     .rep-sec h3 { font-size: 13px; font-weight: 800; color: #065F46; border-bottom: 1.5px solid #047857; padding-bottom: 3px; margin-bottom: 8px; }
-    .rep-tbl { width: 100%; border-collapse: collapse; font-size: 10px; margin-bottom: 10px; }
-    .rep-tbl th, .rep-tbl td { border: 1px solid #CBD5E1; padding: 4px 6px; text-align: left; }
+    .rep-tbl { width: 100%; border-collapse: collapse; font-size: 9.5px; margin-bottom: 10px; }
+    .rep-tbl th, .rep-tbl td { border: 1px solid #CBD5E1; padding: 3.5px 5px; text-align: left; }
     .rep-tbl th { background: #F1F5F9; font-weight: 700; }
     .rep-tbl tr { break-inside: avoid; page-break-inside: avoid; }
-    @media (max-width: 640px) { .qr-grid { grid-template-columns: 1fr; } .rep-paper { padding: 12px; } }
+    @media (max-width: 640px) { .qr-grid { grid-template-columns: 1fr; } .rep-paper, .rep-page { padding: 12px; } }
     @media print {
+      @page { size: A4 portrait; margin: 8mm; }
       body > #app-shell, #toast-box, #modal-backdrop, #mobile-bottom-nav { display: none !important; }
       #qr-print-overlay, #report-print-overlay { position: static !important; background: #fff !important; padding: 0 !important; }
       .no-print { display: none !important; }
       .qr-grid { grid-template-columns: repeat(2, 1fr); max-width: 100%; margin: 0; gap: 6mm; }
-      .rep-paper { max-width: 100%; margin: 0; padding: 8mm; box-shadow: none !important; border-radius: 0; }
+      .rep-paper, .rep-page { max-width: 100%; margin: 0; padding: 2mm 0; box-shadow: none !important; border-radius: 0; }
+      .rep-page + .rep-page { break-before: page; page-break-before: always; }
       * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     }
   </style>
@@ -959,12 +965,12 @@
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h3 class="text-sm font-extrabold">Pemantauan Presensi &amp; Hadirkan Cepat Admin (Materi &amp; Ibadah)</h3>
-                  <p class="text-xs text-mut">Lihat langsung peserta yang <strong>belum absen</strong> pada tiap sesi. Admin dapat langsung klik <strong>Tepat (+5)</strong>, <strong>Telat (+2)</strong>, <strong>Sakit (0)</strong>, <strong>Izin (0)</strong>, atau biarkan tidak diubah agar nilai tetap <strong>0</strong>.</p>
+                  <p class="text-xs text-mut">Status dipisah per tab (<strong>Belum Absen</strong>, <strong>Tepat</strong>, <strong>Terlambat</strong>, <strong>Sakit</strong>, <strong>Izin</strong>, <strong>Tanpa Keterangan</strong>). Centang banyak peserta lalu ubah status sekaligus dalam 1 klik.</p>
                 </div>
-                <button type="button" onclick="loadAdminSessionMonitor(false)" class="btn-secondary px-3 py-1.5 rounded-xl text-xs font-bold">Segarkan</button>
+                <button type="button" onclick="loadAdminSessionMonitor(false)" class="btn-secondary px-3 py-1.5 rounded-xl text-xs font-bold shrink-0">Segarkan</button>
               </div>
 
-              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 text-xs">
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-xs">
                 <div>
                   <label class="block text-[10px] font-bold text-mut mb-0.5">Tanggal</label>
                   <select id="manual-date-sel" onchange="populateManualPresensiSessions()" class="inp w-full rounded-xl px-2.5 py-2 font-semibold">
@@ -978,22 +984,34 @@
                   <select id="manual-session-sel" onchange="onManualSessionChange()" class="inp w-full rounded-xl px-2.5 py-2 font-semibold"></select>
                 </div>
                 <div>
-                  <label class="block text-[10px] font-bold text-mut mb-0.5">Filter Status</label>
-                  <select id="mon-status-filter" onchange="renderAdminSessionMonitorList()" class="inp w-full rounded-xl px-2.5 py-2 font-bold">
-                    <option value="BELUM">Belum Absen Saja (0)</option>
-                    <option value="ALL">Semua Peserta</option>
-                    <option value="HADIR">Sudah Hadir (Tepat/Telat)</option>
-                    <option value="SAKIT_IZIN">Sakit / Izin (0)</option>
-                  </select>
-                </div>
-                <div>
                   <label class="block text-[10px] font-bold text-mut mb-0.5">Cari Nama / Kelompok</label>
-                  <input type="text" id="mon-search" oninput="renderAdminSessionMonitorList()" placeholder="Nama atau K1..K6..." class="inp w-full rounded-xl px-2.5 py-2" />
+                  <input type="text" id="mon-search" oninput="renderAdminSessionMonitorList()" placeholder="Cari nama atau K1..K6..." class="inp w-full rounded-xl px-2.5 py-2" />
                 </div>
               </div>
 
-              <div id="adm-mon-counts" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs"></div>
-              <div id="adm-mon-list" class="space-y-2 max-h-96 overflow-y-auto pr-0.5"></div>
+              <div id="adm-mon-counts" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 text-xs"></div>
+
+              <!-- Toolbar Pilih Banyak & Aksi Massal -->
+              <div id="adm-mon-bulkbar" class="subcard rounded-2xl p-2.5 sm:p-3 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 border border-emerald-500/30">
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                  <label class="inline-flex items-center gap-2 font-extrabold cursor-pointer select-none px-2 py-1 rounded-lg hover:bg-emerald-500/10">
+                    <input type="checkbox" id="mon-select-all" onchange="toggleMonSelectAll(this.checked)" class="w-4 h-4 accent-emerald-700 rounded" />
+                    <span id="mon-select-all-lbl">Pilih Semua (0)</span>
+                  </label>
+                  <span id="mon-selected-badge" class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 dark:bg-emerald-900/60 dark:text-emerald-200 font-extrabold text-[11px]">0 dipilih</span>
+                  <button type="button" id="btn-mon-clear" onclick="clearMonSelection()" class="hidden px-2 py-1 rounded-lg text-[11px] font-bold text-mut hover:underline">Batal Pilih</button>
+                </div>
+                <div class="grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-1.5 text-[11px]">
+                  <button type="button" data-bulk-btn="TEPAT" onclick="bulkAdminMarkAttendance('TEPAT')" class="px-2.5 py-1.5 rounded-lg bg-emerald-700 text-white font-bold disabled:opacity-40">Tepat (+5)</button>
+                  <button type="button" data-bulk-btn="TERLAMBAT" onclick="bulkAdminMarkAttendance('TERLAMBAT')" class="px-2.5 py-1.5 rounded-lg bg-amber-600 text-white font-bold disabled:opacity-40">Telat (+2)</button>
+                  <button type="button" data-bulk-btn="SAKIT" onclick="bulkAdminMarkAttendance('SAKIT')" class="px-2.5 py-1.5 rounded-lg bg-purple-700 text-white font-bold disabled:opacity-40">Sakit (0)</button>
+                  <button type="button" data-bulk-btn="IZIN" onclick="bulkAdminMarkAttendance('IZIN')" class="px-2.5 py-1.5 rounded-lg bg-sky-700 text-white font-bold disabled:opacity-40">Izin (0)</button>
+                  <button type="button" data-bulk-btn="TK" onclick="bulkAdminMarkAttendance('TK')" class="px-2.5 py-1.5 rounded-lg bg-slate-700 text-white font-bold disabled:opacity-40">Tanpa Ket (0)</button>
+                  <button type="button" data-bulk-btn="RESET" onclick="bulkAdminMarkAttendance('RESET')" class="px-2.5 py-1.5 rounded-lg bg-rose-100 text-rose-800 border border-rose-300 font-bold disabled:opacity-40">Reset</button>
+                </div>
+              </div>
+
+              <div id="adm-mon-list" class="space-y-2 max-h-[28rem] overflow-y-auto pr-0.5"></div>
 
               <div class="pt-1 border-t" style="border-color:var(--border-main)">
                 <button type="button" onclick="$('adm-manual-custom-box').classList.toggle('hidden')" class="text-xs font-bold text-emerald-700 dark:text-emerald-400">Input Manual Kustom (Atur Jam &amp; Poin Sendiri) &amp; Daftar Override Admin ▾</button>
@@ -1120,7 +1138,7 @@
       <button type="button" onclick="document.getElementById('report-print-overlay').classList.add('hidden')" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-200 text-slate-800">Tutup</button>
     </div>
   </div>
-  <div id="report-print-content" class="rep-paper"></div>
+  <div id="report-print-content" class="space-y-4"></div>
 </div>
 
 <div id="toast-box" class="hidden fixed top-16 sm:top-auto sm:bottom-5 left-3 right-3 sm:left-auto sm:right-5 sm:max-w-md z-[70] card px-4 py-3 rounded-2xl border-l-4 border-l-emerald-700 text-xs font-bold shadow-lg"></div>
@@ -1145,6 +1163,8 @@
   let pubPresState = null;
   let pubPresDate = '';
   let adminMonState = null;
+  let adminMonStatusTab = 'BELUM';
+  let adminMonSelected = new Set();
   let akadState = null;
   let profileNewPhotoBase64 = '';
   let accNewPhotoBase64 = '';
@@ -1630,7 +1650,9 @@
                     : (ck.status === 'IZIN'
                       ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 dark:bg-sky-900 dark:text-sky-200 font-extrabold shrink-0">Izin</span>`
                       : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200 font-extrabold shrink-0">✓${ck.waktu ? ' ' + esc(ck.waktu) : ''}</span>`))
-                  : `<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400 font-bold shrink-0">○ Belum</span>`}
+                  : (ck.status === 'TK'
+                    ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300 font-extrabold shrink-0">Tanpa Ket</span>`
+                    : `<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400 font-bold shrink-0">○ Belum</span>`)}
               </div>`;
             }).join('')}
           </div>
@@ -1669,7 +1691,9 @@
                 : (ck.status === 'IZIN'
                   ? `<span class="inline-flex px-2 py-0.5 rounded-lg bg-sky-100 text-sky-800 dark:bg-sky-900 dark:text-sky-200 font-extrabold text-[10px]">Izin</span>`
                   : `<span title="Sudah absen${ck.waktu ? ' pukul ' + esc(ck.waktu) : ''}" class="inline-flex flex-col items-center justify-center px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200 font-extrabold text-xs">✓${ck.waktu ? `<span class="text-[9px] font-mono font-semibold">${esc(ck.waktu)}</span>` : ''}</span>`))
-              : `<span class="text-slate-400 dark:text-slate-600 font-bold">—</span>`;
+              : (ck.status === 'TK'
+                ? `<span class="inline-flex px-2 py-0.5 rounded-lg bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300 font-bold text-[10px]">Tanpa Ket</span>`
+                : `<span class="text-slate-400 dark:text-slate-600 font-bold">—</span>`);
             return `<td class="py-2 px-2 text-center">${badge}</td>`;
           }).join('')}
           <td class="py-2 px-3 text-center font-extrabold text-emerald-700 dark:text-emerald-400">${doneVis}/${visSessions.length}</td>
@@ -4156,6 +4180,7 @@
       if ($('manual-time-inp')) $('manual-time-inp').value = (it.jamMulai || '08:00') + ':00';
       if ($('manual-poin-inp')) $('manual-poin-inp').value = Number(it.poinTepat ?? 5);
     }
+    adminMonSelected.clear();
     loadAdminSessionMonitor(true);
   }
 
@@ -4163,41 +4188,128 @@
     const tanggal = $('manual-date-sel')?.value || '2026-12-21';
     const sessionId = $('manual-session-sel')?.value || '';
     if (!sessionId) return;
+    const lBox = $('adm-mon-list');
+    if (lBox && (!adminMonState || adminMonState.session?.id !== sessionId)) {
+      lBox.innerHTML = '<div class="subcard rounded-xl p-4 text-center text-xs text-mut">Memuat data presensi sesi...</div>';
+    }
     try {
       const res = await authCall({ action: 'adminGetSessionAttendanceStatus', tanggal, sessionId });
       if (res.status !== 'ok') { if (!silent) showToast(res.message || 'Gagal memuat status absen.', 'error'); return; }
       adminMonState = res;
+      const validSet = new Set((res.items || []).map(it => it.nama));
+      adminMonSelected.forEach(nm => { if (!validSet.has(nm)) adminMonSelected.delete(nm); });
       renderAdminSessionMonitorList();
       if (!silent) showToast('Daftar status presensi sesi diperbarui.', 'info');
     } catch (err) { if (!silent) showToast(err.message, 'error'); }
   }
 
+  function setAdminMonStatusTab(tabKey) {
+    adminMonStatusTab = tabKey || 'BELUM';
+    renderAdminSessionMonitorList();
+  }
+
+  function getFilteredMonItems() {
+    if (!adminMonState) return [];
+    const stFilter = adminMonStatusTab || 'BELUM';
+    const q = ($('mon-search')?.value || '').trim().toLowerCase();
+    return (adminMonState.items || []).filter(it => {
+      if (stFilter !== 'ALL' && it.state !== stFilter) return false;
+      return `${it.nama} k${it.kelompok}`.toLowerCase().includes(q);
+    });
+  }
+
+  function toggleMonSelect(nama, isChecked) {
+    if (!nama) return;
+    if (isChecked) adminMonSelected.add(nama);
+    else adminMonSelected.delete(nama);
+    updateMonBulkBarUi();
+  }
+
+  function toggleMonSelectAll(isChecked) {
+    const visible = getFilteredMonItems();
+    visible.forEach(it => {
+      if (isChecked) adminMonSelected.add(it.nama);
+      else adminMonSelected.delete(it.nama);
+    });
+    renderAdminSessionMonitorList();
+  }
+
+  function clearMonSelection() {
+    adminMonSelected.clear();
+    renderAdminSessionMonitorList();
+  }
+
+  function updateMonBulkBarUi() {
+    const sess = adminMonState?.session || {};
+    const pT = Number(sess.poinTepat ?? 5), pL = Number(sess.poinTerlambat ?? 2);
+    const visible = getFilteredMonItems();
+    const visibleSelCount = visible.filter(it => adminMonSelected.has(it.nama)).length;
+    const totalSel = adminMonSelected.size;
+
+    const saChk = $('mon-select-all');
+    const saLbl = $('mon-select-all-lbl');
+    const badge = $('mon-selected-badge');
+    const clrBtn = $('btn-mon-clear');
+
+    if (saLbl) saLbl.textContent = `Pilih Semua (${visible.length})`;
+    if (saChk) {
+      saChk.checked = visible.length > 0 && visibleSelCount === visible.length;
+      saChk.indeterminate = visibleSelCount > 0 && visibleSelCount < visible.length;
+    }
+    if (badge) badge.textContent = `${totalSel} dipilih`;
+    if (clrBtn) clrBtn.classList.toggle('hidden', totalSel === 0);
+
+    document.querySelectorAll('#adm-mon-bulkbar [data-bulk-btn]').forEach(btn => {
+      const k = btn.getAttribute('data-bulk-btn');
+      btn.disabled = totalSel === 0;
+      if (k === 'TEPAT') btn.textContent = `Tepat (+${pT})`;
+      else if (k === 'TERLAMBAT') btn.textContent = `Telat (+${pL})`;
+      else if (k === 'SAKIT') btn.textContent = 'Sakit (0)';
+      else if (k === 'IZIN') btn.textContent = 'Izin (0)';
+      else if (k === 'TK') btn.textContent = 'Tanpa Ket (0)';
+      else if (k === 'RESET') btn.textContent = 'Reset';
+    });
+  }
+
   function renderAdminSessionMonitorList() {
     const cBox = $('adm-mon-counts'), lBox = $('adm-mon-list');
     if (!cBox || !lBox || !adminMonState) return;
-    const c = adminMonState.counts || { belum: 0, tepat: 0, terlambat: 0, sakit: 0, izin: 0 };
+    const c = adminMonState.counts || { belum: 0, tepat: 0, terlambat: 0, sakit: 0, izin: 0, tk: 0 };
+    const totalAll = (adminMonState.items || []).length;
     const sess = adminMonState.session || {};
     const pT = Number(sess.poinTepat ?? 5), pL = Number(sess.poinTerlambat ?? 2);
 
-    cBox.innerHTML = [
-      ['Belum Absen (0)', c.belum, 'border-rose-300 bg-rose-50 text-rose-900 dark:bg-rose-950/50 dark:border-rose-800 dark:text-rose-200'],
-      [`Tepat Waktu (+${pT})`, c.tepat, 'border-emerald-300 bg-emerald-50 text-emerald-900 dark:bg-emerald-950/50 dark:border-emerald-800 dark:text-emerald-200'],
-      [`Terlambat (+${pL})`, c.terlambat, 'border-amber-300 bg-amber-50 text-amber-900 dark:bg-amber-950/50 dark:border-amber-800 dark:text-amber-200'],
-      ['Sakit / Izin (0)', (c.sakit || 0) + (c.izin || 0), 'border-sky-300 bg-sky-50 text-sky-900 dark:bg-sky-950/50 dark:border-sky-800 dark:text-sky-200']
-    ].map(([lbl, val, cls]) => `
-      <div class="rounded-xl px-3 py-2 border ${cls}">
-        <div class="text-[10px] font-bold uppercase">${lbl}</div>
-        <div class="text-base font-extrabold">${val} Org</div>
-      </div>`).join('');
+    const tabs = [
+      ['BELUM', 'Belum Absen', c.belum || 0, 'border-rose-300 bg-rose-50 text-rose-900 dark:bg-rose-950/50 dark:border-rose-800 dark:text-rose-200', 'ring-2 ring-rose-500'],
+      ['TEPAT', `Tepat (+${pT})`, c.tepat || 0, 'border-emerald-300 bg-emerald-50 text-emerald-900 dark:bg-emerald-950/50 dark:border-emerald-800 dark:text-emerald-200', 'ring-2 ring-emerald-500'],
+      ['TERLAMBAT', `Terlambat (+${pL})`, c.terlambat || 0, 'border-amber-300 bg-amber-50 text-amber-900 dark:bg-amber-950/50 dark:border-amber-800 dark:text-amber-200', 'ring-2 ring-amber-500'],
+      ['SAKIT', 'Sakit (0)', c.sakit || 0, 'border-purple-300 bg-purple-50 text-purple-900 dark:bg-purple-950/50 dark:border-purple-800 dark:text-purple-200', 'ring-2 ring-purple-500'],
+      ['IZIN', 'Izin (0)', c.izin || 0, 'border-sky-300 bg-sky-50 text-sky-900 dark:bg-sky-950/50 dark:border-sky-800 dark:text-sky-200', 'ring-2 ring-sky-500'],
+      ['TK', 'Tanpa Ket (0)', c.tk || 0, 'border-slate-300 bg-slate-100 text-slate-800 dark:bg-slate-800/70 dark:border-slate-600 dark:text-slate-200', 'ring-2 ring-slate-500'],
+      ['ALL', 'Semua', totalAll, 'border-indigo-300 bg-indigo-50 text-indigo-900 dark:bg-indigo-950/50 dark:border-indigo-800 dark:text-indigo-200', 'ring-2 ring-indigo-500']
+    ];
 
-    const stFilter = $('mon-status-filter')?.value || 'BELUM';
-    const q = ($('mon-search')?.value || '').trim().toLowerCase();
-    const list = (adminMonState.items || []).filter(it => {
-      if (stFilter === 'BELUM' && it.state !== 'BELUM') return false;
-      if (stFilter === 'HADIR' && it.state !== 'TEPAT' && it.state !== 'TERLAMBAT') return false;
-      if (stFilter === 'SAKIT_IZIN' && it.state !== 'SAKIT' && it.state !== 'IZIN') return false;
-      return `${it.nama} k${it.kelompok}`.toLowerCase().includes(q);
-    });
+    cBox.innerHTML = tabs.map(([key, lbl, val, cls, activeRing]) => {
+      const isActive = adminMonStatusTab === key;
+      return `
+      <button type="button" onclick="setAdminMonStatusTab('${key}')" class="text-left rounded-xl px-2.5 py-2 border transition ${cls} ${isActive ? activeRing + ' shadow-sm scale-[1.01]' : 'opacity-80 hover:opacity-100'}">
+        <div class="text-[10px] font-bold uppercase truncate">${lbl}</div>
+        <div class="text-sm sm:text-base font-extrabold">${val} <span class="text-[10px] font-semibold">Org</span></div>
+      </button>`;
+    }).join('');
+
+    const list = getFilteredMonItems();
+    updateMonBulkBarUi();
+
+    const emptyLabelMap = {
+      BELUM: '✓ Semua peserta sudah memiliki catatan status pada sesi ini.',
+      TEPAT: 'Belum ada peserta berstatus Tepat Waktu.',
+      TERLAMBAT: 'Tidak ada peserta berstatus Terlambat.',
+      SAKIT: 'Tidak ada peserta berstatus Sakit.',
+      IZIN: 'Tidak ada peserta berstatus Izin.',
+      TK: 'Tidak ada peserta berstatus Tanpa Keterangan.',
+      ALL: 'Tidak ada peserta cocok dengan pencarian.'
+    };
 
     lBox.innerHTML = list.length ? list.map(it => {
       let badge = '<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 dark:bg-rose-900 dark:text-rose-200 text-[10px] font-extrabold">BELUM ABSEN (0 poin)</span>';
@@ -4205,16 +4317,19 @@
       else if (it.state === 'TERLAMBAT') badge = `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200 text-[10px] font-extrabold">⚠ TELAT (+${it.poin}) • ${esc(it.waktu)}</span>`;
       else if (it.state === 'SAKIT') badge = `<span class="px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200 text-[10px] font-extrabold">SAKIT (0 poin) • ${esc(it.waktu)}</span>`;
       else if (it.state === 'IZIN') badge = `<span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 dark:bg-sky-900 dark:text-sky-200 text-[10px] font-extrabold">IZIN (0 poin) • ${esc(it.waktu)}</span>`;
+      else if (it.state === 'TK') badge = `<span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-800 dark:bg-slate-700 dark:text-slate-100 text-[10px] font-extrabold">TANPA KET (0 poin)</span>`;
       else if (it.state === 'LAIN') badge = `<span class="px-2 py-0.5 rounded-full subcard text-[10px] font-extrabold">${it.poin} poin • ${esc(it.waktu)}</span>`;
 
       const nmEnc = esc(it.nama).replace(/'/g, '&#39;');
+      const isChecked = adminMonSelected.has(it.nama);
       return `
-      <div class="subcard rounded-xl p-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+      <div class="subcard rounded-xl p-2.5 flex flex-col lg:flex-row lg:items-center justify-between gap-2 text-xs transition ${isChecked ? 'ring-2 ring-emerald-600 bg-emerald-50/40 dark:bg-emerald-950/25' : ''}">
         <div class="flex items-center gap-2.5 min-w-0">
+          <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleMonSelect('${nmEnc}', this.checked)" class="w-4 h-4 accent-emerald-700 rounded shrink-0 cursor-pointer" aria-label="Pilih ${esc(it.nama)}" />
           ${it.photoUrl
             ? `<img src="${esc(it.photoUrl)}" onerror="driveImgFallback(this)" onclick="openPhotoLightbox(this)" data-title="${esc(it.nama)}" data-sub="Kelompok ${it.kelompok}" class="w-9 h-10 rounded-lg object-cover shrink-0 cursor-pointer" />`
             : `<div class="w-9 h-10 rounded-lg bg-emerald-700 text-white flex items-center justify-center font-bold shrink-0">${it.no}</div>`}
-          <div class="min-w-0">
+          <div class="min-w-0 flex-1">
             <div class="font-extrabold truncate">${esc(it.nama)}</div>
             <div class="flex flex-wrap items-center gap-1.5 mt-0.5">
               <span class="text-[11px] text-mut font-semibold">K${it.kelompok}</span>
@@ -4222,21 +4337,24 @@
             </div>
           </div>
         </div>
-        <div class="flex flex-wrap items-center gap-1 shrink-0">
-          <button type="button" onclick="quickAdminMarkAttendance('${nmEnc}','TEPAT')" class="px-2.5 py-1.5 rounded-lg bg-emerald-700 text-white text-[11px] font-bold">Tepat (+${pT})</button>
-          <button type="button" onclick="quickAdminMarkAttendance('${nmEnc}','TERLAMBAT')" class="px-2.5 py-1.5 rounded-lg bg-amber-600 text-white text-[11px] font-bold">Telat (+${pL})</button>
-          <button type="button" onclick="quickAdminMarkAttendance('${nmEnc}','SAKIT')" class="px-2.5 py-1.5 rounded-lg bg-purple-700 text-white text-[11px] font-bold">Sakit (0)</button>
-          <button type="button" onclick="quickAdminMarkAttendance('${nmEnc}','IZIN')" class="px-2.5 py-1.5 rounded-lg bg-sky-700 text-white text-[11px] font-bold">Izin (0)</button>
-          ${it.manualRow ? `<button type="button" onclick="deleteAdminManualAttendance(${it.manualRow})" class="px-2 py-1.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-bold" title="Batalkan ke status asal">Reset</button>` : ''}
+        <div class="grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-1 shrink-0 pl-6 lg:pl-0">
+          <button type="button" onclick="quickAdminMarkAttendance('${nmEnc}','TEPAT',this)" class="px-2 py-1.5 rounded-lg bg-emerald-700 text-white text-[11px] font-bold">Tepat (+${pT})</button>
+          <button type="button" onclick="quickAdminMarkAttendance('${nmEnc}','TERLAMBAT',this)" class="px-2 py-1.5 rounded-lg bg-amber-600 text-white text-[11px] font-bold">Telat (+${pL})</button>
+          <button type="button" onclick="quickAdminMarkAttendance('${nmEnc}','SAKIT',this)" class="px-2 py-1.5 rounded-lg bg-purple-700 text-white text-[11px] font-bold">Sakit (0)</button>
+          <button type="button" onclick="quickAdminMarkAttendance('${nmEnc}','IZIN',this)" class="px-2 py-1.5 rounded-lg bg-sky-700 text-white text-[11px] font-bold">Izin (0)</button>
+          <button type="button" onclick="quickAdminMarkAttendance('${nmEnc}','TK',this)" class="px-2 py-1.5 rounded-lg bg-slate-700 text-white text-[11px] font-bold">Tanpa Ket</button>
+          ${it.manualRow ? `<button type="button" onclick="deleteAdminManualAttendance(${it.manualRow}, '${nmEnc}')" class="px-2 py-1.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-bold" title="Batalkan ke status asal">Reset</button>` : ''}
         </div>
       </div>`;
-    }).join('') : `<p class="text-xs text-mut py-3 text-center">${stFilter === 'BELUM' ? '✓ Semua peserta sudah absen pada sesi ini!' : 'Tidak ada peserta cocok.'}</p>`;
+    }).join('') : `<p class="text-xs text-mut py-4 text-center">${emptyLabelMap[adminMonStatusTab] || 'Tidak ada peserta cocok.'}</p>`;
   }
 
-  async function quickAdminMarkAttendance(namaPeserta, preset) {
+  async function quickAdminMarkAttendance(namaPeserta, preset, btnEl) {
     const tanggal = $('manual-date-sel')?.value || '';
     const sessionId = $('manual-session-sel')?.value || '';
     if (!tanggal || !sessionId || !namaPeserta) return;
+    const origText = btnEl ? btnEl.textContent : '';
+    if (btnEl) { btnEl.disabled = true; btnEl.textContent = '...'; }
     try {
       const res = await authCall({
         action: 'adminManualMarkAttendance',
@@ -4247,11 +4365,59 @@
       });
       showToast(res.message, res.status === 'ok' ? 'success' : 'error');
       if (res.status === 'ok') {
-        await loadAdminSessionMonitor(true);
-        await refreshPresensiControls(true);
+        adminMonSelected.delete(namaPeserta);
+        if (res.sessionStatus && res.sessionStatus.status === 'ok') {
+          adminMonState = res.sessionStatus;
+          renderAdminSessionMonitorList();
+        } else {
+          await loadAdminSessionMonitor(true);
+        }
         loadPublicOverview(true);
       }
     } catch (err) { showToast(err.message, 'error'); }
+    finally { if (btnEl && document.body.contains(btnEl)) { btnEl.disabled = false; btnEl.textContent = origText; } }
+  }
+
+  async function bulkAdminMarkAttendance(preset) {
+    const tanggal = $('manual-date-sel')?.value || '';
+    const sessionId = $('manual-session-sel')?.value || '';
+    const names = Array.from(adminMonSelected);
+    if (!tanggal || !sessionId || names.length === 0) {
+      showToast('Pilih minimal 1 peserta terlebih dahulu.', 'warn');
+      return;
+    }
+    if (preset === 'RESET' && !confirm(`Reset ${names.length} catatan manual Admin yang dipilih kembali ke data scan asli?`)) return;
+
+    const btns = document.querySelectorAll('#adm-mon-bulkbar [data-bulk-btn]');
+    btns.forEach(b => { b.disabled = true; });
+    const badge = $('mon-selected-badge');
+    if (badge) badge.textContent = `Menyimpan ${names.length} peserta...`;
+
+    try {
+      const res = await authCall({
+        action: 'adminBulkMarkAttendance',
+        tanggal,
+        sessionId,
+        preset,
+        names
+      });
+      showToast(res.message || 'Status massal disimpan.', res.status === 'ok' ? 'success' : 'error');
+      if (res.status === 'ok') {
+        adminMonSelected.clear();
+        if (res.sessionStatus && res.sessionStatus.status === 'ok') {
+          adminMonState = res.sessionStatus;
+          renderAdminSessionMonitorList();
+        } else {
+          await loadAdminSessionMonitor(true);
+        }
+        loadPublicOverview(true);
+      } else {
+        updateMonBulkBarUi();
+      }
+    } catch (err) {
+      showToast(err.message, 'error');
+      updateMonBulkBarUi();
+    }
   }
 
   function setManualTimePreset(kind) {
@@ -4295,13 +4461,13 @@
     finally { if (btn) { btn.disabled = false; btn.textContent = 'Hadirkan Peserta Sekarang'; } }
   }
 
-  async function deleteAdminManualAttendance(row) {
+  async function deleteAdminManualAttendance(row, namaPeserta = '') {
     if (!confirm('Hapus catatan hadir manual Admin ini? Nilai sesi peserta akan dihitung ulang sesuai data scan BARCODE (atau alfa jika belum scan).')) return;
     try {
       const res = await authCall({ action: 'adminDeleteManualPresensi', row });
       showToast(res.message, res.status === 'ok' ? 'success' : 'error');
       if (res.status === 'ok') {
-        await refreshPresensiControls(true);
+        if (namaPeserta) adminMonSelected.delete(namaPeserta);
         await loadAdminSessionMonitor(true);
         loadPublicOverview(true);
       }
@@ -4615,6 +4781,21 @@
   }
 
   /* ---------- PRINT / SAVE PDF LAPORAN ---------- */
+  function buildReportKopHtml(cfg, generatedAt, docTitle, subBadge) {
+    return `
+      <div class="rep-kop">
+        <div style="display:flex;align-items:center;gap:12px">
+          ${cfg.logoUrl ? `<img src="${esc(cfg.logoUrl)}" style="width:48px;height:48px;object-fit:contain;border-radius:8px" />` : ''}
+          <div>
+            <div style="font-size:10px;font-weight:800;color:#047857;text-transform:uppercase;letter-spacing:.05em">${esc(cfg.subtitle || 'PPDA Garut')}</div>
+            <div style="font-size:16px;font-weight:800;color:#0F172A">${esc(docTitle || ('LAPORAN KEGIATAN — ' + (cfg.title || 'Baitul Arqam 2026')))}</div>
+            <div style="font-size:9.5px;color:#475569">${esc(cfg.title || 'Baitul Arqam 2026')}${generatedAt ? ' • Dicetak: ' + esc(generatedAt) : ''}</div>
+          </div>
+        </div>
+        ${subBadge ? `<div style="font-size:9.5px;font-weight:800;color:#065F46;background:#ECFDF5;border:1px solid #A7F3D0;padding:4px 9px;border-radius:8px;white-space:nowrap">${esc(subBadge)}</div>` : ''}
+      </div>`;
+  }
+
   function printPublicFinal() {
     const cfg = publicData.appConfig || { title: 'Baitul Arqam 2026', subtitle: 'PPDA Garut', logoUrl: '' };
     const rows = rankedFinal.map(r => `
@@ -4626,33 +4807,31 @@
         <td><b>${r.totalPoint}</b></td><td>${esc(r.level)}</td>
       </tr>`).join('');
     $('report-print-content').innerHTML = `
-      <div style="display:flex;align-items:center;gap:12px;border-bottom:2px solid #047857;padding-bottom:10px">
-        ${cfg.logoUrl ? `<img src="${esc(cfg.logoUrl)}" style="width:48px;height:48px;object-fit:contain" />` : ''}
-        <div>
-          <div style="font-size:10px;font-weight:800;color:#047857;text-transform:uppercase">${esc(cfg.subtitle)}</div>
-          <div style="font-size:18px;font-weight:800">LAPORAN PERINGKAT FINAL — ${esc(cfg.title)}</div>
+      <section class="rep-page">
+        ${buildReportKopHtml(cfg, '', 'LAPORAN PERINGKAT FINAL — ' + (cfg.title || 'Baitul Arqam 2026'), `${rankedFinal.length} Peserta`)}
+        <div class="rep-sec">
+          <table class="rep-tbl">
+            <thead><tr><th>Rank</th><th>Nama Peserta</th><th>Kel</th><th>Materi</th><th>Ibadah</th><th>Aktif</th><th>Etika</th><th>Disiplin</th><th>Empati</th><th>CBT</th><th>Skrining</th><th>Akad</th><th>Total</th><th>Level</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
         </div>
-      </div>
-      <div class="rep-sec">
-        <table class="rep-tbl">
-          <thead><tr><th>Rank</th><th>Nama Peserta</th><th>Kel</th><th>Materi</th><th>Ibadah</th><th>Aktif</th><th>Etika</th><th>Disiplin</th><th>Empati</th><th>CBT</th><th>Skrining</th><th>Akad</th><th>Total</th><th>Level</th></tr></thead>
-          <tbody>${rows}</tbody>
-        </table>
-      </div>`;
+      </section>`;
     $('report-print-overlay').classList.remove('hidden');
   }
 
   function openReportBuilderModal() {
+    const pCount = (publicData?.final || []).length;
     openModal(
-      'Cetak / Simpan PDF Laporan Kegiatan',
-      `<p class="text-mut">Pilih bagian yang akan dimasukkan ke laporan kegiatan (saat mencetak, pilih tujuan <strong>Save as PDF</strong>):</p>
+      'Cetak / Simpan PDF Laporan Akhir Kegiatan',
+      `<p class="text-mut">Setiap bagian otomatis dimulai di <strong>lembar baru</strong> lengkap dengan <strong>Kop Acara</strong>. Saat mencetak, pilih tujuan <strong>Save as PDF</strong>:</p>
        <div class="space-y-2 font-semibold">
-         <label class="flex items-center gap-2"><input type="checkbox" id="rep-sec-dash" checked class="accent-emerald-700" /> Ringkasan Dashboard &amp; Capaian Aspek</label>
-         <label class="flex items-center gap-2"><input type="checkbox" id="rep-sec-final" checked class="accent-emerald-700" /> Peringkat Final Seluruh Peserta (47 Orang)</label>
-         <label class="flex items-center gap-2"><input type="checkbox" id="rep-sec-cbt" checked class="accent-emerald-700" /> Rekap Nilai Pre-Test &amp; Post-Test</label>
-         <label class="flex items-center gap-2"><input type="checkbox" id="rep-sec-akad" checked class="accent-emerald-700" /> Rekap Nilai Akad Amanah</label>
-         <label class="flex items-center gap-2"><input type="checkbox" id="rep-sec-pres" checked class="accent-emerald-700" /> Rekap Presensi 21, 22, 23 Desember 2026</label>
-         <label class="flex items-center gap-2"><input type="checkbox" id="rep-sec-rundown" checked class="accent-emerald-700" /> Rundown Kegiatan 3 Hari</label>
+         <label class="flex items-center gap-2"><input type="checkbox" id="rep-sec-dash" checked class="accent-emerald-700" /> I. Ringkasan Dashboard, Capaian Aspek, Level Kader &amp; Tim Instruktur</label>
+         <label class="flex items-center gap-2"><input type="checkbox" id="rep-sec-final" checked class="accent-emerald-700" /> II. Peringkat Final Seluruh Peserta (${pCount || '-'} Orang)</label>
+         <label class="flex items-center gap-2"><input type="checkbox" id="rep-sec-cbt" checked class="accent-emerald-700" /> III. Rekap Nilai Pre-Test &amp; Post-Test</label>
+         <label class="flex items-center gap-2"><input type="checkbox" id="rep-sec-akad" checked class="accent-emerald-700" /> IV. Rekap Nilai &amp; Pembagian Penilai Akad Amanah</label>
+         <label class="flex items-center gap-2"><input type="checkbox" id="rep-sec-pres" checked class="accent-emerald-700" /> V. Rekap Presensi 21, 22, 23 Desember 2026 (1 Lembar/Hari)</label>
+         <label class="flex items-center gap-2"><input type="checkbox" id="rep-sec-ik" checked class="accent-emerald-700" /> VI. Jadwal Imam &amp; Kultum + Penghargaan Khusus Instruktur</label>
+         <label class="flex items-center gap-2"><input type="checkbox" id="rep-sec-rundown" checked class="accent-emerald-700" /> VII. Rundown Kegiatan 3 Hari</label>
        </div>`,
       `<button type="button" id="btn-gen-rep" onclick="generateFullReport()" class="btn-primary px-5 py-2.5 rounded-xl text-xs font-bold">Buat Pratinjau Laporan PDF</button>`
     );
@@ -4664,69 +4843,171 @@
       const rep = await authCall({ action: 'adminGetFullReport' });
       if (rep.status !== 'ok') { showToast(rep.message || 'Gagal memuat laporan.'); return; }
       const cfg = rep.appConfig || { title: 'Baitul Arqam 2026', subtitle: 'PPDA Garut', logoUrl: '' };
-      const ranked = (rep.final || []).slice().sort((a,b) => b.totalPoint - a.totalPoint || b.akadAmanah - a.akadAmanah);
+      const ranked = (rep.final || []).slice().sort((a, b) => b.totalPoint - a.totalPoint || b.akadAmanah - a.akadAmanah);
+      const genAt = rep.generatedAt || '';
+      const mainTitle = 'LAPORAN AKHIR KEGIATAN — ' + (cfg.title || 'Baitul Arqam 2026');
+      const pages = [];
 
-      let html = `
-        <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #047857;padding-bottom:10px">
-          <div style="display:flex;align-items:center;gap:12px">
-            ${cfg.logoUrl ? `<img src="${esc(cfg.logoUrl)}" style="width:52px;height:52px;object-fit:contain" />` : ''}
-            <div>
-              <div style="font-size:10px;font-weight:800;color:#047857;text-transform:uppercase">${esc(cfg.subtitle)}</div>
-              <div style="font-size:18px;font-weight:800">LAPORAN KEGIATAN — ${esc(cfg.title)}</div>
-              <div style="font-size:10px;color:#475569">Dicetak pada: ${esc(rep.generatedAt)}</div>
-            </div>
-          </div>
-        </div>`;
-
-      if ($('rep-sec-dash').checked) {
+      if ($('rep-sec-dash')?.checked) {
         const asps = rep.dashboard?.aspects || [];
-        html += `<div class="rep-sec"><h3>I. Ringkasan Capaian Aspek Penilaian</h3>
-          <table class="rep-tbl"><thead><tr><th>No</th><th>Aspek</th><th>Min</th><th>Maks</th><th>Capaian</th><th>Predikat</th></tr></thead><tbody>
-          ${asps.map(a => `<tr><td>${a.no}</td><td>${esc(a.aspek)}</td><td>${a.minTarget}</td><td>${a.maxTarget}</td><td>${Math.round((a.capaian||0)*100)}%</td><td>${esc(a.predikat)}</td></tr>`).join('')}
-          </tbody></table></div>`;
+        const lvlCounts = {};
+        ranked.forEach(p => { lvlCounts[p.level] = (lvlCounts[p.level] || 0) + 1; });
+        const levels = (rep.dashboard?.levels || []).slice().sort((a, b) => Number(b.point) - Number(a.point));
+        const insList = rep.instructors || [];
+        const admProf = rep.adminProfile;
+        pages.push(`
+          <section class="rep-page">
+            ${buildReportKopHtml(cfg, genAt, mainTitle, 'Bagian I: Dashboard')}
+            <div class="rep-sec">
+              <h3>I.A. Ringkasan Capaian Aspek Penilaian (${ranked.length} Peserta Aktif)</h3>
+              <table class="rep-tbl"><thead><tr><th>No</th><th>Aspek Penilaian</th><th>Target Min</th><th>Target Maks</th><th>Capaian Rata-rata</th><th>Predikat</th></tr></thead><tbody>
+              ${asps.map(a => `<tr><td>${a.no}</td><td><b>${esc(a.aspek)}</b></td><td>${a.minTarget}</td><td>${a.maxTarget}</td><td>${Math.round((a.capaian || 0) * 100)}%</td><td><b>${esc(a.predikat)}</b></td></tr>`).join('')}
+              </tbody></table>
+            </div>
+            ${levels.length ? `
+            <div class="rep-sec">
+              <h3>I.B. Distribusi Level Kader</h3>
+              <table class="rep-tbl"><thead><tr><th>Level Kader</th><th>Batas Minimal Poin</th><th>Jumlah Peserta</th></tr></thead><tbody>
+              ${levels.map(lv => `<tr><td><b>${esc(lv.level)}</b></td><td>Minimal ${lv.point} poin</td><td><b>${lvlCounts[lv.level] || 0} Org</b></td></tr>`).join('')}
+              </tbody></table>
+            </div>` : ''}
+            ${(admProf || insList.length) ? `
+            <div class="rep-sec">
+              <h3>I.C. Pengurus Admin &amp; Instruktur Pendamping Kelompok</h3>
+              <table class="rep-tbl"><thead><tr><th>No</th><th>Nama</th><th>Peran / Kelompok</th></tr></thead><tbody>
+              ${admProf && admProf.nama ? `<tr><td>-</td><td><b>${esc(admProf.nama)}</b></td><td>Admin Utama</td></tr>` : ''}
+              ${insList.map((ins, idx) => `<tr><td>${idx + 1}</td><td><b>${esc(ins.nama)}</b></td><td>Instruktur Kelompok ${esc(ins.kelompok)}</td></tr>`).join('')}
+              </tbody></table>
+            </div>` : ''}
+          </section>`);
       }
 
-      if ($('rep-sec-final').checked) {
-        html += `<div class="rep-sec"><h3>II. Peringkat Final Peserta</h3>
-          <table class="rep-tbl"><thead><tr><th>Rank</th><th>Nama Peserta</th><th>Kel</th><th>Materi</th><th>Ibadah</th><th>Aktif</th><th>Etika</th><th>Disiplin</th><th>Empati</th><th>CBT</th><th>Skrining</th><th>Akad</th><th>Total</th><th>Level</th></tr></thead><tbody>
-          ${ranked.map((r, i) => `<tr><td>${i+1}</td><td><b>${esc(r.nama)}</b></td><td>K${r.kelompok}</td><td>${r.presensiMateri}</td><td>${r.presensiIbadah}</td><td>${r.keaktifan}</td><td>${r.etika}</td><td>${r.kedisiplinan}</td><td>${r.empati}</td><td>${r.prePostTest}</td><td>${r.skrining}</td><td>${r.akadAmanah}</td><td><b>${r.totalPoint}</b></td><td>${esc(r.level)}</td></tr>`).join('')}
-          </tbody></table></div>`;
+      if ($('rep-sec-final')?.checked) {
+        pages.push(`
+          <section class="rep-page">
+            ${buildReportKopHtml(cfg, genAt, mainTitle, 'Bagian II: Peringkat Final')}
+            <div class="rep-sec">
+              <h3>II. Peringkat Final Lengkap Seluruh Peserta (${ranked.length} Orang)</h3>
+              <table class="rep-tbl" style="font-size:9px">
+                <thead><tr><th>Rank</th><th>Nama Peserta</th><th>Kel</th><th>Materi</th><th>Ibadah</th><th>Aktif</th><th>Etika</th><th>Disiplin</th><th>Empati</th><th>CBT</th><th>Skrining</th><th>Akad</th><th>Total</th><th>Level</th></tr></thead>
+                <tbody>
+                ${ranked.map((r, i) => `<tr><td><b>${i + 1}</b></td><td><b>${esc(r.nama)}</b></td><td>K${r.kelompok}</td><td>${r.presensiMateri}</td><td>${r.presensiIbadah}</td><td>${r.keaktifan}</td><td>${r.etika}</td><td>${r.kedisiplinan}</td><td>${r.empati}</td><td>${r.prePostTest}</td><td>${r.skrining}</td><td>${r.akadAmanah}</td><td><b>${r.totalPoint}</b></td><td>${esc(r.level)}</td></tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+          </section>`);
       }
 
-      if ($('rep-sec-cbt').checked) {
-        html += `<div class="rep-sec"><h3>III. Rekap Nilai Pre-Test &amp; Post-Test</h3>
-          <table class="rep-tbl"><thead><tr><th>No</th><th>Nama Peserta</th><th>Pre-Test</th><th>Post-Test</th><th>Selisih</th></tr></thead><tbody>
-          ${(rep.prePost || []).map(p => `<tr><td>${p.no}</td><td>${esc(p.nama)}</td><td>${p.preTest}</td><td>${p.postTest}</td><td>${(p.postTest - p.preTest).toFixed(2)}</td></tr>`).join('')}
-          </tbody></table></div>`;
+      if ($('rep-sec-cbt')?.checked) {
+        const pp = rep.prePost || [];
+        const avgPre = pp.length ? (pp.reduce((s, x) => s + Number(x.preTest || 0), 0) / pp.length).toFixed(2) : '0.00';
+        const avgPost = pp.length ? (pp.reduce((s, x) => s + Number(x.postTest || 0), 0) / pp.length).toFixed(2) : '0.00';
+        pages.push(`
+          <section class="rep-page">
+            ${buildReportKopHtml(cfg, genAt, mainTitle, 'Bagian III: Pre & Post Test')}
+            <div class="rep-sec">
+              <h3>III. Rekap Nilai Pre-Test &amp; Post-Test (Rata-rata Pre: ${avgPre} | Post: ${avgPost})</h3>
+              <table class="rep-tbl"><thead><tr><th>No</th><th>Nama Peserta</th><th>Pre-Test</th><th>Post-Test</th><th>Selisih</th></tr></thead><tbody>
+              ${pp.map(p => {
+                const diff = (Number(p.postTest || 0) - Number(p.preTest || 0)).toFixed(2);
+                return `<tr><td>${p.no}</td><td><b>${esc(p.nama)}</b></td><td>${p.preTest}</td><td>${p.postTest}</td><td>${Number(diff) >= 0 ? '+' + diff : diff}</td></tr>`;
+              }).join('')}
+              </tbody></table>
+            </div>
+          </section>`);
       }
 
-      if ($('rep-sec-akad').checked) {
-        html += `<div class="rep-sec"><h3>IV. Rekap Nilai Akad Amanah</h3>
-          <table class="rep-tbl"><thead><tr><th>No</th><th>Nama Peserta</th><th>Nilai Rata-Rata (0–5)</th></tr></thead><tbody>
-          ${(rep.akad || []).map(a => `<tr><td>${a.no}</td><td>${esc(a.nama)}</td><td><b>${a.nilai}</b></td></tr>`).join('')}
-          </tbody></table></div>`;
+      if ($('rep-sec-akad')?.checked) {
+        const assessors = rep.akadAssessors || [];
+        pages.push(`
+          <section class="rep-page">
+            ${buildReportKopHtml(cfg, genAt, mainTitle, 'Bagian IV: Akad Amanah')}
+            <div class="rep-sec">
+              <h3>IV.A. Rekap Nilai Akad Amanah Peserta</h3>
+              <table class="rep-tbl"><thead><tr><th>No</th><th>Nama Peserta</th><th>Nilai Rata-Rata (0–5)</th></tr></thead><tbody>
+              ${(rep.akad || []).map(a => `<tr><td>${a.no}</td><td><b>${esc(a.nama)}</b></td><td><b>${a.nilai}</b></td></tr>`).join('')}
+              </tbody></table>
+            </div>
+            ${assessors.length ? `
+            <div class="rep-sec">
+              <h3>IV.B. Pembagian Penilai Akad Amanah</h3>
+              <table class="rep-tbl"><thead><tr><th>No</th><th>Nama Penilai</th><th>Jumlah</th><th>Daftar Peserta Binaan</th></tr></thead><tbody>
+              ${assessors.map((as, idx) => `<tr><td>${idx + 1}</td><td><b>${esc(as.nama)}</b></td><td>${(as.peserta || []).length} Org</td><td>${(as.peserta || []).map(p => `${esc(p.nama)} (K${p.kelompok || '-'})`).join(', ') || '-'}</td></tr>`).join('')}
+              </tbody></table>
+            </div>` : ''}
+          </section>`);
       }
 
-      if ($('rep-sec-pres').checked) {
+      if ($('rep-sec-pres')?.checked) {
         [rep.presensi?.d21, rep.presensi?.d22, rep.presensi?.d23].forEach((pr, pIdx) => {
           if (!pr || pr.status !== 'ok') return;
-          html += `<div class="rep-sec"><h3>V.${pIdx+1} ${esc(pr.sheet)}</h3>
-            <table class="rep-tbl"><thead><tr><th>Nama</th>${pr.headers.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>
-            ${pr.rows.map(r => `<tr><td>${esc(r.nama)}</td>${r.cells.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}
-            </tbody></table></div>`;
+          pages.push(`
+            <section class="rep-page">
+              ${buildReportKopHtml(cfg, genAt, mainTitle, `Bagian V.${pIdx + 1}: Presensi`)}
+              <div class="rep-sec">
+                <h3>V.${pIdx + 1}. ${esc(pr.sheet)}</h3>
+                <table class="rep-tbl" style="font-size:8.5px"><thead><tr><th>Nama</th>${pr.headers.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>
+                ${pr.rows.map(r => `<tr><td><b>${esc(r.nama)}</b></td>${r.cells.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}
+                </tbody></table>
+              </div>
+            </section>`);
         });
       }
 
-      if ($('rep-sec-rundown').checked) {
-        (rep.rundown || []).forEach(day => {
-          html += `<div class="rep-sec"><h3>${esc(day.title)}</h3>
-            <table class="rep-tbl"><thead><tr><th>No</th><th>Waktu</th><th>Kegiatan</th><th>Keterangan</th></tr></thead><tbody>
-            ${day.items.map(it => `<tr><td>${esc(it.no)}</td><td>${esc(it.waktu)}</td><td>${esc(it.kegiatan)}</td><td>${esc(it.keterangan)}</td></tr>`).join('')}
-            </tbody></table></div>`;
+      if ($('rep-sec-ik')?.checked) {
+        const ikImam = rep.imamKultum?.imam || [];
+        const ikKultum = rep.imamKultum?.kultum || [];
+        const extraWinners = rep.extraAwards?.winnersByCategory || [];
+        const extraItems = rep.extraDetails?.items || [];
+        pages.push(`
+          <section class="rep-page">
+            ${buildReportKopHtml(cfg, genAt, mainTitle, 'Bagian VI: Imam, Kultum & Penghargaan')}
+            <div class="rep-sec">
+              <h3>VI.A. Jadwal Petugas Imam Shalat</h3>
+              <table class="rep-tbl"><thead><tr><th>No</th><th>Hari / Tanggal</th><th>Waktu Shalat</th><th>Kelompok</th><th>Petugas Imam</th></tr></thead><tbody>
+              ${ikImam.length ? ikImam.map((x, idx) => `<tr><td>${esc(x.no || (idx + 1))}</td><td>${esc(x.hariTanggal)}</td><td>${esc(x.waktuShalat)}</td><td>${x.kelompok ? esc(x.kelompok) : '-'}</td><td><b>${esc(x.petugas)}</b></td></tr>`).join('') : '<tr><td colspan="5">Belum ada jadwal imam.</td></tr>'}
+              </tbody></table>
+            </div>
+            <div class="rep-sec">
+              <h3>VI.B. Jadwal Petugas Kultum</h3>
+              <table class="rep-tbl"><thead><tr><th>No</th><th>Hari / Tanggal</th><th>Waktu</th><th>Kelompok</th><th>Pemateri Kultum</th><th>Tema / Catatan</th></tr></thead><tbody>
+              ${ikKultum.length ? ikKultum.map((x, idx) => `<tr><td>${esc(x.no || (idx + 1))}</td><td>${esc(x.hariTanggal)}</td><td>${esc(x.waktuShalat)}</td><td>${x.kelompok ? esc(x.kelompok) : '-'}</td><td><b>${esc(x.petugas)}</b></td><td>${esc(x.tema || '-')}</td></tr>`).join('') : '<tr><td colspan="6">Belum ada jadwal kultum.</td></tr>'}
+              </tbody></table>
+            </div>
+            <div class="rep-sec">
+              <h3>VI.C. Penghargaan Khusus Instruktur (Ter-Rajin, Imam &amp; Kultum Terbaik)</h3>
+              ${extraWinners.length ? `
+              <table class="rep-tbl"><thead><tr><th>Kategori Penghargaan</th><th>Peringkat 1</th><th>Peringkat 2</th><th>Peringkat 3</th></tr></thead><tbody>
+              ${extraWinners.map(w => {
+                const c = w.topCandidates || [];
+                const fmtC = k => c[k] ? `<b>${esc(c[k].nama)}</b> (K${c[k].kelompok}, Skor ${c[k].totalSkor})` : '-';
+                return `<tr><td><b>${esc(w.kategori)}</b></td><td>${fmtC(0)}</td><td>${fmtC(1)}</td><td>${fmtC(2)}</td></tr>`;
+              }).join('')}
+              </tbody></table>` : ''}
+              <table class="rep-tbl"><thead><tr><th>No</th><th>Jenis</th><th>Kategori</th><th>Peserta</th><th>Kel</th><th>Skor</th><th>Dinilai Oleh</th><th>Catatan</th></tr></thead><tbody>
+              ${extraItems.length ? extraItems.map((it, idx) => `<tr><td>${idx + 1}</td><td>${esc(it.jenis)}</td><td>${esc(it.kategori)}</td><td><b>${esc(it.nama)}</b></td><td>K${it.kelompok || '-'}</td><td><b>${it.skor}</b></td><td>${esc(it.instrukturNama)}</td><td>${esc(it.catatan || '-')}</td></tr>`).join('') : '<tr><td colspan="8">Belum ada data penilaian khusus instruktur.</td></tr>'}
+              </tbody></table>
+            </div>
+          </section>`);
+      }
+
+      if ($('rep-sec-rundown')?.checked) {
+        (rep.rundown || []).forEach((day, dIdx) => {
+          pages.push(`
+            <section class="rep-page">
+              ${buildReportKopHtml(cfg, genAt, mainTitle, `Bagian VII.${dIdx + 1}: Rundown`)}
+              <div class="rep-sec">
+                <h3>VII.${dIdx + 1}. ${esc(day.title)}</h3>
+                <table class="rep-tbl"><thead><tr><th>No</th><th>Waktu</th><th>Kegiatan</th><th>Keterangan</th></tr></thead><tbody>
+                ${day.items.map(it => `<tr><td>${esc(it.no)}</td><td>${esc(it.waktu)}</td><td><b>${esc(it.kegiatan)}</b></td><td>${esc(it.keterangan)}</td></tr>`).join('')}
+                </tbody></table>
+              </div>
+            </section>`);
         });
       }
 
-      $('report-print-content').innerHTML = html;
+      if (!pages.length) { showToast('Pilih minimal 1 bagian laporan.', 'warn'); return; }
+      $('report-print-content').innerHTML = pages.join('');
       closeModal();
       $('report-print-overlay').classList.remove('hidden');
     } catch (err) { showToast(err.message); }
