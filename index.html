@@ -601,7 +601,7 @@
               <div>
                 <label class="block text-xs font-bold mb-1">Peran (Role)</label>
                 <select id="acc-role" onchange="onAccRoleChange()" class="inp w-full rounded-xl px-3 py-2.5 text-xs font-semibold">
-                  <option value="SCANNER">Akun Barcode Smartphone (Maks 10)</option>
+                  <option value="SCANNER">Akun Scanner Smartphone (Barcode &amp; Muka)</option>
                   <option value="INSTRUKTUR">Instruktur Kelompok</option>
                   <option value="PENILAI_AKAD">Penilai Akad Amanah</option>
                   <option value="ADMIN">Admin</option>
@@ -3055,7 +3055,7 @@
     const accs = adminState.accounts || [];
     $('adm-acc-count').textContent = accs.length;
     const scCount = accs.filter(a => a.role === 'SCANNER').length;
-    $('scanner-quota-info').textContent = `Slot Akun Barcode: ${scCount} / 10 terdaftar`;
+    $('scanner-quota-info').textContent = `Akun Scanner Smartphone: ${scCount} terdaftar (Bebas / Tanpa Batas)`;
 
     $('adm-accounts-list').innerHTML = accs.map(a => {
       const tugas = a.role === 'INSTRUKTUR'
