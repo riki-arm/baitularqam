@@ -954,55 +954,80 @@
               <div id="adm-pres-cfg-list" class="space-y-2.5 max-h-[58vh] overflow-y-auto pr-1"></div>
             </div>
 
-            <!-- Hadirkan Peserta Manual oleh Admin (Pilih Sesi, Waktu & Poin) -->
+            <!-- Pemantauan Siapa Belum Absen & Hadirkan Cepat oleh Admin -->
             <div class="card rounded-2xl p-4 space-y-3 border-l-4 border-l-emerald-700">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h3 class="text-sm font-extrabold">Hadirkan Peserta Manual oleh Admin (Pilih Sesi, Jam &amp; Poin)</h3>
-                  <p class="text-xs text-mut">Peserta yang tidak absen pada sesi sebelumnya tetap bisa presensi langsung di sesi selanjutnya tanpa perlu buka kunci. Bagian ini khusus jika Admin ingin menghadirkan peserta tertentu ke suatu sesi beserta jam dan poin yang ditentukan.</p>
+                  <h3 class="text-sm font-extrabold">Pemantauan Presensi &amp; Hadirkan Cepat Admin (Materi &amp; Ibadah)</h3>
+                  <p class="text-xs text-mut">Lihat langsung peserta yang <strong>belum absen</strong> pada tiap sesi. Admin dapat langsung klik <strong>Tepat (+5)</strong>, <strong>Telat (+2)</strong>, <strong>Sakit (0)</strong>, <strong>Izin (0)</strong>, atau biarkan tidak diubah agar nilai tetap <strong>0</strong>.</p>
                 </div>
-                <button type="button" onclick="refreshPresensiControls()" class="btn-secondary px-3 py-1.5 rounded-xl text-xs font-bold">Segarkan</button>
+                <button type="button" onclick="loadAdminSessionMonitor(false)" class="btn-secondary px-3 py-1.5 rounded-xl text-xs font-bold">Segarkan</button>
               </div>
-              <div class="subcard rounded-xl p-3 space-y-2.5">
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-xs">
-                  <div>
-                    <label class="block text-[10px] font-bold text-mut mb-0.5">Tanggal</label>
-                    <select id="manual-date-sel" onchange="populateManualPresensiSessions()" class="inp w-full rounded-xl px-2.5 py-2 font-semibold">
-                      <option value="2026-12-21">21 Des 2026</option>
-                      <option value="2026-12-22">22 Des 2026</option>
-                      <option value="2026-12-23">23 Des 2026</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label class="block text-[10px] font-bold text-mut mb-0.5">Sesi Presensi</label>
-                    <select id="manual-session-sel" onchange="onManualSessionChange()" class="inp w-full rounded-xl px-2.5 py-2 font-semibold"></select>
-                  </div>
-                  <div>
-                    <label class="block text-[10px] font-bold text-mut mb-0.5">Nama Peserta</label>
-                    <select id="manual-peserta-sel" class="inp w-full rounded-xl px-2.5 py-2 font-semibold"></select>
-                  </div>
-                  <div>
-                    <label class="block text-[10px] font-bold text-mut mb-0.5">Kapan Dihadirkan (Jam HH:mm:ss)</label>
-                    <div class="flex gap-1">
-                      <input type="text" id="manual-time-inp" placeholder="08:00:00" class="inp flex-1 min-w-0 rounded-xl px-2.5 py-2 font-mono font-bold" />
-                      <button type="button" onclick="setManualTimePreset('session')" class="btn-secondary px-2 py-1 rounded-lg text-[10px] font-bold">Jam Sesi</button>
-                      <button type="button" onclick="setManualTimePreset('now')" class="btn-secondary px-2 py-1 rounded-lg text-[10px] font-bold">Sekarang</button>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 text-xs">
+                <div>
+                  <label class="block text-[10px] font-bold text-mut mb-0.5">Tanggal</label>
+                  <select id="manual-date-sel" onchange="populateManualPresensiSessions()" class="inp w-full rounded-xl px-2.5 py-2 font-semibold">
+                    <option value="2026-12-21">21 Des 2026</option>
+                    <option value="2026-12-22">22 Des 2026</option>
+                    <option value="2026-12-23">23 Des 2026</option>
+                  </select>
+                </div>
+                <div class="lg:col-span-2">
+                  <label class="block text-[10px] font-bold text-mut mb-0.5">Sesi Materi / Ibadah</label>
+                  <select id="manual-session-sel" onchange="onManualSessionChange()" class="inp w-full rounded-xl px-2.5 py-2 font-semibold"></select>
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold text-mut mb-0.5">Filter Status</label>
+                  <select id="mon-status-filter" onchange="renderAdminSessionMonitorList()" class="inp w-full rounded-xl px-2.5 py-2 font-bold">
+                    <option value="BELUM">Belum Absen Saja (0)</option>
+                    <option value="ALL">Semua Peserta</option>
+                    <option value="HADIR">Sudah Hadir (Tepat/Telat)</option>
+                    <option value="SAKIT_IZIN">Sakit / Izin (0)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold text-mut mb-0.5">Cari Nama / Kelompok</label>
+                  <input type="text" id="mon-search" oninput="renderAdminSessionMonitorList()" placeholder="Nama atau K1..K6..." class="inp w-full rounded-xl px-2.5 py-2" />
+                </div>
+              </div>
+
+              <div id="adm-mon-counts" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs"></div>
+              <div id="adm-mon-list" class="space-y-2 max-h-96 overflow-y-auto pr-0.5"></div>
+
+              <div class="pt-1 border-t" style="border-color:var(--border-main)">
+                <button type="button" onclick="$('adm-manual-custom-box').classList.toggle('hidden')" class="text-xs font-bold text-emerald-700 dark:text-emerald-400">Input Manual Kustom (Atur Jam &amp; Poin Sendiri) &amp; Daftar Override Admin ▾</button>
+                <div id="adm-manual-custom-box" class="hidden space-y-3 mt-2.5">
+                  <div class="subcard rounded-xl p-3 space-y-2.5">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-xs">
+                      <div>
+                        <label class="block text-[10px] font-bold text-mut mb-0.5">Nama Peserta</label>
+                        <select id="manual-peserta-sel" class="inp w-full rounded-xl px-2.5 py-2 font-semibold"></select>
+                      </div>
+                      <div>
+                        <label class="block text-[10px] font-bold text-mut mb-0.5">Jam Hadir (HH:mm:ss)</label>
+                        <div class="flex gap-1">
+                          <input type="text" id="manual-time-inp" placeholder="08:00:00" class="inp flex-1 min-w-0 rounded-xl px-2.5 py-2 font-mono font-bold" />
+                          <button type="button" onclick="setManualTimePreset('session')" class="btn-secondary px-2 py-1 rounded-lg text-[10px] font-bold">Sesi</button>
+                          <button type="button" onclick="setManualTimePreset('now')" class="btn-secondary px-2 py-1 rounded-lg text-[10px] font-bold">Kini</button>
+                        </div>
+                      </div>
+                      <div>
+                        <label class="block text-[10px] font-bold text-mut mb-0.5">Poin</label>
+                        <input type="number" id="manual-poin-inp" value="5" class="inp w-full rounded-xl px-2.5 py-2 font-bold" />
+                      </div>
+                      <div>
+                        <label class="block text-[10px] font-bold text-mut mb-0.5">Catatan (Opsional)</label>
+                        <input type="text" id="manual-note-inp" placeholder="Contoh: Izin tugas / hadir susulan" class="inp w-full rounded-xl px-2.5 py-2" />
+                      </div>
+                    </div>
+                    <div class="flex justify-end">
+                      <button type="button" id="btn-manual-mark" onclick="submitAdminManualAttendance()" class="btn-primary px-4 py-2 rounded-xl text-xs font-bold">Hadirkan Peserta Sekarang</button>
                     </div>
                   </div>
-                  <div>
-                    <label class="block text-[10px] font-bold text-mut mb-0.5">Poin yang Diberikan</label>
-                    <input type="number" id="manual-poin-inp" value="5" class="inp w-full rounded-xl px-2.5 py-2 font-bold" />
-                  </div>
-                  <div>
-                    <label class="block text-[10px] font-bold text-mut mb-0.5">Catatan (Opsional)</label>
-                    <input type="text" id="manual-note-inp" placeholder="Contoh: Izin tugas / hadir susulan" class="inp w-full rounded-xl px-2.5 py-2" />
-                  </div>
-                </div>
-                <div class="flex justify-end">
-                  <button type="button" id="btn-manual-mark" onclick="submitAdminManualAttendance()" class="btn-primary px-4 py-2 rounded-xl text-xs font-bold">Hadirkan Peserta Sekarang</button>
+                  <div id="adm-pres-manual-list" class="space-y-2 max-h-64 overflow-y-auto"></div>
                 </div>
               </div>
-              <div id="adm-pres-manual-list" class="space-y-2 max-h-64 overflow-y-auto"></div>
             </div>
 
             <div class="card rounded-2xl p-4 space-y-3">
@@ -1119,6 +1144,7 @@
   let insExtraTab = 'ALL';
   let pubPresState = null;
   let pubPresDate = '';
+  let adminMonState = null;
   let akadState = null;
   let profileNewPhotoBase64 = '';
   let accNewPhotoBase64 = '';
@@ -1599,7 +1625,11 @@
                   <span class="font-semibold">${esc(vs.nama)}</span>
                 </div>
                 ${ck.hadir
-                  ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200 font-extrabold shrink-0">✓${ck.waktu ? ' ' + esc(ck.waktu) : ''}</span>`
+                  ? (ck.status === 'SAKIT'
+                    ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200 font-extrabold shrink-0">Sakit</span>`
+                    : (ck.status === 'IZIN'
+                      ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 dark:bg-sky-900 dark:text-sky-200 font-extrabold shrink-0">Izin</span>`
+                      : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200 font-extrabold shrink-0">✓${ck.waktu ? ' ' + esc(ck.waktu) : ''}</span>`))
                   : `<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400 font-bold shrink-0">○ Belum</span>`}
               </div>`;
             }).join('')}
@@ -1632,12 +1662,15 @@
           <td class="py-2 px-3 font-bold">${esc(p.nama)}</td>
           <td class="py-2 px-2"><span class="px-2 py-0.5 rounded-md subcard font-bold">K${p.kelompok}</span></td>
           ${visSessions.map(vs => {
-            const ck = p.checks[vs.origIdx] || { hadir: false, waktu: '' };
-            return `<td class="py-2 px-2 text-center">
-              ${ck.hadir
-                ? `<span title="Sudah absen${ck.waktu ? ' pukul ' + esc(ck.waktu) : ''}" class="inline-flex flex-col items-center justify-center px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200 font-extrabold text-xs">✓${ck.waktu ? `<span class="text-[9px] font-mono font-semibold">${esc(ck.waktu)}</span>` : ''}</span>`
-                : `<span class="text-slate-400 dark:text-slate-600 font-bold">—</span>`}
-            </td>`;
+            const ck = p.checks[vs.origIdx] || { hadir: false, status: 'BELUM', waktu: '' };
+            const badge = ck.hadir
+              ? (ck.status === 'SAKIT'
+                ? `<span class="inline-flex px-2 py-0.5 rounded-lg bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200 font-extrabold text-[10px]">Sakit</span>`
+                : (ck.status === 'IZIN'
+                  ? `<span class="inline-flex px-2 py-0.5 rounded-lg bg-sky-100 text-sky-800 dark:bg-sky-900 dark:text-sky-200 font-extrabold text-[10px]">Izin</span>`
+                  : `<span title="Sudah absen${ck.waktu ? ' pukul ' + esc(ck.waktu) : ''}" class="inline-flex flex-col items-center justify-center px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200 font-extrabold text-xs">✓${ck.waktu ? `<span class="text-[9px] font-mono font-semibold">${esc(ck.waktu)}</span>` : ''}</span>`))
+              : `<span class="text-slate-400 dark:text-slate-600 font-bold">—</span>`;
+            return `<td class="py-2 px-2 text-center">${badge}</td>`;
           }).join('')}
           <td class="py-2 px-3 text-center font-extrabold text-emerald-700 dark:text-emerald-400">${doneVis}/${visSessions.length}</td>
         </tr>`;
@@ -4100,9 +4133,17 @@
   function populateManualPresensiSessions() {
     const dSel = $('manual-date-sel'), sSel = $('manual-session-sel');
     if (!dSel || !sSel || !adminState) return;
+    if (!dSel.dataset.initToday) {
+      dSel.dataset.initToday = '1';
+      try {
+        const wib = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Jakarta' }));
+        const ymd = wib.getFullYear() + '-' + String(wib.getMonth() + 1).padStart(2, '0') + '-' + String(wib.getDate()).padStart(2, '0');
+        if (['2026-12-21', '2026-12-22', '2026-12-23'].includes(ymd)) dSel.value = ymd;
+      } catch (e) {}
+    }
     const prevS = sSel.value;
     const list = (adminState.presensiConfig || []).filter(it => it.tanggal === dSel.value);
-    sSel.innerHTML = list.map(it => `<option value="${esc(it.id)}">${esc(it.urutan)}. ${esc(it.nama)} (${esc(it.jamMulai)}-${esc(it.batasTerlambat)})</option>`).join('');
+    sSel.innerHTML = list.map(it => `<option value="${esc(it.id)}">[${esc(it.jenis)}] ${esc(it.urutan)}. ${esc(it.nama)} (${esc(it.jamMulai)}-${esc(it.batasTerlambat)})</option>`).join('');
     if (prevS && list.some(it => it.id === prevS)) sSel.value = prevS;
     onManualSessionChange();
   }
@@ -4111,9 +4152,106 @@
   function onManualSessionChange() {
     const sid = $('manual-session-sel')?.value;
     const it = (adminState?.presensiConfig || []).find(x => x.id === sid);
-    if (!it) return;
-    if ($('manual-time-inp')) $('manual-time-inp').value = (it.jamMulai || '08:00') + ':00';
-    if ($('manual-poin-inp')) $('manual-poin-inp').value = Number(it.poinTepat ?? 5);
+    if (it) {
+      if ($('manual-time-inp')) $('manual-time-inp').value = (it.jamMulai || '08:00') + ':00';
+      if ($('manual-poin-inp')) $('manual-poin-inp').value = Number(it.poinTepat ?? 5);
+    }
+    loadAdminSessionMonitor(true);
+  }
+
+  async function loadAdminSessionMonitor(silent = true) {
+    const tanggal = $('manual-date-sel')?.value || '2026-12-21';
+    const sessionId = $('manual-session-sel')?.value || '';
+    if (!sessionId) return;
+    try {
+      const res = await authCall({ action: 'adminGetSessionAttendanceStatus', tanggal, sessionId });
+      if (res.status !== 'ok') { if (!silent) showToast(res.message || 'Gagal memuat status absen.', 'error'); return; }
+      adminMonState = res;
+      renderAdminSessionMonitorList();
+      if (!silent) showToast('Daftar status presensi sesi diperbarui.', 'info');
+    } catch (err) { if (!silent) showToast(err.message, 'error'); }
+  }
+
+  function renderAdminSessionMonitorList() {
+    const cBox = $('adm-mon-counts'), lBox = $('adm-mon-list');
+    if (!cBox || !lBox || !adminMonState) return;
+    const c = adminMonState.counts || { belum: 0, tepat: 0, terlambat: 0, sakit: 0, izin: 0 };
+    const sess = adminMonState.session || {};
+    const pT = Number(sess.poinTepat ?? 5), pL = Number(sess.poinTerlambat ?? 2);
+
+    cBox.innerHTML = [
+      ['Belum Absen (0)', c.belum, 'border-rose-300 bg-rose-50 text-rose-900 dark:bg-rose-950/50 dark:border-rose-800 dark:text-rose-200'],
+      [`Tepat Waktu (+${pT})`, c.tepat, 'border-emerald-300 bg-emerald-50 text-emerald-900 dark:bg-emerald-950/50 dark:border-emerald-800 dark:text-emerald-200'],
+      [`Terlambat (+${pL})`, c.terlambat, 'border-amber-300 bg-amber-50 text-amber-900 dark:bg-amber-950/50 dark:border-amber-800 dark:text-amber-200'],
+      ['Sakit / Izin (0)', (c.sakit || 0) + (c.izin || 0), 'border-sky-300 bg-sky-50 text-sky-900 dark:bg-sky-950/50 dark:border-sky-800 dark:text-sky-200']
+    ].map(([lbl, val, cls]) => `
+      <div class="rounded-xl px-3 py-2 border ${cls}">
+        <div class="text-[10px] font-bold uppercase">${lbl}</div>
+        <div class="text-base font-extrabold">${val} Org</div>
+      </div>`).join('');
+
+    const stFilter = $('mon-status-filter')?.value || 'BELUM';
+    const q = ($('mon-search')?.value || '').trim().toLowerCase();
+    const list = (adminMonState.items || []).filter(it => {
+      if (stFilter === 'BELUM' && it.state !== 'BELUM') return false;
+      if (stFilter === 'HADIR' && it.state !== 'TEPAT' && it.state !== 'TERLAMBAT') return false;
+      if (stFilter === 'SAKIT_IZIN' && it.state !== 'SAKIT' && it.state !== 'IZIN') return false;
+      return `${it.nama} k${it.kelompok}`.toLowerCase().includes(q);
+    });
+
+    lBox.innerHTML = list.length ? list.map(it => {
+      let badge = '<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 dark:bg-rose-900 dark:text-rose-200 text-[10px] font-extrabold">BELUM ABSEN (0 poin)</span>';
+      if (it.state === 'TEPAT') badge = `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200 text-[10px] font-extrabold">✓ TEPAT (+${it.poin}) • ${esc(it.waktu)}</span>`;
+      else if (it.state === 'TERLAMBAT') badge = `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200 text-[10px] font-extrabold">⚠ TELAT (+${it.poin}) • ${esc(it.waktu)}</span>`;
+      else if (it.state === 'SAKIT') badge = `<span class="px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200 text-[10px] font-extrabold">SAKIT (0 poin) • ${esc(it.waktu)}</span>`;
+      else if (it.state === 'IZIN') badge = `<span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 dark:bg-sky-900 dark:text-sky-200 text-[10px] font-extrabold">IZIN (0 poin) • ${esc(it.waktu)}</span>`;
+      else if (it.state === 'LAIN') badge = `<span class="px-2 py-0.5 rounded-full subcard text-[10px] font-extrabold">${it.poin} poin • ${esc(it.waktu)}</span>`;
+
+      const nmEnc = esc(it.nama).replace(/'/g, '&#39;');
+      return `
+      <div class="subcard rounded-xl p-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2.5 min-w-0">
+          ${it.photoUrl
+            ? `<img src="${esc(it.photoUrl)}" onerror="driveImgFallback(this)" onclick="openPhotoLightbox(this)" data-title="${esc(it.nama)}" data-sub="Kelompok ${it.kelompok}" class="w-9 h-10 rounded-lg object-cover shrink-0 cursor-pointer" />`
+            : `<div class="w-9 h-10 rounded-lg bg-emerald-700 text-white flex items-center justify-center font-bold shrink-0">${it.no}</div>`}
+          <div class="min-w-0">
+            <div class="font-extrabold truncate">${esc(it.nama)}</div>
+            <div class="flex flex-wrap items-center gap-1.5 mt-0.5">
+              <span class="text-[11px] text-mut font-semibold">K${it.kelompok}</span>
+              ${badge}
+            </div>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-1 shrink-0">
+          <button type="button" onclick="quickAdminMarkAttendance('${nmEnc}','TEPAT')" class="px-2.5 py-1.5 rounded-lg bg-emerald-700 text-white text-[11px] font-bold">Tepat (+${pT})</button>
+          <button type="button" onclick="quickAdminMarkAttendance('${nmEnc}','TERLAMBAT')" class="px-2.5 py-1.5 rounded-lg bg-amber-600 text-white text-[11px] font-bold">Telat (+${pL})</button>
+          <button type="button" onclick="quickAdminMarkAttendance('${nmEnc}','SAKIT')" class="px-2.5 py-1.5 rounded-lg bg-purple-700 text-white text-[11px] font-bold">Sakit (0)</button>
+          <button type="button" onclick="quickAdminMarkAttendance('${nmEnc}','IZIN')" class="px-2.5 py-1.5 rounded-lg bg-sky-700 text-white text-[11px] font-bold">Izin (0)</button>
+          ${it.manualRow ? `<button type="button" onclick="deleteAdminManualAttendance(${it.manualRow})" class="px-2 py-1.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-bold" title="Batalkan ke status asal">Reset</button>` : ''}
+        </div>
+      </div>`;
+    }).join('') : `<p class="text-xs text-mut py-3 text-center">${stFilter === 'BELUM' ? '✓ Semua peserta sudah absen pada sesi ini!' : 'Tidak ada peserta cocok.'}</p>`;
+  }
+
+  async function quickAdminMarkAttendance(namaPeserta, preset) {
+    const tanggal = $('manual-date-sel')?.value || '';
+    const sessionId = $('manual-session-sel')?.value || '';
+    if (!tanggal || !sessionId || !namaPeserta) return;
+    try {
+      const res = await authCall({
+        action: 'adminManualMarkAttendance',
+        tanggal,
+        sessionId,
+        namaPeserta,
+        preset
+      });
+      showToast(res.message, res.status === 'ok' ? 'success' : 'error');
+      if (res.status === 'ok') {
+        await loadAdminSessionMonitor(true);
+        await refreshPresensiControls(true);
+        loadPublicOverview(true);
+      }
+    } catch (err) { showToast(err.message, 'error'); }
   }
 
   function setManualTimePreset(kind) {
@@ -4144,6 +4282,7 @@
       if (res.status === 'ok') {
         if ($('manual-note-inp')) $('manual-note-inp').value = '';
         await refreshPresensiControls(true);
+        await loadAdminSessionMonitor(true);
         const all = await authCall({ action: 'adminGetAll' });
         if (all.status === 'ok') {
           adminState = all;
@@ -4163,6 +4302,7 @@
       showToast(res.message, res.status === 'ok' ? 'success' : 'error');
       if (res.status === 'ok') {
         await refreshPresensiControls(true);
+        await loadAdminSessionMonitor(true);
         loadPublicOverview(true);
       }
     } catch (err) { showToast(err.message, 'error'); }
