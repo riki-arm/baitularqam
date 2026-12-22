@@ -160,6 +160,7 @@
       <nav class="hidden md:flex items-center gap-1">
         <button type="button" onclick="switchTab('dashboard')" id="dnav-dashboard" class="px-3.5 py-2 rounded-xl text-xs font-bold">Dashboard</button>
         <button type="button" onclick="switchTab('final')" id="dnav-final" class="px-3.5 py-2 rounded-xl text-xs font-semibold">Final &amp; Peringkat</button>
+        <button type="button" onclick="switchTab('presensi')" id="dnav-presensi" class="px-3.5 py-2 rounded-xl text-xs font-semibold">Presensi</button>
         <button type="button" onclick="switchTab('rundown')" id="dnav-rundown" class="px-3.5 py-2 rounded-xl text-xs font-semibold">Rundown</button>
         <button type="button" onclick="switchTab('portal')" id="dnav-portal" class="px-3.5 py-2 rounded-xl text-xs font-semibold"><span id="dnav-portal-lbl">Portal Petugas</span></button>
       </nav>
@@ -199,7 +200,7 @@
         <a href="scanner.html" class="card rounded-2xl p-3 flex items-center gap-2.5 active:scale-[0.98] transition">
           <span class="w-9 h-9 rounded-xl bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 flex items-center justify-center font-extrabold text-sm shrink-0">⊞</span>
           <div class="min-w-0">
-            <div class="text-xs font-extrabold truncate">Presensi</div>
+            <div class="text-xs font-extrabold truncate">Scanner</div>
             <div class="text-[11px] text-mut truncate">Barcode &amp; Wajah</div>
           </div>
         </a>
@@ -246,6 +247,9 @@
         </div>
         <div id="dash-instructors-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
       </div>
+
+      <!-- Hasil Akhir Penilaian Khusus Instruktur (Tampil ke Publik setelah seluruh instruktur menilai) -->
+      <div id="dash-extra-awards" class="card rounded-2xl p-4 sm:p-5 space-y-3"></div>
     </section>
 
     <!-- ==================== TAB 2: FINAL & PERINGKAT ==================== -->
@@ -301,6 +305,60 @@
               </tr>
             </thead>
             <tbody id="final-desktop-tbody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Penghargaan Tambahan (Ter-Rajin, Imam, Kultum, dll.) -->
+      <div id="final-extra-awards" class="card rounded-2xl p-4 sm:p-5 space-y-3"></div>
+    </section>
+
+    <!-- ==================== TAB 2B: CEKLIS PRESENSI MATERI & IBADAH (PUBLIK, TANPA POIN) ==================== -->
+    <section id="tab-presensi" class="hidden space-y-3.5">
+      <div class="card rounded-2xl p-4 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-extrabold">Ceklis Presensi Materi &amp; Ibadah</h2>
+            <p class="text-xs text-mut">Pantau status kehadiran scan barcode / scan muka secara real-time (<span class="font-bold text-emerald-700 dark:text-emerald-400">✓ Sudah Absen</span> • <span class="font-bold">○ Belum</span>).</p>
+          </div>
+          <button type="button" onclick="loadPublicPresensiChecklist(false)" class="btn-secondary px-3.5 py-2 rounded-xl text-xs font-bold self-start sm:self-auto">Segarkan Presensi</button>
+        </div>
+
+        <div class="grid grid-cols-3 gap-1.5" id="pub-pres-day-tabs">
+          <button type="button" onclick="changePubPresDate('2026-12-21')" id="pub-pres-day-2026-12-21" class="px-3 py-2 rounded-xl text-xs font-bold">21 Des</button>
+          <button type="button" onclick="changePubPresDate('2026-12-22')" id="pub-pres-day-2026-12-22" class="px-3 py-2 rounded-xl text-xs font-semibold">22 Des</button>
+          <button type="button" onclick="changePubPresDate('2026-12-23')" id="pub-pres-day-2026-12-23" class="px-3 py-2 rounded-xl text-xs font-semibold">23 Des</button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 text-xs">
+          <input type="text" id="pub-pres-search" oninput="renderPublicPresensiView()" placeholder="Cari nama peserta..." class="inp rounded-xl px-3.5 py-2.5 sm:col-span-2" />
+          <select id="pub-pres-jenis" onchange="renderPublicPresensiView()" class="inp rounded-xl px-3 py-2.5 font-semibold">
+            <option value="ALL">Semua (Materi &amp; Ibadah)</option>
+            <option value="MATERI">Hanya Sesi Materi</option>
+            <option value="IBADAH">Hanya Sesi Ibadah</option>
+          </select>
+          <select id="pub-pres-kel" onchange="renderPublicPresensiView()" class="inp rounded-xl px-3 py-2.5 font-semibold">
+            <option value="">Semua Kelompok</option>
+            <option value="1">Kelompok 1</option>
+            <option value="2">Kelompok 2</option>
+            <option value="3">Kelompok 3</option>
+            <option value="4">Kelompok 4</option>
+            <option value="5">Kelompok 5</option>
+            <option value="6">Kelompok 6</option>
+          </select>
+        </div>
+        <div id="pub-pres-summary" class="text-[11px] font-bold text-mut"></div>
+      </div>
+
+      <!-- Mobile Card Checklist -->
+      <div id="pub-pres-mobile" class="md:hidden space-y-2.5"></div>
+
+      <!-- Desktop Matrix Checklist -->
+      <div class="hidden md:block card rounded-2xl overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead id="pub-pres-thead"></thead>
+            <tbody id="pub-pres-tbody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
           </table>
         </div>
       </div>
@@ -956,18 +1014,21 @@
 </div>
 
 <!-- MOBILE BOTTOM NAVIGATION -->
-<nav id="mobile-bottom-nav" class="md:hidden fixed bottom-0 inset-x-0 z-30 card border-x-0 border-b-0 rounded-none px-2 py-1.5 pb-[max(0.45rem,env(safe-area-inset-bottom))]">
-  <div class="grid grid-cols-4 gap-1">
-    <button type="button" onclick="switchTab('dashboard')" id="mnav-dashboard" class="flex flex-col items-center py-1 rounded-xl text-[11px] font-bold">
-      <span class="text-base leading-none mb-0.5">⌂</span><span>Dashboard</span>
+<nav id="mobile-bottom-nav" class="md:hidden fixed bottom-0 inset-x-0 z-30 card border-x-0 border-b-0 rounded-none px-1.5 py-1.5 pb-[max(0.45rem,env(safe-area-inset-bottom))]">
+  <div class="grid grid-cols-5 gap-0.5">
+    <button type="button" onclick="switchTab('dashboard')" id="mnav-dashboard" class="flex flex-col items-center py-1 rounded-xl text-[10px] font-bold">
+      <span class="text-base leading-none mb-0.5">⌂</span><span>Home</span>
     </button>
-    <button type="button" onclick="switchTab('final')" id="mnav-final" class="flex flex-col items-center py-1 rounded-xl text-[11px] font-semibold">
+    <button type="button" onclick="switchTab('final')" id="mnav-final" class="flex flex-col items-center py-1 rounded-xl text-[10px] font-semibold">
       <span class="text-base leading-none mb-0.5">★</span><span>Peringkat</span>
     </button>
-    <button type="button" onclick="switchTab('rundown')" id="mnav-rundown" class="flex flex-col items-center py-1 rounded-xl text-[11px] font-semibold">
+    <button type="button" onclick="switchTab('presensi')" id="mnav-presensi" class="flex flex-col items-center py-1 rounded-xl text-[10px] font-semibold">
+      <span class="text-base leading-none mb-0.5">✓</span><span>Presensi</span>
+    </button>
+    <button type="button" onclick="switchTab('rundown')" id="mnav-rundown" class="flex flex-col items-center py-1 rounded-xl text-[10px] font-semibold">
       <span class="text-base leading-none mb-0.5">◷</span><span>Rundown</span>
     </button>
-    <button type="button" onclick="switchTab('portal')" id="mnav-portal" class="flex flex-col items-center py-1 rounded-xl text-[11px] font-semibold">
+    <button type="button" onclick="switchTab('portal')" id="mnav-portal" class="flex flex-col items-center py-1 rounded-xl text-[10px] font-semibold">
       <span class="text-base leading-none mb-0.5">◉</span><span id="mnav-portal-lbl">Portal</span>
     </button>
   </div>
@@ -1042,8 +1103,10 @@
   let insState = null;
   let imamKultumState = { imam: [], kultum: [] };
   let ikDayFilter = 'ALL';
-  let insExtraState = { items: [], allParticipants: [] };
+  let insExtraState = { items: [], allParticipants: [], releaseStatus: null };
   let insExtraTab = 'ALL';
+  let pubPresState = null;
+  let pubPresDate = '';
   let akadState = null;
   let profileNewPhotoBase64 = '';
   let accNewPhotoBase64 = '';
@@ -1194,8 +1257,8 @@
 
   /* ---------- NAVIGASI ---------- */
   function switchTab(tab, persist = true) {
-    ['dashboard', 'final', 'rundown', 'portal'].forEach(t => {
-      $('tab-' + t).classList.toggle('hidden', t !== tab);
+    ['dashboard', 'final', 'presensi', 'rundown', 'portal'].forEach(t => {
+      if ($('tab-' + t)) $('tab-' + t).classList.toggle('hidden', t !== tab);
       const db = $('dnav-' + t);
       if (db) {
         db.className = t === tab
@@ -1205,11 +1268,12 @@
       const mb = $('mnav-' + t);
       if (mb) {
         mb.className = t === tab
-          ? 'flex flex-col items-center py-1 rounded-xl text-[11px] font-extrabold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60'
-          : 'flex flex-col items-center py-1 rounded-xl text-[11px] font-semibold text-mut';
+          ? 'flex flex-col items-center py-1 rounded-xl text-[10px] font-extrabold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60'
+          : 'flex flex-col items-center py-1 rounded-xl text-[10px] font-semibold text-mut';
       }
     });
     if (persist) saveUiState({ tab });
+    if (tab === 'presensi' && !pubPresState) loadPublicPresensiChecklist(true);
   }
 
   /* ---------- PUBLIK: DASHBOARD, FINAL RANKING, RUNDOWN ---------- */
@@ -1323,6 +1387,203 @@
       </div>`);
     });
     $('dash-instructors-grid').innerHTML = cards.length ? cards.join('') : '<p class="text-xs text-mut">Memuat daftar pengurus...</p>';
+    renderPublicExtraAwards();
+  }
+
+  function renderPublicExtraAwards() {
+    const aw = publicData.extraAwards;
+    const targets = ['dash-extra-awards', 'final-extra-awards'].map(id => $(id)).filter(Boolean);
+    if (!targets.length) return;
+    if (!aw) {
+      targets.forEach(el => { el.innerHTML = '<div class="text-xs text-mut">Memuat status penghargaan khusus...</div>'; });
+      return;
+    }
+
+    let html = '';
+    if (!aw.ready) {
+      html = `
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="text-[11px] font-extrabold uppercase text-amber-700 dark:text-amber-400">Penghargaan Khusus Instruktur (Ter-Rajin, Imam, Kultum, dll.)</div>
+            <h3 class="text-sm sm:text-base font-extrabold mt-0.5">Menunggu Penilaian Seluruh Instruktur</h3>
+            <p class="text-xs text-mut mt-0.5">Hasil akhir otomatis ditampilkan kepada semua peserta &amp; panitia setelah seluruh ${aw.totalInstructors || 6} instruktur selesai menilai.</p>
+          </div>
+          <span class="px-3 py-1.5 rounded-xl bg-amber-100 text-amber-900 dark:bg-amber-900 dark:text-amber-100 text-xs font-extrabold shrink-0">${aw.assessedCount || 0} / ${aw.totalInstructors || 6} Instruktur</span>
+        </div>`;
+    } else {
+      const cats = aw.winnersByCategory || [];
+      const top = aw.topLeaderboard || [];
+      html = `
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3" style="border-color:var(--border-main)">
+          <div>
+            <div class="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200 mb-1">Resmi • ${aw.assessedCount}/${aw.totalInstructors} Instruktur Selesai Menilai</div>
+            <h3 class="text-sm sm:text-base font-extrabold">Penghargaan Khusus: Ter-Rajin, Imam, Kultum &amp; Lainnya</h3>
+          </div>
+          <button type="button" onclick="loadPublicOverview(false)" class="btn-secondary px-3 py-1.5 rounded-xl text-xs font-bold">Segarkan</button>
+        </div>
+        ${cats.length ? `
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+          ${cats.map(c => {
+            const w = (c.topCandidates || [])[0];
+            if (!w) return '';
+            const runners = (c.topCandidates || []).slice(1);
+            return `
+            <div class="subcard rounded-xl p-3 space-y-2 border-l-4 border-l-amber-500">
+              <div class="text-[11px] font-extrabold uppercase text-amber-700 dark:text-amber-400">${esc(c.kategori)}</div>
+              <div class="flex items-center gap-2.5">
+                ${w.photoUrl
+                  ? `<img src="${esc(w.photoUrl)}" onerror="driveImgFallback(this)" onclick="openPhotoLightbox(this)" data-title="${esc(w.nama)}" data-sub="${esc(c.kategori)} • Kelompok ${w.kelompok}" class="w-11 h-12 rounded-xl object-cover border border-slate-200 dark:border-slate-700 shrink-0 cursor-pointer hover:ring-2 hover:ring-amber-500 transition" />`
+                  : `<div class="w-11 h-12 rounded-xl bg-amber-600 text-white flex items-center justify-center font-extrabold text-xs shrink-0">${esc((w.nama||'P').slice(0,2).toUpperCase())}</div>`}
+                <div class="min-w-0 flex-1">
+                  <div class="text-xs sm:text-sm font-extrabold truncate">${esc(w.nama)}</div>
+                  <div class="text-[11px] text-mut">Kelompok ${w.kelompok || '-'} • <strong>+${w.totalSkor} poin</strong></div>
+                </div>
+              </div>
+              ${runners.length ? `<div class="text-[10px] text-mut border-t pt-1.5" style="border-color:var(--border-main)">Nominasi lain: ${runners.map(r => `${esc(r.nama)} (+${r.totalSkor})`).join(', ')}</div>` : ''}
+            </div>`;
+          }).join('')}
+        </div>` : '<p class="text-xs text-mut">Belum ada kategori penghargaan.</p>'}
+        ${top.length ? `
+        <div class="pt-1 space-y-1.5">
+          <div class="text-xs font-extrabold uppercase text-sec">Rekap Poin Apresiasi Khusus</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+            ${top.map((t, i) => `
+              <div class="subcard rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-xs">
+                <div class="min-w-0">
+                  <div class="font-bold truncate">${i + 1}. ${esc(t.nama)}</div>
+                  <div class="text-[10px] text-mut truncate">K${t.kelompok || '-'} • ${esc((t.categories || []).join(', '))}</div>
+                </div>
+                <span class="px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200 font-extrabold shrink-0">+${t.totalSkor}</span>
+              </div>`).join('')}
+          </div>
+        </div>` : ''}`;
+    }
+    targets.forEach(el => { el.innerHTML = html; });
+  }
+
+  /* ---------- CEKLIS PRESENSI MATERI & IBADAH (PUBLIK, TANPA POIN) ---------- */
+  async function changePubPresDate(tgl) {
+    pubPresDate = tgl;
+    saveUiState({ pubPresDate: tgl });
+    await loadPublicPresensiChecklist(true);
+  }
+
+  async function loadPublicPresensiChecklist(silent = true) {
+    try {
+      const ui = getUiState();
+      const target = pubPresDate || ui.pubPresDate || '';
+      const res = await apiCall({ action: 'publicPresensiChecklist', tanggal: target });
+      if (res.status !== 'ok') { if (!silent) showToast(res.message || 'Gagal memuat presensi.', 'error'); return; }
+      pubPresState = res;
+      pubPresDate = res.tanggal;
+      renderPublicPresensiView();
+      if (!silent) showToast('Status ceklis presensi diperbarui.', 'success');
+    } catch (err) { if (!silent) showToast(err.message, 'error'); }
+  }
+
+  function renderPublicPresensiView() {
+    if (!pubPresState) return;
+    const curDate = pubPresState.tanggal || '2026-12-21';
+    ['2026-12-21', '2026-12-22', '2026-12-23'].forEach(d => {
+      const b = $('pub-pres-day-' + d);
+      if (b) b.className = d === curDate
+        ? 'px-3 py-2 rounded-xl text-xs font-bold bg-emerald-700 text-white'
+        : 'btn-secondary px-3 py-2 rounded-xl text-xs font-semibold';
+    });
+
+    const jenisF = $('pub-pres-jenis')?.value || 'ALL';
+    const kelF = $('pub-pres-kel')?.value || '';
+    const q = ($('pub-pres-search')?.value || '').toLowerCase();
+
+    const allSessions = pubPresState.sessions || [];
+    const visSessions = allSessions
+      .map((s, idx) => ({ ...s, origIdx: idx }))
+      .filter(s => jenisF === 'ALL' || s.jenis === jenisF);
+
+    const rows = (pubPresState.participants || []).filter(p => {
+      if (kelF && String(p.kelompok) !== kelF) return false;
+      return String(p.nama || '').toLowerCase().includes(q);
+    });
+
+    const matCount = allSessions.filter(s => s.jenis === 'MATERI').length;
+    const ibCount = allSessions.filter(s => s.jenis === 'IBADAH').length;
+    if ($('pub-pres-summary')) {
+      $('pub-pres-summary').textContent = `${rows.length} Peserta • ${matCount} Sesi Materi & ${ibCount} Sesi Ibadah pada ${curDate}`;
+    }
+
+    // Mobile checklist cards (tanpa poin)
+    if ($('pub-pres-mobile')) {
+      $('pub-pres-mobile').innerHTML = rows.length ? rows.map(p => {
+        const doneVis = visSessions.filter(vs => p.checks[vs.origIdx]?.hadir).length;
+        return `
+        <div class="card rounded-2xl p-3 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              ${p.photoUrl
+                ? `<img src="${esc(p.photoUrl)}" onerror="driveImgFallback(this)" onclick="openPhotoLightbox(this)" data-title="${esc(p.nama)}" data-sub="Kelompok ${p.kelompok}" class="w-10 h-11 rounded-xl object-cover border border-slate-200 dark:border-slate-700 shrink-0 cursor-pointer" />`
+                : `<div class="w-10 h-11 rounded-xl bg-emerald-700 text-white flex items-center justify-center font-extrabold text-xs shrink-0">${p.no}</div>`}
+              <div class="min-w-0">
+                <div class="text-xs sm:text-sm font-extrabold truncate">${esc(p.nama)}</div>
+                <div class="text-[11px] text-mut">Kelompok ${p.kelompok}</div>
+              </div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold shrink-0 ${doneVis === visSessions.length && visSessions.length > 0 ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200' : 'subcard text-sec'}">${doneVis}/${visSessions.length}</span>
+          </div>
+          <div class="grid grid-cols-1 gap-1.5">
+            ${visSessions.map(vs => {
+              const ck = p.checks[vs.origIdx] || { hadir: false, waktu: '' };
+              const typeTag = vs.jenis === 'IBADAH' ? 'Ibadah' : 'Materi';
+              return `
+              <div class="subcard rounded-xl px-2.5 py-1.5 flex items-center justify-between gap-2 text-[11px] ${ck.hadir ? 'border-emerald-300 dark:border-emerald-800' : ''}">
+                <div class="min-w-0 truncate">
+                  <span class="text-[10px] font-bold ${vs.jenis === 'IBADAH' ? 'text-amber-700 dark:text-amber-400' : 'text-emerald-700 dark:text-emerald-400'}">[${typeTag}]</span>
+                  <span class="font-semibold">${esc(vs.nama)}</span>
+                </div>
+                ${ck.hadir
+                  ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200 font-extrabold shrink-0">✓${ck.waktu ? ' ' + esc(ck.waktu) : ''}</span>`
+                  : `<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400 font-bold shrink-0">○ Belum</span>`}
+              </div>`;
+            }).join('')}
+          </div>
+        </div>`;
+      }).join('') : '<div class="card rounded-2xl p-6 text-center text-xs text-mut">Peserta tidak ditemukan.</div>';
+    }
+
+    // Desktop matrix table (tanpa poin)
+    if ($('pub-pres-thead') && $('pub-pres-tbody')) {
+      $('pub-pres-thead').innerHTML = `
+        <tr class="subcard border-b text-mut">
+          <th class="py-2.5 px-3 font-bold">No</th>
+          <th class="py-2.5 px-3 font-bold min-w-[180px]">Nama Peserta</th>
+          <th class="py-2.5 px-2 font-bold">Kel</th>
+          ${visSessions.map(vs => `
+            <th class="py-2 px-2 text-center font-bold min-w-[96px]">
+              <div class="text-[9px] uppercase ${vs.jenis === 'IBADAH' ? 'text-amber-700 dark:text-amber-400' : 'text-emerald-700 dark:text-emerald-400'}">${esc(vs.jenis)}</div>
+              <div class="text-[11px] leading-tight line-clamp-2" title="${esc(vs.nama)}">${esc(vs.nama)}</div>
+              <div class="text-[9px] font-normal text-mut">${esc(vs.jamMulai)}</div>
+            </th>`).join('')}
+          <th class="py-2.5 px-3 text-center font-extrabold">Hadir</th>
+        </tr>`;
+
+      $('pub-pres-tbody').innerHTML = rows.length ? rows.map(p => {
+        const doneVis = visSessions.filter(vs => p.checks[vs.origIdx]?.hadir).length;
+        return `
+        <tr>
+          <td class="py-2 px-3 text-mut font-semibold">${p.no}</td>
+          <td class="py-2 px-3 font-bold">${esc(p.nama)}</td>
+          <td class="py-2 px-2"><span class="px-2 py-0.5 rounded-md subcard font-bold">K${p.kelompok}</span></td>
+          ${visSessions.map(vs => {
+            const ck = p.checks[vs.origIdx] || { hadir: false, waktu: '' };
+            return `<td class="py-2 px-2 text-center">
+              ${ck.hadir
+                ? `<span title="Sudah absen${ck.waktu ? ' pukul ' + esc(ck.waktu) : ''}" class="inline-flex flex-col items-center justify-center px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200 font-extrabold text-xs">✓${ck.waktu ? `<span class="text-[9px] font-mono font-semibold">${esc(ck.waktu)}</span>` : ''}</span>`
+                : `<span class="text-slate-400 dark:text-slate-600 font-bold">—</span>`}
+            </td>`;
+          }).join('')}
+          <td class="py-2 px-3 text-center font-extrabold text-emerald-700 dark:text-emerald-400">${doneVis}/${visSessions.length}</td>
+        </tr>`;
+      }).join('') : '<tr><td colspan="20" class="py-6 text-center text-mut">Data tidak ditemukan.</td></tr>';
+    }
   }
 
   function onFinalFilterChange() {
@@ -2342,6 +2603,10 @@
     if (!box) return;
     const allItems = insExtraState.items || [];
     const filtered = allItems.filter(it => insExtraTab === 'ALL' || it.jenis === insExtraTab);
+    const rel = insExtraState.releaseStatus || { ready: false, assessedCount: 0, totalInstructors: 6, pendingNames: [] };
+    const relBanner = rel.ready
+      ? `<div class="rounded-xl px-3 py-2 bg-emerald-50 border border-emerald-200 text-emerald-900 dark:bg-emerald-950/50 dark:border-emerald-800 dark:text-emerald-200 text-xs font-bold">✓ Seluruh Instruktur (${rel.assessedCount}/${rel.totalInstructors}) sudah menilai — Hasil akhir sudah tampil ke publik di Dashboard &amp; Peringkat!</div>`
+      : `<div class="rounded-xl px-3 py-2 bg-amber-50 border border-amber-200 text-amber-900 dark:bg-amber-950/50 dark:border-amber-800 dark:text-amber-200 text-xs font-semibold">⏳ Progres rilis publik: <strong>${rel.assessedCount}/${rel.totalInstructors}</strong> Instruktur sudah menilai.${rel.pendingNames?.length ? ' Belum menilai: <strong>' + rel.pendingNames.map(esc).join(', ') + '</strong>' : ''}</div>`;
 
     // Hitung akumulasi poin tambahan per peserta (internal instruktur)
     const totalsMap = {};
@@ -2361,9 +2626,9 @@
       <div class="card rounded-2xl p-4 space-y-3 border-l-4 border-l-amber-600">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <div class="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200 mb-1">Khusus Instruktur (Privat • Tidak Tampil di Peringkat Umum)</div>
+            <div class="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200 mb-1">Penilaian Instruktur • Rilis ke Publik Saat Semua Instruktur Menilai</div>
             <h3 class="text-sm sm:text-base font-extrabold">Penilaian Imam, Kultum &amp; Nilai Tambahan (Ter-Rajin, dll.)</h3>
-            <p class="text-xs text-mut">Penilaian ini tersimpan di sheet khusus <code>INSTRUKTUR_PENILAIAN_KHUSUS</code> dan tidak mengubah rumus <code>FINAL</code>.</p>
+            <p class="text-xs text-mut">Penilaian ini tersimpan di <code>INSTRUKTUR_PENILAIAN_KHUSUS</code>. Setelah seluruh instruktur selesai menilai, hasil akhir otomatis tampil untuk semuanya.</p>
           </div>
           <div class="flex flex-wrap gap-1.5">
             <button type="button" onclick="refreshInsExtraScores()" class="btn-secondary px-3 py-2 rounded-xl text-xs font-bold">Segarkan</button>
@@ -2377,6 +2642,7 @@
             <button type="button" onclick="setInsExtraFilter('${k}')" class="${insExtraTab === k ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-700 text-white' : 'btn-secondary px-3 py-1.5 rounded-xl text-xs font-semibold'}">${lbl}</button>
           `).join('')}
         </div>
+        ${relBanner}
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
@@ -2564,8 +2830,10 @@
       showToast(res.message || 'Tersimpan.', res.status === 'ok' ? 'success' : 'error');
       if (res.status === 'ok') {
         insExtraState.items = res.items || [];
+        if (res.releaseStatus) insExtraState.releaseStatus = res.releaseStatus;
         closeModal();
         renderInsExtraPanel();
+        loadPublicOverview(true);
       }
     } catch (err) { showToast(err.message, 'error'); }
     finally { if (btn) { btn.disabled = false; btn.textContent = 'Simpan Nilai Khusus'; } }
@@ -2578,7 +2846,9 @@
       showToast(res.message || 'Dihapus.', res.status === 'ok' ? 'success' : 'error');
       if (res.status === 'ok') {
         insExtraState.items = res.items || [];
+        if (res.releaseStatus) insExtraState.releaseStatus = res.releaseStatus;
         renderInsExtraPanel();
+        loadPublicOverview(true);
       }
     } catch (err) { showToast(err.message, 'error'); }
   }
