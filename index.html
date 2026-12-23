@@ -168,6 +168,7 @@
         <button type="button" onclick="switchTab('final')" id="dnav-final" class="px-3.5 py-2 rounded-xl text-xs font-semibold">Final &amp; Peringkat</button>
         <button type="button" onclick="switchTab('presensi')" id="dnav-presensi" class="px-3.5 py-2 rounded-xl text-xs font-semibold">Presensi</button>
         <button type="button" onclick="switchTab('rundown')" id="dnav-rundown" class="px-3.5 py-2 rounded-xl text-xs font-semibold">Rundown</button>
+        <button type="button" onclick="switchTab('evaluasi')" id="dnav-evaluasi" class="px-3.5 py-2 rounded-xl text-xs font-semibold">Evaluasi</button>
         <button type="button" onclick="switchTab('portal')" id="dnav-portal" class="px-3.5 py-2 rounded-xl text-xs font-semibold"><span id="dnav-portal-lbl">Portal Petugas</span></button>
       </nav>
 
@@ -241,6 +242,11 @@
             <h2 class="text-sm font-extrabold">Status Ujian CBT</h2>
             <div id="dash-cbt-status" class="space-y-1.5 text-xs text-sec">Memuat...</div>
             <a href="cbt.html" class="btn-primary block text-center py-2.5 rounded-xl text-xs font-bold mt-2">Buka Halaman CBT Peserta</a>
+            <div class="border-t pt-2.5 mt-2.5 space-y-1.5" style="border-color:var(--border-main)">
+              <div class="text-xs font-extrabold">Evaluasi Penyelenggaraan</div>
+              <div id="dash-eval-status" class="text-[11px] text-sec">Memuat...</div>
+              <button type="button" onclick="switchTab('evaluasi')" class="btn-secondary w-full py-2 rounded-xl text-xs font-bold">Isi Evaluasi Akhir (Anonim)</button>
+            </div>
           </div>
         </div>
       </div>
@@ -397,6 +403,64 @@
 
       <!-- JADWAL IMAM & KULTUM (TERBUKA UNTUK SEMUA) -->
       <div id="rundown-imam-kultum" class="card rounded-2xl p-4 sm:p-5 space-y-4"></div>
+    </section>
+
+    <!-- ==================== TAB 3B: EVALUASI PENYELENGGARAAN (PESERTA ANONIM) ==================== -->
+    <section id="tab-evaluasi" class="hidden space-y-4">
+      <div class="card rounded-2xl p-4 sm:p-6 space-y-3 border-l-4 border-l-emerald-700">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <div class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Instrumen Evaluasi Baitul Arqam Pegawai 2026</div>
+            <h2 class="text-base sm:text-lg font-extrabold mt-0.5">B. Evaluasi Penyelenggaraan Pengkaderan</h2>
+            <p class="text-xs text-sec mt-1">Diisi satu kali pada akhir kegiatan. Berikan penilaian secara jujur sesuai pengalaman Anda. <strong>Identitas peserta tidak perlu dicantumkan (Anonim).</strong></p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span id="pub-eval-status-badge" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">MEMUAT</span>
+            <button type="button" onclick="loadPublicEvalForm(false)" class="btn-secondary px-3 py-1.5 rounded-xl text-xs font-bold">Muat Ulang</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-6 gap-1.5 text-[11px]">
+          <div class="subcard rounded-xl px-2.5 py-1.5"><b>5</b> = Sangat baik / sangat setuju</div>
+          <div class="subcard rounded-xl px-2.5 py-1.5"><b>4</b> = Baik / setuju</div>
+          <div class="subcard rounded-xl px-2.5 py-1.5"><b>3</b> = Cukup</div>
+          <div class="subcard rounded-xl px-2.5 py-1.5"><b>2</b> = Kurang / tidak setuju</div>
+          <div class="subcard rounded-xl px-2.5 py-1.5"><b>1</b> = Sangat kurang / STS</div>
+          <div class="subcard rounded-xl px-2.5 py-1.5"><b>-</b> = Tidak berlaku (opsional)</div>
+        </div>
+
+        <div class="space-y-1">
+          <div class="flex items-center justify-between text-xs font-bold">
+            <span id="pub-eval-progress-txt">Terisi 0 dari 0 butir wajib</span>
+            <span id="pub-eval-progress-pct" class="text-emerald-700 dark:text-emerald-400">0%</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+            <div id="pub-eval-progress-bar" class="h-full rounded-full bg-emerald-600 transition-all" style="width:0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="pub-eval-closed-box" class="hidden card rounded-2xl p-6 text-center space-y-2">
+        <div class="text-base font-extrabold text-amber-700 dark:text-amber-400">Formulir Evaluasi Sedang Ditutup</div>
+        <p class="text-xs text-mut">Panitia / Admin saat ini menonaktifkan pengisian Evaluasi Penyelenggaraan.</p>
+      </div>
+
+      <div id="pub-eval-done-box" class="hidden card rounded-2xl p-6 text-center space-y-3 border-l-4 border-l-emerald-600">
+        <div class="w-12 h-12 mx-auto rounded-2xl bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300 flex items-center justify-center text-xl font-extrabold">✓</div>
+        <h3 class="text-base font-extrabold">Evaluasi Anda Telah Terkirim!</h3>
+        <p class="text-xs text-sec max-w-md mx-auto">Terima kasih atas partisipasi Anda. Penilaian telah tersimpan secara anonim ke sistem untuk perbaikan pengkaderan ke depan.</p>
+        <div class="pt-1">
+          <button type="button" onclick="resetPublicEvalFormForAnother()" class="btn-secondary px-4 py-2 rounded-xl text-xs font-bold">Isi Evaluasi Baru (Jika Perangkat Dipakai Bersama)</button>
+        </div>
+      </div>
+
+      <div id="pub-eval-form-wrap" class="space-y-4">
+        <div id="pub-eval-sections" class="space-y-4"></div>
+        <div class="card rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <p class="text-xs text-mut">Pastikan seluruh butir pernyataan sudah dipilih skornya sebelum mengirim.</p>
+          <button type="button" id="btn-submit-pub-eval" onclick="submitPublicEvalForm()" class="btn-primary px-6 py-3 rounded-xl text-xs sm:text-sm font-extrabold shadow-md">Kirim Evaluasi Anonim</button>
+        </div>
+      </div>
     </section>
 
     <!-- ==================== TAB 4: PORTAL LOGIN & WORKSPACE ==================== -->
@@ -599,13 +663,14 @@
 
         <!-- ==================== WORKSPACE: ADMIN ==================== -->
         <div id="ws-admin" class="hidden space-y-4">
-          <div class="card rounded-2xl p-2 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1.5">
-            <button type="button" onclick="switchAdminTab('akun')" id="adm-tab-akun" class="px-3 py-2 rounded-xl text-xs font-bold">Akun</button>
-            <button type="button" onclick="switchAdminTab('peserta')" id="adm-tab-peserta" class="px-3 py-2 rounded-xl text-xs font-semibold">Peserta &amp; Nilai</button>
-            <button type="button" onclick="switchAdminTab('akad')" id="adm-tab-akad" class="px-3 py-2 rounded-xl text-xs font-semibold">Soal Akad</button>
-            <button type="button" onclick="switchAdminTab('cbt')" id="adm-tab-cbt" class="px-3 py-2 rounded-xl text-xs font-semibold">Soal CBT</button>
-            <button type="button" onclick="switchAdminTab('rundown')" id="adm-tab-rundown" class="px-3 py-2 rounded-xl text-xs font-semibold">Rundown</button>
-            <button type="button" onclick="switchAdminTab('scanner')" id="adm-tab-scanner" class="px-3 py-2 rounded-xl text-xs font-semibold">Aplikasi &amp; Presensi</button>
+          <div class="card rounded-2xl p-2 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-1.5">
+            <button type="button" onclick="switchAdminTab('akun')" id="adm-tab-akun" class="px-2.5 py-2 rounded-xl text-xs font-bold">Akun</button>
+            <button type="button" onclick="switchAdminTab('peserta')" id="adm-tab-peserta" class="px-2.5 py-2 rounded-xl text-xs font-semibold">Peserta &amp; Nilai</button>
+            <button type="button" onclick="switchAdminTab('akad')" id="adm-tab-akad" class="px-2.5 py-2 rounded-xl text-xs font-semibold">Soal Akad</button>
+            <button type="button" onclick="switchAdminTab('cbt')" id="adm-tab-cbt" class="px-2.5 py-2 rounded-xl text-xs font-semibold">Soal CBT</button>
+            <button type="button" onclick="switchAdminTab('evaluasi')" id="adm-tab-evaluasi" class="px-2.5 py-2 rounded-xl text-xs font-semibold">Evaluasi</button>
+            <button type="button" onclick="switchAdminTab('rundown')" id="adm-tab-rundown" class="px-2.5 py-2 rounded-xl text-xs font-semibold">Rundown</button>
+            <button type="button" onclick="switchAdminTab('scanner')" id="adm-tab-scanner" class="px-2.5 py-2 rounded-xl text-xs font-semibold">Aplikasi &amp; Presensi</button>
           </div>
 
           <!-- ADMIN TAB 1: AKUN -->
@@ -1062,6 +1127,75 @@
               <div id="adm-barcode-log-box" class="space-y-2 max-h-96 overflow-y-auto text-xs"></div>
             </div>
           </div>
+
+          <!-- ADMIN TAB 5: B. EVALUASI PENYELENGGARAAN (REKAP, INSTRUMEN CRUD, RESPONDEN CRUD) -->
+          <div id="adm-panel-evaluasi" class="hidden space-y-4">
+            <div class="card rounded-2xl p-4 sm:p-5 space-y-3 border-l-4 border-l-emerald-700">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-sm sm:text-base font-extrabold">B. Evaluasi Penyelenggaraan Pengkaderan</h3>
+                  <p class="text-xs text-mut">Kelola instrumen evaluasi (tambah, edit, hapus butir), lihat rekap skor peserta, serta tambah/edit/hapus data respon.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <select id="adm-eval-form-status" onchange="adminQuickToggleEvalStatus()" class="inp rounded-xl px-3 py-1.5 text-xs font-extrabold">
+                    <option value="BUKA">Status Form: BUKA</option>
+                    <option value="TUTUP">Status Form: TUTUP</option>
+                  </select>
+                  <button type="button" onclick="loadAdminAll()" class="btn-secondary px-3 py-1.5 rounded-xl text-xs font-bold">Segarkan</button>
+                </div>
+              </div>
+
+              <div id="adm-eval-kpi" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs"></div>
+
+              <div class="flex flex-wrap gap-1.5 subcard p-1.5 rounded-xl">
+                <button type="button" onclick="switchAdminEvalSubTab('rekap')" id="adm-ev-sub-rekap" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-700 text-white">Rekap &amp; Analisis</button>
+                <button type="button" onclick="switchAdminEvalSubTab('instrumen')" id="adm-ev-sub-instrumen" class="px-3 py-1.5 rounded-lg text-xs font-semibold">Kelola Instrumen (Edit/Hapus/Tambah)</button>
+                <button type="button" onclick="switchAdminEvalSubTab('respon')" id="adm-ev-sub-respon" class="px-3 py-1.5 rounded-lg text-xs font-semibold">Data Responden (<span id="adm-ev-resp-count">0</span>)</button>
+              </div>
+            </div>
+
+            <!-- Sub-panel 1: Rekap & Analisis -->
+            <div id="adm-ev-panel-rekap" class="space-y-4">
+              <div class="card rounded-2xl p-4 space-y-3">
+                <h4 class="text-sm font-extrabold">Rata-Rata Skor per Aspek / Bagian (Skala 1–5)</h4>
+                <div id="adm-eval-sec-summary" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs"></div>
+              </div>
+              <div class="card rounded-2xl p-4 space-y-3">
+                <h4 class="text-sm font-extrabold">Rincian Skor per Pernyataan</h4>
+                <div id="adm-eval-item-summary" class="space-y-2 max-h-[50vh] overflow-y-auto pr-1 text-xs"></div>
+              </div>
+              <div class="card rounded-2xl p-4 space-y-3">
+                <h4 class="text-sm font-extrabold">Masukan Terbuka Peserta</h4>
+                <div id="adm-eval-essay-summary" class="space-y-3 text-xs"></div>
+              </div>
+            </div>
+
+            <!-- Sub-panel 2: CRUD Instrumen -->
+            <div id="adm-ev-panel-instrumen" class="hidden card rounded-2xl p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3" style="border-color:var(--border-main)">
+                <div class="text-xs text-mut">Tambah, edit teks/bagian, ubah urutan, atur izin tanda strip (-), atau hapus butir evaluasi.</div>
+                <div class="flex flex-wrap gap-1.5">
+                  <button type="button" onclick="addAdminEvalQuestion('SKALA')" class="btn-secondary px-3 py-1.5 rounded-xl text-xs font-bold">+ Tambah Skala (1–5)</button>
+                  <button type="button" onclick="addAdminEvalQuestion('ESSAY')" class="btn-secondary px-3 py-1.5 rounded-xl text-xs font-bold">+ Tambah Masukan Terbuka</button>
+                  <button type="button" onclick="resetAdminEvalDefault()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800">Reset Default (28+3)</button>
+                  <button type="button" id="btn-save-eval-q" onclick="saveAdminEvalQuestions()" class="btn-primary px-4 py-1.5 rounded-xl text-xs font-bold">Simpan Instrumen (<span id="adm-ev-q-count">0</span>)</button>
+                </div>
+              </div>
+              <div id="adm-eval-questions-list" class="space-y-2.5 max-h-[60vh] overflow-y-auto pr-1"></div>
+            </div>
+
+            <!-- Sub-panel 3: CRUD Data Responden -->
+            <div id="adm-ev-panel-respon" class="hidden card rounded-2xl p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h4 class="text-sm font-extrabold">Daftar Respon Evaluasi Masuk</h4>
+                  <p class="text-xs text-mut">Admin dapat menambah respon manual (misal hasil form kertas), mengedit, atau menghapus data respon.</p>
+                </div>
+                <button type="button" onclick="openEvalResponseModal('')" class="btn-primary px-3.5 py-2 rounded-xl text-xs font-bold">+ Tambah Respon Manual</button>
+              </div>
+              <div id="adm-eval-responses-list" class="space-y-2 max-h-[60vh] overflow-y-auto pr-1 text-xs"></div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -1069,19 +1203,22 @@
 </div>
 
 <!-- MOBILE BOTTOM NAVIGATION -->
-<nav id="mobile-bottom-nav" class="md:hidden fixed bottom-0 inset-x-0 z-30 card border-x-0 border-b-0 rounded-none px-1.5 py-1.5 pb-[max(0.45rem,env(safe-area-inset-bottom))]">
-  <div class="grid grid-cols-5 gap-0.5">
+<nav id="mobile-bottom-nav" class="md:hidden fixed bottom-0 inset-x-0 z-30 card border-x-0 border-b-0 rounded-none px-1 py-1.5 pb-[max(0.45rem,env(safe-area-inset-bottom))]">
+  <div class="grid grid-cols-6 gap-0.5">
     <button type="button" onclick="switchTab('dashboard')" id="mnav-dashboard" class="flex flex-col items-center py-1 rounded-xl text-[10px] font-bold">
       <span class="text-base leading-none mb-0.5">⌂</span><span>Home</span>
     </button>
     <button type="button" onclick="switchTab('final')" id="mnav-final" class="flex flex-col items-center py-1 rounded-xl text-[10px] font-semibold">
-      <span class="text-base leading-none mb-0.5">★</span><span>Peringkat</span>
+      <span class="text-base leading-none mb-0.5">★</span><span>Final</span>
     </button>
     <button type="button" onclick="switchTab('presensi')" id="mnav-presensi" class="flex flex-col items-center py-1 rounded-xl text-[10px] font-semibold">
-      <span class="text-base leading-none mb-0.5">✓</span><span>Presensi</span>
+      <span class="text-base leading-none mb-0.5">✓</span><span>Absen</span>
     </button>
     <button type="button" onclick="switchTab('rundown')" id="mnav-rundown" class="flex flex-col items-center py-1 rounded-xl text-[10px] font-semibold">
-      <span class="text-base leading-none mb-0.5">◷</span><span>Rundown</span>
+      <span class="text-base leading-none mb-0.5">◷</span><span>Acara</span>
+    </button>
+    <button type="button" onclick="switchTab('evaluasi')" id="mnav-evaluasi" class="flex flex-col items-center py-1 rounded-xl text-[10px] font-semibold">
+      <span class="text-base leading-none mb-0.5">✎</span><span>Evaluasi</span>
     </button>
     <button type="button" onclick="switchTab('portal')" id="mnav-portal" class="flex flex-col items-center py-1 rounded-xl text-[10px] font-semibold">
       <span class="text-base leading-none mb-0.5">◉</span><span id="mnav-portal-lbl">Portal</span>
@@ -1162,6 +1299,10 @@
   let insExtraTab = 'ALL';
   let pubPresState = null;
   let pubPresDate = '';
+  let pubEvalForm = null;
+  let pubEvalSkala = {};
+  let pubEvalEssay = {};
+  let adminEvalSubTab = 'rekap';
   let adminMonState = null;
   let adminMonStatusTab = 'BELUM';
   let adminMonSelected = new Set();
@@ -1315,7 +1456,7 @@
 
   /* ---------- NAVIGASI ---------- */
   function switchTab(tab, persist = true) {
-    ['dashboard', 'final', 'presensi', 'rundown', 'portal'].forEach(t => {
+    ['dashboard', 'final', 'presensi', 'rundown', 'evaluasi', 'portal'].forEach(t => {
       if ($('tab-' + t)) $('tab-' + t).classList.toggle('hidden', t !== tab);
       const db = $('dnav-' + t);
       if (db) {
@@ -1332,6 +1473,7 @@
     });
     if (persist) saveUiState({ tab });
     if (tab === 'presensi' && !pubPresState) loadPublicPresensiChecklist(true);
+    if (tab === 'evaluasi' && !pubEvalForm) loadPublicEvalForm(true);
   }
 
   /* ---------- PUBLIK: DASHBOARD, FINAL RANKING, RUNDOWN ---------- */
@@ -1416,6 +1558,11 @@
     $('dash-cbt-status').innerHTML = `
       <div class="flex justify-between"><span>PRE-TEST:</span><strong class="${pre.status==='BUKA'?'text-emerald-700 dark:text-emerald-400':'text-amber-700 dark:text-amber-400'}">${esc(pre.status || 'TUTUP')}</strong></div>
       <div class="flex justify-between"><span>POST-TEST:</span><strong class="${post.status==='BUKA'?'text-emerald-700 dark:text-emerald-400':'text-amber-700 dark:text-amber-400'}">${esc(post.status || 'TUTUP')}</strong></div>`;
+    const evSt = publicData.evalStatus || { status: 'BUKA', totalResponden: 0 };
+    if ($('dash-eval-status')) {
+      $('dash-eval-status').innerHTML = `
+        <div class="flex justify-between"><span>Status:</span><strong class="${evSt.status==='BUKA'?'text-emerald-700 dark:text-emerald-400':'text-amber-700 dark:text-amber-400'}">${esc(evSt.status || 'BUKA')} (${evSt.totalResponden || 0} responden)</strong></div>`;
+    }
 
     const adm = publicData.adminProfile;
     const insList = publicData.instructors || [];
@@ -3114,12 +3261,13 @@
       renderAdminPresensiBlocked();
       populateUnlockControls();
       renderAdminBarcodeLogs();
+      renderAdminEvaluasiAll();
     } catch (err) { showToast(err.message, 'error'); }
   }
 
 
   function switchAdminTab(t, persist = true) {
-    ['akun', 'peserta', 'akad', 'cbt', 'rundown', 'scanner'].forEach(k => {
+    ['akun', 'peserta', 'akad', 'cbt', 'evaluasi', 'rundown', 'scanner'].forEach(k => {
       if ($('adm-panel-' + k)) $('adm-panel-' + k).classList.toggle('hidden', k !== t);
       if ($('adm-tab-' + k)) {
         $('adm-tab-' + k).className = k === t
@@ -3129,6 +3277,7 @@
     });
     if (persist) saveUiState({ adminTab: t });
     if (t === 'scanner' && adminState) refreshPresensiControls(true);
+    if (t === 'evaluasi' && adminState) renderAdminEvaluasiAll();
   }
 
   function saveAdminApiUrl() {
@@ -4832,6 +4981,7 @@
          <label class="flex items-center gap-2"><input type="checkbox" id="rep-sec-pres" checked class="accent-emerald-700" /> V. Rekap Presensi 21, 22, 23 Desember 2026 (1 Lembar/Hari)</label>
          <label class="flex items-center gap-2"><input type="checkbox" id="rep-sec-ik" checked class="accent-emerald-700" /> VI. Jadwal Imam &amp; Kultum + Penghargaan Khusus Instruktur</label>
          <label class="flex items-center gap-2"><input type="checkbox" id="rep-sec-rundown" checked class="accent-emerald-700" /> VII. Rundown Kegiatan 3 Hari</label>
+         <label class="flex items-center gap-2"><input type="checkbox" id="rep-sec-eval" checked class="accent-emerald-700" /> VIII. Evaluasi Penyelenggaraan Pengkaderan</label>
        </div>`,
       `<button type="button" id="btn-gen-rep" onclick="generateFullReport()" class="btn-primary px-5 py-2.5 rounded-xl text-xs font-bold">Buat Pratinjau Laporan PDF</button>`
     );
@@ -5006,12 +5156,502 @@
         });
       }
 
+      if ($('rep-sec-eval')?.checked && rep.evaluasi?.summary) {
+        const evSum = rep.evaluasi.summary;
+        const evSecs = evSum.sections || [];
+        const evQs = evSum.byQuestion || [];
+        const evEssays = evSum.essays || [];
+        pages.push(`
+          <section class="rep-page">
+            ${buildReportKopHtml(cfg, genAt, mainTitle, 'Bagian VIII: Evaluasi Penyelenggaraan')}
+            <div class="rep-sec">
+              <h3>VIII.A. Ringkasan Evaluasi Penyelenggaraan (${evSum.totalResponden || 0} Responden • Rata-Rata Umum: ${evSum.overallAvg || 0}/5.00)</h3>
+              <table class="rep-tbl"><thead><tr><th>Aspek / Bagian</th><th>Jumlah Butir</th><th>Rata-Rata Skor (1–5)</th></tr></thead><tbody>
+              ${evSecs.length ? evSecs.map(s => `<tr><td><b>${esc(s.bagian)}</b></td><td>${s.itemCount} butir</td><td><b>${s.avg}</b> / 5.00</td></tr>`).join('') : '<tr><td colspan="3">Belum ada data evaluasi.</td></tr>'}
+              </tbody></table>
+            </div>
+            <div class="rep-sec">
+              <h3>VIII.B. Rincian Nilai per Pernyataan</h3>
+              <table class="rep-tbl" style="font-size:8.5px"><thead><tr><th>No</th><th>Bagian</th><th>Pernyataan</th><th>Rata-Rata</th><th>5</th><th>4</th><th>3</th><th>2</th><th>1</th><th>-</th></tr></thead><tbody>
+              ${evQs.map(q => `<tr><td>${q.urutan}</td><td>${esc(q.bagian)}</td><td>${esc(q.pernyataan)}</td><td><b>${q.avg}</b></td><td>${q.dist?.['5'] || 0}</td><td>${q.dist?.['4'] || 0}</td><td>${q.dist?.['3'] || 0}</td><td>${q.dist?.['2'] || 0}</td><td>${q.dist?.['1'] || 0}</td><td>${q.naCount || 0}</td></tr>`).join('')}
+              </tbody></table>
+            </div>
+            ${evEssays.length ? `
+            <div class="rep-sec">
+              <h3>VIII.C. Ringkasan Masukan Terbuka Peserta</h3>
+              ${evEssays.map(es => `
+                <div style="margin-bottom:6px">
+                  <div style="font-weight:800;font-size:9.5px;margin-bottom:2px">${esc(es.pernyataan)}</div>
+                  <div style="font-size:9px;color:#334155">${es.entries.length ? es.entries.map((en, idx) => `${idx + 1}. ${esc(en.text)}`).join('<br/>') : '<i>Belum ada masukan.</i>'}</div>
+                </div>`).join('')}
+            </div>` : ''}
+          </section>`);
+      }
+
       if (!pages.length) { showToast('Pilih minimal 1 bagian laporan.', 'warn'); return; }
       $('report-print-content').innerHTML = pages.join('');
       closeModal();
       $('report-print-overlay').classList.remove('hidden');
     } catch (err) { showToast(err.message); }
     finally { btn.disabled = false; btn.textContent = 'Buat Pratinjau Laporan PDF'; }
+  }
+
+  /* ---------- B. EVALUASI PENYELENGGARAAN PENGKADERAN (PESERTA & ADMIN CRUD) ---------- */
+  const STORAGE_EVAL_DONE_KEY = 'ba2026_eval_penyelenggaraan_done_v1';
+
+  async function loadPublicEvalForm(silent = true) {
+    try {
+      const res = await apiCall({ action: 'evalGetForm' });
+      if (res.status !== 'ok') { if (!silent) showToast(res.message || 'Gagal memuat form evaluasi.', 'error'); return; }
+      pubEvalForm = res;
+      renderPublicEvalForm();
+      if (!silent) showToast('Instrumen evaluasi diperbarui.', 'info');
+    } catch (err) {
+      if (!silent) showToast(err.message, 'error');
+    }
+  }
+
+  function resetPublicEvalFormForAnother() {
+    localStorage.removeItem(STORAGE_EVAL_DONE_KEY);
+    pubEvalSkala = {};
+    pubEvalEssay = {};
+    renderPublicEvalForm();
+  }
+
+  function setPublicEvalScore(qId, val) {
+    pubEvalSkala[qId] = val;
+    renderPublicEvalProgressOnly();
+    const row = document.querySelector(`[data-eval-q="${CSS.escape(qId)}"]`);
+    if (row) {
+      row.querySelectorAll('[data-eval-btn]').forEach(btn => {
+        const bVal = btn.getAttribute('data-eval-btn');
+        const active = String(val) === String(bVal);
+        btn.className = active
+          ? 'px-3 py-2 rounded-xl text-xs font-extrabold bg-emerald-700 text-white shadow-sm ring-2 ring-emerald-500 transition'
+          : 'px-3 py-2 rounded-xl text-xs font-bold subcard hover:border-emerald-500 transition';
+      });
+    }
+  }
+
+  function setPublicEvalEssay(qId, txt) {
+    pubEvalEssay[qId] = txt;
+  }
+
+  function renderPublicEvalProgressOnly() {
+    if (!pubEvalForm) return;
+    const skalaQs = (pubEvalForm.items || []).filter(it => it.tipe === 'SKALA');
+    let filled = 0;
+    skalaQs.forEach(it => {
+      const v = pubEvalSkala[it.id];
+      if (v === '-' || (v >= 1 && v <= 5)) filled++;
+    });
+    const total = skalaQs.length;
+    const pct = total ? Math.round((filled / total) * 100) : 0;
+    if ($('pub-eval-progress-txt')) $('pub-eval-progress-txt').textContent = `Terisi ${filled} dari ${total} pernyataan skala`;
+    if ($('pub-eval-progress-pct')) $('pub-eval-progress-pct').textContent = `${pct}%`;
+    if ($('pub-eval-progress-bar')) $('pub-eval-progress-bar').style.width = `${pct}%`;
+  }
+
+  function renderPublicEvalForm() {
+    if (!pubEvalForm) return;
+    const isOpen = pubEvalForm.formStatus === 'BUKA';
+    const doneLocal = !!localStorage.getItem(STORAGE_EVAL_DONE_KEY);
+
+    if ($('pub-eval-status-badge')) {
+      $('pub-eval-status-badge').textContent = isOpen ? `BUKA • ${pubEvalForm.totalResponden || 0} Respon` : 'DITUTUP';
+      $('pub-eval-status-badge').className = isOpen
+        ? 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
+        : 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300';
+    }
+
+    $('pub-eval-closed-box').classList.toggle('hidden', isOpen);
+    $('pub-eval-done-box').classList.toggle('hidden', !isOpen || !doneLocal);
+    $('pub-eval-form-wrap').classList.toggle('hidden', !isOpen || doneLocal);
+
+    if (!isOpen || doneLocal) {
+      renderPublicEvalProgressOnly();
+      return;
+    }
+
+    const items = pubEvalForm.items || [];
+    const grouped = [];
+    const seen = {};
+    items.forEach(it => {
+      if (!seen[it.bagian]) {
+        seen[it.bagian] = { bagian: it.bagian, items: [] };
+        grouped.push(seen[it.bagian]);
+      }
+      seen[it.bagian].items.push(it);
+    });
+
+    $('pub-eval-sections').innerHTML = grouped.map(g => {
+      const hasNA = g.items.some(x => x.bolehNA);
+      return `
+      <div class="card rounded-2xl p-4 sm:p-5 space-y-3">
+        <div class="border-b pb-2" style="border-color:var(--border-main)">
+          <h3 class="text-sm sm:text-base font-extrabold text-emerald-700 dark:text-emerald-400">${esc(g.bagian)}</h3>
+          ${hasNA ? '<p class="text-[11px] text-mut mt-0.5">Butir yang tidak berlaku, misalnya penginapan pada kegiatan daring, pilih tanda strip (<b>-</b>).</p>' : ''}
+        </div>
+        <div class="space-y-3">
+          ${g.items.map(it => {
+            if (it.tipe === 'ESSAY') {
+              const curTxt = pubEvalEssay[it.id] || '';
+              return `
+              <div class="subcard rounded-2xl p-3 space-y-1.5">
+                <label class="block text-xs font-extrabold">${esc(it.pernyataan)}</label>
+                <textarea rows="2" oninput="setPublicEvalEssay('${esc(it.id)}', this.value)" placeholder="Tuliskan masukan Anda secara jujur dan konstruktif..." class="inp w-full rounded-xl px-3 py-2 text-xs">${esc(curTxt)}</textarea>
+              </div>`;
+            }
+            const cur = pubEvalSkala[it.id];
+            const opts = ['1', '2', '3', '4', '5'];
+            if (it.bolehNA) opts.push('-');
+            return `
+            <div data-eval-q="${esc(it.id)}" class="subcard rounded-2xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div class="text-xs font-semibold leading-snug">
+                <span class="inline-block font-extrabold text-emerald-700 dark:text-emerald-400 mr-1">${it.urutan}.</span>${esc(it.pernyataan)}
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                ${opts.map(v => {
+                  const active = String(cur) === v;
+                  return `<button type="button" data-eval-btn="${v}" onclick="setPublicEvalScore('${esc(it.id)}','${v}')" class="${active ? 'px-3 py-2 rounded-xl text-xs font-extrabold bg-emerald-700 text-white shadow-sm ring-2 ring-emerald-500 transition' : 'px-3 py-2 rounded-xl text-xs font-bold subcard hover:border-emerald-500 transition'}">${v}</button>`;
+                }).join('')}
+              </div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>`;
+    }).join('');
+    renderPublicEvalProgressOnly();
+  }
+
+  async function submitPublicEvalForm() {
+    if (!pubEvalForm) return;
+    const skalaQs = (pubEvalForm.items || []).filter(it => it.tipe === 'SKALA');
+    for (let i = 0; i < skalaQs.length; i++) {
+      const q = skalaQs[i];
+      const v = pubEvalSkala[q.id];
+      if (v !== '-' && (!v || Number(v) < 1 || Number(v) > 5)) {
+        showToast(`Nomor ${q.urutan} belum diberi skor (1–5${q.bolehNA ? ' atau -' : ''}).`, 'warn');
+        const el = document.querySelector(`[data-eval-q="${CSS.escape(q.id)}"]`);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+    }
+
+    const btn = $('btn-submit-pub-eval');
+    if (btn) { btn.disabled = true; btn.textContent = 'Mengirim Evaluasi...'; }
+    try {
+      const res = await apiCall({
+        action: 'evalSubmit',
+        skala: pubEvalSkala,
+        essay: pubEvalEssay
+      });
+      showToast(res.message, res.status === 'ok' ? 'success' : 'error');
+      if (res.status === 'ok') {
+        localStorage.setItem(STORAGE_EVAL_DONE_KEY, res.evalId || '1');
+        pubEvalForm.totalResponden = res.totalResponden || ((pubEvalForm.totalResponden || 0) + 1);
+        renderPublicEvalForm();
+        loadPublicOverview(true);
+      }
+    } catch (err) { showToast(err.message, 'error'); }
+    finally { if (btn) { btn.disabled = false; btn.textContent = 'Kirim Evaluasi Anonim'; } }
+  }
+
+  function switchAdminEvalSubTab(sub) {
+    adminEvalSubTab = sub || 'rekap';
+    ['rekap', 'instrumen', 'respon'].forEach(k => {
+      if ($('adm-ev-panel-' + k)) $('adm-ev-panel-' + k).classList.toggle('hidden', k !== adminEvalSubTab);
+      if ($('adm-ev-sub-' + k)) {
+        $('adm-ev-sub-' + k).className = k === adminEvalSubTab
+          ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-700 text-white'
+          : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-sec';
+      }
+    });
+  }
+
+  function renderAdminEvaluasiAll() {
+    if (!adminState) return;
+    if ($('adm-eval-form-status')) $('adm-eval-form-status').value = adminState.evalFormStatus || 'BUKA';
+    const sum = adminState.evalSummary || { totalResponden: 0, overallAvg: 0, sections: [], byQuestion: [], essays: [] };
+    const qs = adminState.evalQuestions || [];
+    const resps = adminState.evalResponses || [];
+
+    if ($('adm-ev-resp-count')) $('adm-ev-resp-count').textContent = resps.length;
+    if ($('adm-ev-q-count')) $('adm-ev-q-count').textContent = qs.length;
+
+    if ($('adm-eval-kpi')) {
+      const skalaCnt = qs.filter(x => x.tipe === 'SKALA' && x.aktif !== false).length;
+      const essayCnt = qs.filter(x => x.tipe === 'ESSAY' && x.aktif !== false).length;
+      $('adm-eval-kpi').innerHTML = [
+        ['Total Responden', `${sum.totalResponden || 0} Orang`, 'text-emerald-700 dark:text-emerald-400'],
+        ['Rata-Rata Umum', `${sum.overallAvg || 0} / 5.00`, 'text-amber-700 dark:text-amber-400'],
+        ['Butir Skala Aktif', `${skalaCnt} Pernyataan`, 'text-slate-900 dark:text-white'],
+        ['Masukan Terbuka', `${essayCnt} Pertanyaan`, 'text-slate-900 dark:text-white']
+      ].map(([l, v, c]) => `
+        <div class="subcard rounded-xl px-3 py-2">
+          <div class="text-[10px] font-bold text-mut uppercase">${l}</div>
+          <div class="text-base font-extrabold ${c}">${v}</div>
+        </div>`).join('');
+    }
+
+    if ($('adm-eval-sec-summary')) {
+      $('adm-eval-sec-summary').innerHTML = (sum.sections || []).length ? sum.sections.map(s => {
+        const pct = Math.min(100, Math.round((Number(s.avg || 0) / 5) * 100));
+        return `
+        <div class="subcard rounded-xl p-3 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-extrabold">${esc(s.bagian)}</span>
+            <span class="font-extrabold text-emerald-700 dark:text-emerald-400">${s.avg} / 5</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+            <div class="h-full rounded-full bg-emerald-600" style="width:${pct}%"></div>
+          </div>
+          <div class="text-[10px] text-mut">${s.itemCount} pernyataan</div>
+        </div>`;
+      }).join('') : '<p class="text-xs text-mut">Belum ada data aspek evaluasi.</p>';
+    }
+
+    if ($('adm-eval-item-summary')) {
+      $('adm-eval-item-summary').innerHTML = (sum.byQuestion || []).length ? sum.byQuestion.map(q => `
+        <div class="subcard rounded-xl p-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-[10px] font-bold text-emerald-700 dark:text-emerald-400 uppercase">${esc(q.bagian)} • No. ${q.urutan}</div>
+            <div class="font-semibold">${esc(q.pernyataan)}</div>
+            <div class="text-[10px] text-mut mt-0.5">Sebaran: [5]=${q.dist?.['5'] || 0} | [4]=${q.dist?.['4'] || 0} | [3]=${q.dist?.['3'] || 0} | [2]=${q.dist?.['2'] || 0} | [1]=${q.dist?.['1'] || 0} | [-]=${q.naCount || 0}</div>
+          </div>
+          <div class="px-3 py-1 rounded-xl bg-emerald-50 text-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-200 font-extrabold shrink-0 self-start sm:self-center">${q.avg} / 5</div>
+        </div>`).join('') : '<p class="text-xs text-mut">Belum ada pernyataan skala aktif.</p>';
+    }
+
+    if ($('adm-eval-essay-summary')) {
+      $('adm-eval-essay-summary').innerHTML = (sum.essays || []).length ? sum.essays.map(es => `
+        <div class="subcard rounded-xl p-3 space-y-1.5">
+          <div class="font-extrabold text-emerald-700 dark:text-emerald-400">${esc(es.pernyataan)}</div>
+          ${es.entries.length ? `<ul class="list-disc pl-4 space-y-1">${es.entries.map(en => `<li>${esc(en.text)} <span class="text-[10px] text-mut">(${esc(en.id)})</span></li>`).join('')}</ul>` : '<p class="text-mut italic">Belum ada masukan.</p>'}
+        </div>`).join('') : '<p class="text-xs text-mut">Belum ada pertanyaan terbuka.</p>';
+    }
+
+    renderAdminEvalQuestionsEditor();
+    renderAdminEvalResponsesList();
+    switchAdminEvalSubTab(adminEvalSubTab);
+  }
+
+  function renderAdminEvalQuestionsEditor() {
+    const box = $('adm-eval-questions-list');
+    if (!box || !adminState) return;
+    const qs = adminState.evalQuestions || [];
+    if ($('adm-ev-q-count')) $('adm-ev-q-count').textContent = qs.length;
+
+    box.innerHTML = qs.length ? qs.map((q, idx) => `
+      <div class="subcard rounded-xl p-3 space-y-2 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-md font-extrabold ${q.tipe === 'ESSAY' ? 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300' : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'}">${q.tipe === 'ESSAY' ? 'TERBUKA' : 'SKALA 1–5'}</span>
+            <span class="font-bold text-mut">ID: ${esc(q.id)}</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="inline-flex items-center gap-1 font-semibold"><input type="checkbox" ${q.aktif !== false ? 'checked' : ''} onchange="adminState.evalQuestions[${idx}].aktif=this.checked" class="accent-emerald-700" /> Aktif</label>
+            ${q.tipe === 'SKALA' ? `<label class="inline-flex items-center gap-1 font-semibold"><input type="checkbox" ${q.bolehNA ? 'checked' : ''} onchange="adminState.evalQuestions[${idx}].bolehNA=this.checked" class="accent-emerald-700" /> Boleh (-)</label>` : ''}
+            <button type="button" onclick="moveAdminEvalQuestion(${idx},-1)" class="btn-secondary px-2 py-0.5 rounded font-bold" title="Naik">↑</button>
+            <button type="button" onclick="moveAdminEvalQuestion(${idx},1)" class="btn-secondary px-2 py-0.5 rounded font-bold" title="Turun">↓</button>
+            <button type="button" onclick="adminState.evalQuestions.splice(${idx},1);renderAdminEvalQuestionsEditor()" class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 font-bold">Hapus</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+          <div>
+            <label class="block text-[10px] font-bold text-mut mb-0.5">Urutan</label>
+            <input type="number" value="${q.urutan || (idx + 1)}" oninput="adminState.evalQuestions[${idx}].urutan=Number(this.value||0)" class="inp w-full rounded-xl px-2.5 py-1.5 font-bold" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-mut mb-0.5">Bagian / Aspek</label>
+            <input type="text" value="${esc(q.bagian)}" oninput="adminState.evalQuestions[${idx}].bagian=this.value" class="inp w-full rounded-xl px-2.5 py-1.5 font-semibold" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-[10px] font-bold text-mut mb-0.5">Pernyataan / Pertanyaan</label>
+            <input type="text" value="${esc(q.pernyataan)}" oninput="adminState.evalQuestions[${idx}].pernyataan=this.value" placeholder="Tulis pernyataan evaluasi..." class="inp w-full rounded-xl px-2.5 py-1.5 font-semibold" />
+          </div>
+        </div>
+      </div>`).join('') : '<p class="text-xs text-mut text-center py-4">Belum ada butir evaluasi.</p>';
+  }
+
+  function addAdminEvalQuestion(tipe) {
+    if (!adminState) return;
+    if (!Array.isArray(adminState.evalQuestions)) adminState.evalQuestions = [];
+    const nextNum = adminState.evalQuestions.length + 1;
+    adminState.evalQuestions.push({
+      id: (tipe === 'ESSAY' ? 'EVO' : 'EV') + Date.now().toString(36).slice(-4),
+      bagian: tipe === 'ESSAY' ? 'Masukan Terbuka' : 'Program dan Materi',
+      urutan: nextNum,
+      tipe: tipe === 'ESSAY' ? 'ESSAY' : 'SKALA',
+      pernyataan: '',
+      bolehNA: false,
+      aktif: true
+    });
+    renderAdminEvalQuestionsEditor();
+    const box = $('adm-eval-questions-list');
+    if (box) box.scrollTop = box.scrollHeight;
+  }
+
+  function moveAdminEvalQuestion(idx, dir) {
+    const arr = adminState?.evalQuestions;
+    if (!arr) return;
+    const target = idx + dir;
+    if (target < 0 || target >= arr.length) return;
+    const tmp = arr[idx];
+    arr[idx] = arr[target];
+    arr[target] = tmp;
+    const uA = arr[idx].urutan;
+    arr[idx].urutan = arr[target].urutan;
+    arr[target].urutan = uA;
+    renderAdminEvalQuestionsEditor();
+  }
+
+  async function adminQuickToggleEvalStatus() {
+    await saveAdminEvalQuestions(true);
+  }
+
+  async function saveAdminEvalQuestions(onlyStatus = false) {
+    const formStatus = $('adm-eval-form-status')?.value || 'BUKA';
+    const clean = (adminState.evalQuestions || []).filter(q => String(q.pernyataan || '').trim());
+    const btn = $('btn-save-eval-q');
+    if (btn && !onlyStatus) { btn.disabled = true; btn.textContent = 'Menyimpan...'; }
+    try {
+      const res = await authCall({
+        action: 'adminSaveEvalQuestions',
+        formStatus,
+        questions: clean
+      });
+      showToast(res.message, res.status === 'ok' ? 'success' : 'error');
+      if (res.status === 'ok') {
+        adminState.evalFormStatus = res.formStatus;
+        adminState.evalQuestions = res.evalQuestions;
+        adminState.evalSummary = res.evalSummary;
+        renderAdminEvaluasiAll();
+        pubEvalForm = null;
+        loadPublicOverview(true);
+      }
+    } catch (err) { showToast(err.message, 'error'); }
+    finally { if (btn) { btn.disabled = false; btn.textContent = `Simpan Instrumen (${(adminState?.evalQuestions || []).length})`; } }
+  }
+
+  async function resetAdminEvalDefault() {
+    if (!confirm('Kembalikan seluruh butir instrumen Evaluasi Penyelenggaraan ke standar 28 pernyataan + 3 masukan terbuka? Data respon yang sudah masuk tetap aman.')) return;
+    try {
+      const res = await authCall({ action: 'adminResetEvalDefault' });
+      showToast(res.message, res.status === 'ok' ? 'success' : 'error');
+      if (res.status === 'ok') {
+        adminState.evalQuestions = res.evalQuestions;
+        adminState.evalSummary = res.evalSummary;
+        renderAdminEvaluasiAll();
+        pubEvalForm = null;
+      }
+    } catch (err) { showToast(err.message, 'error'); }
+  }
+
+  function renderAdminEvalResponsesList() {
+    const box = $('adm-eval-responses-list');
+    if (!box || !adminState) return;
+    const resps = adminState.evalResponses || [];
+    if ($('adm-ev-resp-count')) $('adm-ev-resp-count').textContent = resps.length;
+    box.innerHTML = resps.length ? resps.map((r, idx) => `
+      <div class="subcard rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="font-extrabold text-emerald-700 dark:text-emerald-400">#${resps.length - idx} • ${esc(r.id)}</span>
+            <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 font-extrabold text-[10px]">Rata-Rata: ${r.avgSkor}/5</span>
+            <span class="px-2 py-0.5 rounded-full subcard text-[10px] font-semibold">${esc(r.sumber)}</span>
+          </div>
+          <div class="text-[11px] text-mut mt-0.5">Waktu: ${esc(r.timestamp)}</div>
+          <div class="text-[11px] text-sec truncate mt-0.5">Masukan: ${esc(r.ringkasanMasukan || '-')}</div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="openEvalResponseModal('${esc(r.id)}')" class="btn-secondary px-3 py-1.5 rounded-lg text-xs font-bold">Edit</button>
+          <button type="button" onclick="deleteAdminEvalResponse('${esc(r.id)}')" class="px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold">Hapus</button>
+        </div>
+      </div>`).join('') : '<p class="text-xs text-mut text-center py-4">Belum ada respon evaluasi masuk.</p>';
+  }
+
+  function openEvalResponseModal(editId) {
+    const qs = (adminState?.evalQuestions || []).filter(q => q.aktif !== false);
+    if (!qs.length) { showToast('Belum ada butir evaluasi aktif.', 'warn'); return; }
+    const existing = editId ? (adminState.evalResponses || []).find(r => r.id === editId) : null;
+    const sk = existing?.jawaban?.skala || {};
+    const es = existing?.jawaban?.essay || {};
+
+    const bodyHtml = `
+      <input type="hidden" id="ev-mod-id" value="${esc(editId || '')}" />
+      <div class="space-y-2.5 max-h-[55vh] overflow-y-auto pr-1 text-xs">
+        ${qs.map(q => {
+          if (q.tipe === 'ESSAY') {
+            return `
+            <div class="subcard rounded-xl p-2.5 space-y-1">
+              <label class="block font-bold">${esc(q.pernyataan)}</label>
+              <textarea data-mod-ev-essay="${esc(q.id)}" rows="2" class="inp w-full rounded-xl px-2.5 py-1.5">${esc(es[q.id] || '')}</textarea>
+            </div>`;
+          }
+          const cur = sk[q.id] !== undefined ? String(sk[q.id]) : '4';
+          return `
+          <div class="subcard rounded-xl p-2.5 flex items-center justify-between gap-2">
+            <div class="min-w-0 font-semibold"><span class="text-emerald-700 font-extrabold">${q.urutan}.</span> ${esc(q.pernyataan)}</div>
+            <select data-mod-ev-skala="${esc(q.id)}" class="inp rounded-lg px-2 py-1 font-extrabold shrink-0">
+              ${['5', '4', '3', '2', '1'].map(v => `<option value="${v}" ${cur === v ? 'selected' : ''}>${v}</option>`).join('')}
+              ${q.bolehNA ? `<option value="-" ${cur === '-' ? 'selected' : ''}>-</option>` : ''}
+            </select>
+          </div>`;
+        }).join('')}
+      </div>`;
+
+    openModal(
+      existing ? `Edit Respon Evaluasi (${existing.id})` : 'Tambah Respon Evaluasi Manual',
+      bodyHtml,
+      `<button type="button" id="btn-mod-save-ev" onclick="saveAdminEvalResponseModal()" class="btn-primary px-5 py-2.5 rounded-xl text-xs font-bold">Simpan Respon</button>`
+    );
+  }
+
+  async function saveAdminEvalResponseModal() {
+    const id = $('ev-mod-id')?.value || '';
+    const skala = {};
+    const essay = {};
+    document.querySelectorAll('[data-mod-ev-skala]').forEach(el => {
+      skala[el.getAttribute('data-mod-ev-skala')] = el.value;
+    });
+    document.querySelectorAll('[data-mod-ev-essay]').forEach(el => {
+      essay[el.getAttribute('data-mod-ev-essay')] = el.value.trim();
+    });
+    const btn = $('btn-mod-save-ev');
+    if (btn) { btn.disabled = true; btn.textContent = 'Menyimpan...'; }
+    try {
+      const res = await authCall({
+        action: 'adminSaveEvalResponse',
+        id,
+        skala,
+        essay,
+        sumber: id ? 'EDIT_ADMIN' : 'INPUT_ADMIN'
+      });
+      showToast(res.message, res.status === 'ok' ? 'success' : 'error');
+      if (res.status === 'ok') {
+        adminState.evalResponses = res.evalResponses;
+        adminState.evalSummary = res.evalSummary;
+        closeModal();
+        renderAdminEvaluasiAll();
+        loadPublicOverview(true);
+      }
+    } catch (err) { showToast(err.message, 'error'); }
+    finally { if (btn) { btn.disabled = false; btn.textContent = 'Simpan Respon'; } }
+  }
+
+  async function deleteAdminEvalResponse(id) {
+    if (!confirm(`Hapus data respon evaluasi ${id}?`)) return;
+    try {
+      const res = await authCall({ action: 'adminDeleteEvalResponse', id });
+      showToast(res.message, res.status === 'ok' ? 'success' : 'error');
+      if (res.status === 'ok') {
+        adminState.evalResponses = res.evalResponses;
+        adminState.evalSummary = res.evalSummary;
+        renderAdminEvaluasiAll();
+        loadPublicOverview(true);
+      }
+    } catch (err) { showToast(err.message, 'error'); }
   }
 
   /* ---------- INIT ---------- */
