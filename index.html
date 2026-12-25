@@ -871,7 +871,7 @@
                 </div>
               </div>
 
-              <div class="subcard rounded-2xl p-3.5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 text-xs">
+              <div class="subcard rounded-2xl p-3.5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-2.5 text-xs">
                 <div>
                   <label class="block font-bold mb-1">Status</label>
                   <select id="cbt-cfg-status" class="inp w-full rounded-xl px-2.5 py-2 font-bold">
@@ -886,6 +886,10 @@
                 <div>
                   <label class="block font-bold mb-1">Durasi (Mnt)</label>
                   <input type="number" id="cbt-cfg-durasi" min="1" max="240" class="inp w-full rounded-xl px-2.5 py-2" />
+                </div>
+                <div>
+                  <label class="block font-bold mb-1">Min Kirim (Mnt)</label>
+                  <input type="number" id="cbt-cfg-mindurasi" min="0" max="240" value="0" title="Minimal waktu pengerjaan sebelum tombol Kirim muncul" class="inp w-full rounded-xl px-2.5 py-2" />
                 </div>
                 <div>
                   <label class="block font-bold mb-1">Skor Maks</label>
@@ -3681,6 +3685,7 @@
     $('cbt-cfg-status').value = cfg.status || 'TUTUP';
     $('cbt-cfg-judul').value = cfg.judul || activeCbtType;
     $('cbt-cfg-durasi').value = cfg.durasi || 30;
+    if ($('cbt-cfg-mindurasi')) $('cbt-cfg-mindurasi').value = Number(cfg.minDurasi || 0);
     $('cbt-cfg-skormaks').value = cfg.skorMaks || 100;
     $('cbt-cfg-acak').checked = cfg.acak === 'YA';
     if ($('cbt-cfg-acak-opsi')) $('cbt-cfg-acak-opsi').checked = cfg.acakOpsi === 'YA';
@@ -3753,9 +3758,11 @@
     if (q.kunci >= q.opsi.length) q.kunci = 0; renderAdminCbtPanel();
   }
   async function saveAdminCbtConfig() {
+    const dur = Math.max(1, parseInt($('cbt-cfg-durasi').value || '30', 10));
+    const minD = Math.max(0, Math.min(dur, parseInt(($('cbt-cfg-mindurasi')?.value) || '0', 10) || 0));
     const res = await authCall({
       action: 'adminSaveCbtConfig', jenis: activeCbtType, status: $('cbt-cfg-status').value,
-      judul: $('cbt-cfg-judul').value.trim(), durasi: $('cbt-cfg-durasi').value, skorMaks: $('cbt-cfg-skormaks').value,
+      judul: $('cbt-cfg-judul').value.trim(), durasi: dur, minDurasi: minD, skorMaks: $('cbt-cfg-skormaks').value,
       acak: $('cbt-cfg-acak').checked ? 'YA' : 'TIDAK',
       acakOpsi: ($('cbt-cfg-acak-opsi') && $('cbt-cfg-acak-opsi').checked) ? 'YA' : 'TIDAK',
       izinkanUlang: $('cbt-cfg-ulang').checked ? 'YA' : 'TIDAK',
