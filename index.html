@@ -797,27 +797,162 @@
             </div>
           </div>
 
-          <!-- ADMIN TAB 1B: PESERTA & EDIT NILAI -->
+          <!-- ADMIN TAB 1B: PESERTA, KELOMPOK, PENDAFTARAN, ROMBAK SPREADSHEET & NILAI -->
           <div id="adm-panel-peserta" class="hidden space-y-4">
-            <div class="card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h3 class="text-sm sm:text-base font-extrabold">Kelola Peserta, Akad Amanah, Pre-Test &amp; Post-Test</h3>
-                <p class="text-xs text-mut">Edit nama peserta (sinkron otomatis ke semua sheet) atau ubah langsung nilai CBT &amp; Akad Amanah.</p>
+            <div class="card rounded-2xl p-4 space-y-3 border-l-4 border-l-emerald-700">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-sm sm:text-base font-extrabold">Kelola Peserta, Kelompok (6–20+ Instruktur), Pendaftaran &amp; Spreadsheets</h3>
+                  <p class="text-xs text-mut">Import Excel, tarik calon peserta pendaftaran, atur pertanyaan pendaftaran, distribusi kelompok instruktur, hapus masal, atau rombak total Spreadsheets.</p>
+                </div>
+                <button type="button" onclick="openRebuildSpreadsheetModal()" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-amber-600 text-white hover:bg-amber-700 shadow-sm shrink-0">⟳ Rombak Ulang Spreadsheets</button>
               </div>
-              <div class="flex gap-1.5 subcard p-1 rounded-xl">
-                <button type="button" onclick="switchPesertaSubTab('nama')" id="adm-ps-btn-nama" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-700 text-white">Nama Peserta</button>
+              <div class="flex flex-wrap gap-1.5 subcard p-1.5 rounded-xl">
+                <button type="button" onclick="switchPesertaSubTab('nama')" id="adm-ps-btn-nama" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-700 text-white">Peserta (<span id="adm-ps-total-badge">0</span>)</button>
+                <button type="button" onclick="switchPesertaSubTab('tambah')" id="adm-ps-btn-tambah" class="px-3 py-1.5 rounded-lg text-xs font-semibold">Tambah / Excel</button>
+                <button type="button" onclick="switchPesertaSubTab('pendaftaran')" id="adm-ps-btn-pendaftaran" class="px-3 py-1.5 rounded-lg text-xs font-semibold">Pendaftaran (<span id="adm-ps-daftar-badge">0</span>)</button>
+                <button type="button" onclick="switchPesertaSubTab('kelompok')" id="adm-ps-btn-kelompok" class="px-3 py-1.5 rounded-lg text-xs font-semibold">Bagi Kelompok</button>
                 <button type="button" onclick="switchPesertaSubTab('cbt')" id="adm-ps-btn-cbt" class="px-3 py-1.5 rounded-lg text-xs font-semibold">Pre/Post-Test</button>
                 <button type="button" onclick="switchPesertaSubTab('akad')" id="adm-ps-btn-akad" class="px-3 py-1.5 rounded-lg text-xs font-semibold">Akad Amanah</button>
               </div>
             </div>
 
-            <!-- Sub-panel Nama Peserta -->
+            <!-- Sub-panel 1: Daftar, Edit Nama & Hapus Peserta (Satu / Beberapa / Sebagian / Semua) -->
             <div id="adm-ps-panel-nama" class="card rounded-2xl p-4 space-y-3">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <input type="text" id="adm-ps-search" oninput="renderAdminParticipantsEditor()" placeholder="Cari nama peserta atau kelompok..." class="inp w-full sm:w-72 rounded-xl px-3.5 py-2 text-xs" />
-                <span class="text-[11px] font-semibold text-mut">Hapus peserta yang tidak hadir agar nilai 0 tidak memengaruhi rata-rata.</span>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+                <input type="text" id="adm-ps-search" oninput="renderAdminParticipantsEditor()" placeholder="Cari nama peserta atau tutor..." class="inp rounded-xl px-3.5 py-2 sm:col-span-2" />
+                <select id="adm-ps-kel-filter" onchange="renderAdminParticipantsEditor()" class="inp rounded-xl px-3 py-2 font-bold">
+                  <option value="">Semua Kelompok</option>
+                </select>
               </div>
-              <div id="adm-ps-list" class="grid grid-cols-1 md:grid-cols-2 gap-2.5 max-h-[60vh] overflow-y-auto"></div>
+              <div class="subcard rounded-2xl p-2.5 flex flex-wrap items-center justify-between gap-2 text-xs border border-rose-300/60 dark:border-rose-900">
+                <div class="flex flex-wrap items-center gap-2">
+                  <label class="inline-flex items-center gap-2 font-extrabold cursor-pointer select-none px-2 py-1 rounded-lg hover:bg-emerald-500/10">
+                    <input type="checkbox" id="adm-ps-select-all" onchange="toggleAdminPsSelectAll(this.checked)" class="w-4 h-4 accent-emerald-700 rounded" />
+                    <span id="adm-ps-select-all-lbl">Pilih Semua (0)</span>
+                  </label>
+                  <span id="adm-ps-sel-badge" class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 dark:bg-emerald-900/60 dark:text-emerald-200 font-extrabold text-[11px]">0 dipilih</span>
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  <button type="button" id="btn-adm-ps-del-sel" onclick="deleteSelectedParticipants()" disabled class="px-3 py-1.5 rounded-xl bg-rose-600 text-white font-bold disabled:opacity-40">Hapus Terpilih</button>
+                  <button type="button" onclick="deleteAllParticipantsConfirm()" class="px-3 py-1.5 rounded-xl bg-rose-950 text-rose-100 font-bold hover:bg-rose-900">Hapus Semua Peserta</button>
+                </div>
+              </div>
+              <div id="adm-ps-list" class="grid grid-cols-1 md:grid-cols-2 gap-2.5 max-h-[58vh] overflow-y-auto"></div>
+            </div>
+
+            <!-- Sub-panel 2: Tambah Banyak Peserta / Template Excel -->
+            <div id="adm-ps-panel-tambah" class="hidden space-y-4">
+              <div class="card rounded-2xl p-4 sm:p-5 space-y-3 border-l-4 border-l-emerald-700">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h4 class="text-sm font-extrabold">Import Banyak Peserta dari Template Excel (.xlsx / .csv)</h4>
+                    <p class="text-xs text-mut">Unduh template Excel, isi daftar nama peserta (200+ peserta pun bisa) dan nomor kelompoknya, lalu unggah kembali.</p>
+                  </div>
+                  <button type="button" onclick="downloadParticipantExcelTemplate()" class="btn-secondary px-3.5 py-2 rounded-xl text-xs font-bold">⬇ Download Template Excel Peserta</button>
+                </div>
+                <div class="subcard rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div class="text-xs">
+                    <div class="font-bold">Unggah File Excel / CSV Daftar Peserta</div>
+                    <div id="adm-ps-xlsx-status" class="text-[11px] text-mut mt-0.5">Format kolom: No | Nama Lengkap | Kelompok (opsional) | Link Foto (opsional)</div>
+                  </div>
+                  <label class="btn-primary px-4 py-2 rounded-xl text-xs font-bold cursor-pointer text-center shrink-0">
+                    Pilih File Excel (.xlsx)
+                    <input type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="onParticipantExcelPick(event)" />
+                  </label>
+                </div>
+              </div>
+
+              <div class="card rounded-2xl p-4 sm:p-5 space-y-3">
+                <div>
+                  <h4 class="text-sm font-extrabold">Atau Ketik / Tempel Daftar Peserta Massal</h4>
+                  <p class="text-xs text-mut">Satu baris = satu peserta. Bisa tulis <code>Nama Lengkap</code> saja atau <code>Nama Lengkap | Nomor Kelompok</code>.</p>
+                </div>
+                <textarea id="adm-ps-bulk-text" rows="6" oninput="previewBulkTextParticipants()" placeholder="Contoh:&#10;Ahmad Fauzi | 1&#10;Siti Aminah | 2&#10;Budi Santoso" class="inp w-full rounded-xl px-3.5 py-2.5 text-xs font-mono"></textarea>
+                <div id="adm-ps-bulk-preview" class="hidden subcard rounded-xl p-3 space-y-2 text-xs"></div>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span id="adm-ps-bulk-count" class="text-xs font-bold text-mut">Belum ada antrian peserta baru</span>
+                  <div class="flex gap-2">
+                    <button type="button" onclick="clearBulkParticipantQueue()" class="btn-secondary px-3 py-2 rounded-xl text-xs font-bold">Kosongkan</button>
+                    <button type="button" id="btn-adm-bulk-add-pt" onclick="submitBulkAddParticipants()" disabled class="btn-primary px-4 py-2 rounded-xl text-xs font-bold disabled:opacity-40">Tambahkan Peserta ke Sistem</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Sub-panel 3: Tarik Calon dari Pendaftaran & Atur Pertanyaan Pendaftaran -->
+            <div id="adm-ps-panel-pendaftaran" class="hidden space-y-4">
+              <div class="card rounded-2xl p-4 space-y-3 border-l-4 border-l-emerald-700">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h4 class="text-sm font-extrabold">Tarik Calon Peserta dari Data Pendaftaran</h4>
+                    <p class="text-xs text-mut">Menggabungkan data pendaftar terbaru (<code>INDEKS PERBAIKAN</code>) &amp; data lama (<code>PendaftaranBA</code>) agar Admin bisa langsung masukkan sebagai peserta aktif.</p>
+                  </div>
+                  <button type="button" onclick="loadAdminPendaftaranTab(false)" class="btn-secondary px-3 py-1.5 rounded-xl text-xs font-bold">Muat Data Pendaftaran</button>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+                  <input type="text" id="adm-daf-search" oninput="renderAdminPendaftaranCandidates()" placeholder="Cari nama / No HP calon peserta..." class="inp rounded-xl px-3 py-2" />
+                  <select id="adm-daf-filter" onchange="renderAdminPendaftaranCandidates()" class="inp rounded-xl px-3 py-2 font-bold">
+                    <option value="NEW">Belum Masuk Daftar Peserta</option>
+                    <option value="ATTEND">Semua yang Siap Hadir</option>
+                    <option value="ALL">Semua Data Pendaftaran</option>
+                  </select>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="toggleAllPendaftaranCandidates(true)" class="btn-secondary px-2.5 py-2 rounded-xl font-bold flex-1">Pilih Tampil</button>
+                    <button type="button" id="btn-import-daf" onclick="importSelectedPendaftaranCandidates()" class="btn-primary px-3 py-2 rounded-xl font-bold flex-1">Ambil ke Peserta</button>
+                  </div>
+                </div>
+                <div id="adm-daf-candidates-list" class="space-y-2 max-h-72 overflow-y-auto text-xs"></div>
+              </div>
+
+              <div class="card rounded-2xl p-4 space-y-3 border-l-4 border-l-amber-600">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3" style="border-color:var(--border-main)">
+                  <div>
+                    <h4 class="text-sm font-extrabold">Pengaturan Pertanyaan Formulir Pendaftaran (<code>pendaftaran.html</code>)</h4>
+                    <p class="text-xs text-mut">Admin bebas menambah, mengedit, mengatur urutan, mengubah opsi pilihan, atau menghapus seluruh pertanyaan formulir pendaftaran.</p>
+                  </div>
+                  <div class="flex flex-wrap gap-1.5">
+                    <button type="button" onclick="addAdminPendaftaranQuestion()" class="btn-secondary px-3 py-1.5 rounded-xl text-xs font-bold">+ Tambah Pertanyaan</button>
+                    <button type="button" onclick="resetAdminPendaftaranDefault()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800">Reset Default</button>
+                    <button type="button" id="btn-save-daf-q" onclick="saveAdminPendaftaranQuestions()" class="btn-primary px-4 py-1.5 rounded-xl text-xs font-bold">Simpan Pertanyaan Daftar</button>
+                  </div>
+                </div>
+                <div id="adm-daf-questions-list" class="space-y-2.5 max-h-[55vh] overflow-y-auto pr-1 text-xs"></div>
+              </div>
+            </div>
+
+            <!-- Sub-panel 4: Distribusi & Pembagian Kelompok Peserta ke 6-20+ Instruktur -->
+            <div id="adm-ps-panel-kelompok" class="hidden space-y-4">
+              <div class="card rounded-2xl p-4 space-y-3 border-l-4 border-l-emerald-700">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h4 class="text-sm font-extrabold">Distribusi Peserta ke Kelompok &amp; Instruktur (Skala 6–20+ Kelompok)</h4>
+                    <p class="text-xs text-mut">Bagi peserta secara merata otomatis ke sejumlah kelompok atau pindahkan manual per orang. Saat disimpan, Spreadsheets otomatis membuatkan sheet <code>Kelompok 1..N (Indeks &amp; Skrining)</code>.</p>
+                  </div>
+                  <button type="button" id="btn-save-groups" onclick="saveParticipantGroupAssignments()" class="btn-primary px-4 py-2 rounded-xl text-xs font-extrabold shadow-sm">Simpan &amp; Terapkan Kelompok</button>
+                </div>
+
+                <div class="subcard rounded-2xl p-3 grid grid-cols-1 sm:grid-cols-4 gap-2 text-xs items-end">
+                  <div>
+                    <label class="block text-[10px] font-bold text-mut mb-0.5">Jumlah Kelompok Target (1–30)</label>
+                    <input type="number" id="grp-target-count" min="1" max="30" value="6" class="inp w-full rounded-xl px-3 py-2 font-extrabold" />
+                  </div>
+                  <div class="sm:col-span-2 flex flex-wrap gap-2">
+                    <button type="button" onclick="autoDistributeParticipantsEvenly(false)" class="btn-primary px-3.5 py-2 rounded-xl font-bold">Bagi Merata Sesuai Urutan</button>
+                    <button type="button" onclick="autoDistributeParticipantsEvenly(true)" class="btn-secondary px-3.5 py-2 rounded-xl font-bold">Bagi Merata Acak</button>
+                  </div>
+                  <div id="grp-ins-count-note" class="text-[11px] font-bold text-emerald-700 dark:text-emerald-400"></div>
+                </div>
+
+                <div id="adm-grp-summary-cards" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 text-xs"></div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                  <input type="text" id="adm-grp-search" oninput="renderAdminGroupDistributor()" placeholder="Cari peserta untuk dipindah kelompok..." class="inp rounded-xl px-3 py-2" />
+                  <select id="adm-grp-filter" onchange="renderAdminGroupDistributor()" class="inp rounded-xl px-3 py-2 font-bold">
+                    <option value="">Tampilkan Semua Kelompok</option>
+                  </select>
+                </div>
+                <div id="adm-grp-assign-list" class="grid grid-cols-1 md:grid-cols-2 gap-2 max-h-[52vh] overflow-y-auto pr-1 text-xs"></div>
+              </div>
             </div>
 
             <!-- Sub-panel Edit Nilai CBT Langsung -->
@@ -1519,6 +1654,12 @@
   function esc(s) {
     return String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
   }
+  // Seluruh nilai dibulatkan ke atas (tanpa angka di belakang koma)
+  function ceilVal(v) {
+    const n = Number(String(v === undefined || v === null ? 0 : v).replace(',', '.'));
+    if (!isFinite(n) || n === 0) return 0;
+    return n >= 0 ? Math.ceil(n - 1e-9) : Math.ceil(n);
+  }
   function showToast(msg, type) {
     const b = $('toast-box');
     let t = type;
@@ -1657,19 +1798,45 @@
     rankedFinal = raw.map((item, idx) => ({ ...item, rank: idx + 1 }));
   }
 
+  function getDynamicGroupList() {
+    const set = new Set();
+    (publicData?.final || []).forEach(p => { if (Number(p.kelompok) >= 1) set.add(Number(p.kelompok)); });
+    (publicData?.instructors || []).forEach(ins => {
+      String(ins.kelompok || '').split(/[,\s;]+/).forEach(tok => { const g = parseInt(tok, 10); if (g >= 1) set.add(g); });
+    });
+    (adminState?.activeGroups || []).forEach(g => { if (Number(g) >= 1) set.add(Number(g)); });
+    const arr = Array.from(set).sort((a, b) => a - b);
+    return arr.length ? arr : [1, 2, 3, 4, 5, 6];
+  }
+
+  function populateDynamicGroupFilters() {
+    const groups = getDynamicGroupList();
+    ['final-filter-kel', 'pub-pres-kel'].forEach(selId => {
+      const sel = $(selId);
+      if (!sel) return;
+      const prev = sel.value;
+      sel.innerHTML = '<option value="">Semua Kelompok</option>' + groups.map(g => `<option value="${g}">Kelompok ${g}</option>`).join('');
+      if (prev && groups.some(g => String(g) === String(prev))) sel.value = prev;
+    });
+  }
+
   function renderDashboard() {
+    populateDynamicGroupFilters();
     const d = publicData.dashboard || {};
     const list = rankedFinal;
     const total = d.totalTarget || {};
-    const avgFinal = list.length ? (list.reduce((s, r) => s + r.totalPoint, 0) / list.length).toFixed(1) : '0';
-    const pct = total.maxTarget ? Math.min(100, Math.round((Number(avgFinal) / total.maxTarget) * 100)) : 0;
+    const avgFinal = list.length ? ceilVal(list.reduce((s, r) => s + Number(r.totalPoint || 0), 0) / list.length) : 0;
+    const maxT = ceilVal(total.maxTarget || 611);
+    const minT = ceilVal(total.minTarget || 533);
+    const pct = maxT ? Math.min(100, ceilVal((avgFinal / maxT) * 100)) : 0;
+    const grpCount = getDynamicGroupList().length;
     const leader = list[0];
 
     $('dash-summary-cards').innerHTML = [
-      ['Total Peserta', list.length + ' Orang', '6 Kelompok', 'text-emerald-700 dark:text-emerald-400'],
-      ['Rata-Rata Poin', avgFinal, `Target ${total.minTarget || 533}–${total.maxTarget || 610.5}`, 'text-slate-900 dark:text-white'],
+      ['Total Peserta', list.length + ' Orang', `${grpCount} Kelompok`, 'text-emerald-700 dark:text-emerald-400'],
+      ['Rata-Rata Poin', String(avgFinal), `Target ${minT}–${maxT}`, 'text-slate-900 dark:text-white'],
       ['Capaian Umum', pct + '%', `Predikat: ${total.predikat || '-'}`, 'text-amber-700 dark:text-amber-400'],
-      ['Peringkat #1', leader ? leader.totalPoint + ' Poin' : '-', leader ? leader.nama : 'Belum ada data', 'text-emerald-700 dark:text-emerald-400']
+      ['Peringkat #1', leader ? ceilVal(leader.totalPoint) + ' Poin' : '-', leader ? leader.nama : 'Belum ada data', 'text-emerald-700 dark:text-emerald-400']
     ].map(([lbl, val, sub, cls]) => `
       <div class="card rounded-2xl p-3.5 sm:p-4 space-y-1">
         <div class="text-[11px] font-bold text-mut uppercase">${esc(lbl)}</div>
@@ -1681,11 +1848,11 @@
 
     const aspects = d.aspects || [];
     $('dash-aspects-list').innerHTML = aspects.length ? aspects.map(a => {
-      const p = Math.min(100, Math.max(0, Math.round((a.capaian || 0) * 100)));
+      const p = Math.min(100, Math.max(0, ceilVal((a.capaian || 0) * 100)));
       return `<div class="subcard rounded-xl p-3 space-y-1.5">
         <div class="flex flex-wrap items-center justify-between gap-1 text-xs">
           <span class="font-bold">${a.no}. ${esc(a.aspek)}</span>
-          <span class="font-semibold text-mut">Min ${a.minTarget} • Maks ${a.maxTarget} • <strong class="text-emerald-700 dark:text-emerald-400">${p}%</strong> (${esc(a.predikat)})</span>
+          <span class="font-semibold text-mut">Min ${ceilVal(a.minTarget)} • Maks ${ceilVal(a.maxTarget)} • <strong class="text-emerald-700 dark:text-emerald-400">${p}%</strong> (${esc(a.predikat)})</span>
         </div>
         <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
           <div class="h-full rounded-full bg-emerald-600" style="width:${p}%"></div>
@@ -3343,7 +3510,7 @@
     const pt = akadState.participants[idx];
     const qs = akadState.questions || [];
     const vals = qs.map(q => akadDraftScores[q.id]).filter(v => v !== undefined);
-    const avg = vals.length ? (vals.reduce((a,b)=>a+Number(b), 0) / qs.length).toFixed(2) : '0.00';
+    const avg = vals.length ? ceilVal(vals.reduce((a, b) => a + Number(b), 0) / qs.length) : 0;
 
     $('akad-scoring-box').innerHTML = `
       <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-3" style="border-color:var(--border-main)">
@@ -3351,7 +3518,7 @@
           ${pt.photoUrl ? `<img src="${esc(pt.photoUrl)}" onerror="driveImgFallback(this)" onclick="openPhotoLightbox(this)" data-title="${esc(pt.nama)}" data-sub="Kelompok ${pt.kelompok} (Akad Amanah)" class="w-12 h-14 rounded-xl object-cover border border-slate-200 dark:border-slate-700 cursor-pointer hover:ring-2 hover:ring-emerald-500 transition" />` : ''}
           <div>
             <h3 class="text-sm sm:text-base font-extrabold">${esc(pt.nama)}</h3>
-            <p class="text-xs font-bold text-emerald-700 dark:text-emerald-400">Kelompok ${pt.kelompok} • Rata-rata: ${avg} / 5.00</p>
+            <p class="text-xs font-bold text-emerald-700 dark:text-emerald-400">Kelompok ${pt.kelompok} • Nilai Bulat: ${avg} / 5</p>
           </div>
         </div>
         <button type="button" onclick="saveAkadScore(${idx})" class="btn-primary px-5 py-2.5 rounded-xl text-xs font-bold">Simpan Nilai</button>
@@ -3405,6 +3572,8 @@
       }
       renderAdminAccounts();
       renderAdminParticipantsEditor();
+      initAdminGroupDistributorDraft();
+      renderAdminPendaftaranQuestionsEditor();
       renderAdminDirectCbtScores();
       renderAdminDirectAkadScores();
       renderAdminAkadQuestions();
@@ -3598,27 +3767,54 @@
     const acc = (adminState.accounts || []).find(a => a.id === accId);
     if (!acc) return;
     const selected = new Set(acc.peserta || []);
+    const takenByOther = {};
+    (adminState.accounts || []).forEach(other => {
+      if (other.role !== 'PENILAI_AKAD' || other.id === accId) return;
+      (other.peserta || []).forEach(nm => {
+        takenByOther[nm.toLowerCase().replace(/[^a-z0-9]/g, '')] = other.nama;
+      });
+    });
+
     const byKel = {};
     (adminState.participants || []).forEach(p => { (byKel[p.kelompok] = byKel[p.kelompok] || []).push(p); });
+    const groups = Object.keys(byKel).map(Number).sort((a, b) => a - b);
 
     openModal(
       `Atur Peserta Akad Amanah: ${acc.nama}`,
-      `<div class="flex flex-wrap gap-1.5 pb-2">
-         ${[1,2,3,4,5,6].map(k => `<button type="button" onclick="toggleAssignGroup(${k})" class="btn-secondary px-2.5 py-1 rounded-lg font-bold">Kelompok ${k}</button>`).join('')}
-         <button type="button" onclick="document.querySelectorAll('.assign-pt-cb').forEach(c=>c.checked=false)" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 font-bold">Kosongkan</button>
+      `<p class="text-[11px] text-mut">Peserta yang sudah dipilih penilai lain otomatis <strong>terkunci</strong> agar tidak terjadi tumpang tindih penilaian.</p>
+       <input type="text" id="assign-akad-search" oninput="filterAssignAkadList()" placeholder="Cari nama peserta..." class="inp w-full rounded-xl px-3 py-2 text-xs" />
+       <div class="flex flex-wrap gap-1.5 pb-1">
+         ${groups.map(k => `<button type="button" onclick="toggleAssignGroup(${k})" class="btn-secondary px-2.5 py-1 rounded-lg font-bold">K${k}</button>`).join('')}
+         <button type="button" onclick="document.querySelectorAll('.assign-pt-cb:not(:disabled)').forEach(c=>c.checked=false)" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 font-bold">Kosongkan</button>
        </div>
-       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-80 overflow-y-auto">
-         ${Object.keys(byKel).sort().map(k => `
+       <div id="assign-akad-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-72 overflow-y-auto">
+         ${groups.map(k => `
            <div class="subcard rounded-xl p-2.5 space-y-1">
              <div class="font-bold text-emerald-700 dark:text-emerald-400">Kelompok ${k}</div>
-             ${byKel[k].map(p => `<label class="flex items-center gap-2 cursor-pointer py-0.5"><input type="checkbox" class="assign-pt-cb accent-emerald-700" data-kel="${k}" value="${esc(p.nama)}" ${selected.has(p.nama)?'checked':''} /><span>${esc(p.nama)}</span></label>`).join('')}
+             ${byKel[k].map(p => {
+               const pk = p.nama.toLowerCase().replace(/[^a-z0-9]/g, '');
+               const owner = takenByOther[pk];
+               const isMine = selected.has(p.nama);
+               const isLocked = Boolean(owner && !isMine);
+               return `<label data-assign-row="${esc(p.nama.toLowerCase())}" class="flex items-start gap-2 py-0.5 ${isLocked ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}">
+                 <input type="checkbox" class="assign-pt-cb accent-emerald-700 mt-0.5 shrink-0" data-kel="${k}" value="${esc(p.nama)}" ${isMine ? 'checked' : ''} ${isLocked ? 'disabled' : ''} />
+                 <span class="min-w-0 leading-tight">${esc(p.nama)}${isLocked ? `<span class="block text-[10px] font-bold text-amber-700 dark:text-amber-400">✓ Sudah dipilih: ${esc(owner)}</span>` : ''}</span>
+               </label>`;
+             }).join('')}
            </div>`).join('')}
        </div>`,
       `<button type="button" onclick="saveAssignPeserta('${esc(acc.id)}')" class="btn-primary px-4 py-2 rounded-xl text-xs font-bold">Simpan Penugasan</button>`
     );
   }
+  function filterAssignAkadList() {
+    const q = ($('assign-akad-search')?.value || '').trim().toLowerCase();
+    document.querySelectorAll('#assign-akad-grid [data-assign-row]').forEach(el => {
+      el.classList.toggle('hidden', q && !el.getAttribute('data-assign-row').includes(q));
+    });
+  }
   function toggleAssignGroup(k) {
-    const cbs = Array.from(document.querySelectorAll(`.assign-pt-cb[data-kel="${k}"]`));
+    const cbs = Array.from(document.querySelectorAll(`.assign-pt-cb[data-kel="${k}"]:not(:disabled)`));
+    if (!cbs.length) { showToast(`Semua peserta Kelompok ${k} sudah dipilih penilai lain.`, 'warn'); return; }
     const allChecked = cbs.every(c => c.checked);
     cbs.forEach(c => { c.checked = !allChecked; });
   }
@@ -4884,32 +5080,627 @@
       </div>`;
   }
 
-  /* ---------- ADMIN: EDIT PESERTA & NILAI LANGSUNG ---------- */
+  /* ---------- ADMIN: PESERTA, EXCEL IMPORT, PENDAFTARAN, BAGI KELOMPOK & ROMBAK SPREADSHEET ---------- */
+  let adminPsSelected = new Set();
+  let pendingParticipantQueue = [];
+  let adminDafCandidates = [];
+  let adminDafSelected = new Set();
+  let adminGrpDraft = [];
+
   function switchPesertaSubTab(sub) {
-    ['nama', 'cbt', 'akad'].forEach(s => {
-      $('adm-ps-panel-' + s).classList.toggle('hidden', s !== sub);
-      $('adm-ps-btn-' + s).className = s === sub ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-700 text-white' : 'px-3 py-1.5 rounded-lg text-xs font-semibold';
+    ['nama', 'tambah', 'pendaftaran', 'kelompok', 'cbt', 'akad'].forEach(s => {
+      if ($('adm-ps-panel-' + s)) $('adm-ps-panel-' + s).classList.toggle('hidden', s !== sub);
+      if ($('adm-ps-btn-' + s)) {
+        $('adm-ps-btn-' + s).className = s === sub ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-700 text-white' : 'px-3 py-1.5 rounded-lg text-xs font-semibold';
+      }
     });
+    if (sub === 'pendaftaran' && adminDafCandidates.length === 0) loadAdminPendaftaranTab(true);
+    if (sub === 'kelompok') renderAdminGroupDistributor();
+  }
+
+  function getFilteredAdminParticipants() {
+    if (!adminState) return [];
+    const q = ($('adm-ps-search')?.value || '').toLowerCase();
+    const kf = $('adm-ps-kel-filter')?.value || '';
+    return (adminState.participants || []).filter(p => {
+      if (kf && String(p.kelompok) !== kf) return false;
+      return `${p.nama} k${p.kelompok} ${p.tutor || ''}`.toLowerCase().includes(q);
+    });
+  }
+
+  function updateAdminPsBulkUi() {
+    const visible = getFilteredAdminParticipants();
+    const visSel = visible.filter(p => adminPsSelected.has(p.nama)).length;
+    const totalSel = adminPsSelected.size;
+    if ($('adm-ps-select-all-lbl')) $('adm-ps-select-all-lbl').textContent = `Pilih Semua (${visible.length})`;
+    if ($('adm-ps-select-all')) {
+      $('adm-ps-select-all').checked = visible.length > 0 && visSel === visible.length;
+      $('adm-ps-select-all').indeterminate = visSel > 0 && visSel < visible.length;
+    }
+    if ($('adm-ps-sel-badge')) $('adm-ps-sel-badge').textContent = `${totalSel} dipilih`;
+    if ($('btn-adm-ps-del-sel')) $('btn-adm-ps-del-sel').disabled = totalSel === 0;
+  }
+
+  function toggleAdminPsSelect(nama, checked) {
+    if (checked) adminPsSelected.add(nama);
+    else adminPsSelected.delete(nama);
+    updateAdminPsBulkUi();
+  }
+
+  function toggleAdminPsSelectAll(checked) {
+    getFilteredAdminParticipants().forEach(p => {
+      if (checked) adminPsSelected.add(p.nama);
+      else adminPsSelected.delete(p.nama);
+    });
+    renderAdminParticipantsEditor();
   }
 
   function renderAdminParticipantsEditor() {
     if (!adminState) return;
-    const q = ($('adm-ps-search').value || '').toLowerCase();
-    const list = (adminState.participants || []).filter(p => `${p.nama} k${p.kelompok}`.toLowerCase().includes(q));
-    $('adm-ps-list').innerHTML = list.map(p => `
-      <div class="subcard rounded-xl p-3 flex items-center justify-between gap-2 text-xs">
-        <div class="flex items-center gap-2.5 min-w-0">
+    if ($('adm-ps-total-badge')) $('adm-ps-total-badge').textContent = (adminState.participants || []).length;
+    if ($('adm-ps-daftar-badge') && adminState.pendaftaranCount !== undefined) $('adm-ps-daftar-badge').textContent = adminState.pendaftaranCount;
+
+    const kSel = $('adm-ps-kel-filter');
+    if (kSel) {
+      const prevK = kSel.value;
+      const grps = adminState.activeGroups || getDynamicGroupList();
+      kSel.innerHTML = '<option value="">Semua Kelompok</option>' + grps.map(g => `<option value="${g}">Kelompok ${g}</option>`).join('');
+      if (prevK && grps.some(g => String(g) === prevK)) kSel.value = prevK;
+    }
+
+    const validSet = new Set((adminState.participants || []).map(p => p.nama));
+    adminPsSelected.forEach(nm => { if (!validSet.has(nm)) adminPsSelected.delete(nm); });
+
+    const list = getFilteredAdminParticipants();
+    updateAdminPsBulkUi();
+
+    $('adm-ps-list').innerHTML = list.map(p => {
+      const isSel = adminPsSelected.has(p.nama);
+      const nmEnc = esc(p.nama).replace(/'/g, '&#39;');
+      return `
+      <div class="subcard rounded-xl p-3 flex items-center justify-between gap-2 text-xs ${isSel ? 'ring-2 ring-rose-500' : ''}">
+        <div class="flex items-center gap-2 min-w-0">
+          <input type="checkbox" ${isSel ? 'checked' : ''} onchange="toggleAdminPsSelect('${nmEnc}', this.checked)" class="w-4 h-4 accent-rose-600 rounded shrink-0 cursor-pointer" />
           ${p.photoUrl ? `<img src="${esc(p.photoUrl)}" onerror="driveImgFallback(this)" onclick="openPhotoLightbox(this)" data-title="${esc(p.nama)}" data-sub="Kelompok ${p.kelompok}" class="w-9 h-10 rounded-lg object-cover shrink-0 cursor-pointer hover:ring-2 hover:ring-emerald-500 transition" />` : `<div class="w-9 h-10 rounded-lg bg-emerald-700 text-white flex items-center justify-center font-bold shrink-0">${p.no}</div>`}
           <div class="min-w-0">
             <div class="font-extrabold truncate">${esc(p.nama)}</div>
             <div class="text-[11px] text-mut">Kelompok ${p.kelompok}${p.tutor ? ' • ' + esc(p.tutor) : ''}</div>
           </div>
         </div>
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button type="button" onclick="openRenameParticipantModal('${esc(p.nama)}')" class="btn-secondary px-2.5 py-1.5 rounded-lg font-bold">Edit Nama</button>
-          <button type="button" onclick="deleteParticipantFromAll('${esc(p.nama)}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 font-bold">Hapus</button>
+        <div class="flex items-center gap-1 shrink-0">
+          <button type="button" onclick="openRenameParticipantModal('${nmEnc}')" class="btn-secondary px-2 py-1.5 rounded-lg font-bold">Edit</button>
+          <button type="button" onclick="deleteParticipantFromAll('${nmEnc}')" class="px-2 py-1.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 font-bold">Hapus</button>
         </div>
-      </div>`).join('') || '<p class="text-xs text-mut">Tidak ada data.</p>';
+      </div>`;
+    }).join('') || '<p class="text-xs text-mut col-span-2 text-center py-4">Tidak ada peserta.</p>';
+  }
+
+  async function deleteSelectedParticipants() {
+    const names = Array.from(adminPsSelected);
+    if (!names.length) return;
+    if (!confirm(`Hapus permanen ${names.length} peserta yang dipilih dari seluruh sheet (FINAL, Kelompok Indeks/Skrining, Akad Amanah, CBT, & Presensi)?`)) return;
+    const btn = $('btn-adm-ps-del-sel');
+    if (btn) { btn.disabled = true; btn.textContent = 'Menghapus...'; }
+    try {
+      const res = await authCall({ action: 'adminBulkDeleteParticipants', names });
+      showToast(res.message, res.status === 'ok' ? 'success' : 'error');
+      if (res.status === 'ok') {
+        adminPsSelected.clear();
+        await loadAdminAll();
+        loadPublicOverview(true);
+      }
+    } catch (err) { showToast(err.message, 'error'); }
+    finally { if (btn) { btn.textContent = 'Hapus Terpilih'; updateAdminPsBulkUi(); } }
+  }
+
+  async function deleteAllParticipantsConfirm() {
+    const total = (adminState?.participants || []).length;
+    const konfirm = prompt(`PERINGATAN: Anda akan MENGHAPUS SELURUH (${total}) PESERTA dan mereset tabel penilaian di Google Sheets!\n\nKetik "HAPUS SEMUA" untuk melanjutkan:`);
+    if (konfirm !== 'HAPUS SEMUA') { showToast('Dibatalkan.', 'info'); return; }
+    try {
+      const res = await authCall({ action: 'adminDeleteAllParticipants' });
+      showToast(res.message, res.status === 'ok' ? 'success' : 'error');
+      if (res.status === 'ok') {
+        adminPsSelected.clear();
+        await loadAdminAll();
+        loadPublicOverview(true);
+      }
+    } catch (err) { showToast(err.message, 'error'); }
+  }
+
+  async function downloadParticipantExcelTemplate() {
+    showToast('Menyiapkan template Excel peserta...');
+    try {
+      await ensureXlsxLoaded();
+      const rows = [
+        { 'No': 1, 'Nama Lengkap': 'Contoh: Ahmad Fauzi, S.Pd.', 'Kelompok': 1, 'Link Foto (Opsional)': '' },
+        { 'No': 2, 'Nama Lengkap': 'Contoh: Siti Aisyah, M.Pd.', 'Kelompok': 2, 'Link Foto (Opsional)': '' },
+        { 'No': 3, 'Nama Lengkap': 'Contoh: Budi Santoso (Kosongkan Kelompok = Bagi Otomatis)', 'Kelompok': '', 'Link Foto (Opsional)': '' }
+      ];
+      const guide = [
+        { 'Kolom': 'No', 'Keterangan': 'Nomor urut bebas (opsional)' },
+        { 'Kolom': 'Nama Lengkap', 'Keterangan': 'WAJIB diisi. Tulis nama lengkap peserta beserta gelar (200+ peserta bisa langsung ditempel ke bawah).' },
+        { 'Kolom': 'Kelompok', 'Keterangan': 'Isi angka kelompok (misal 1 sampai 20). Jika dikosongkan, sistem akan membagi otomatis.' },
+        { 'Kolom': 'Link Foto (Opsional)', 'Keterangan': 'URL foto Google Drive / HTTPS jika ada.' }
+      ];
+      const wb = XLSX.utils.book_new();
+      const ws1 = XLSX.utils.json_to_sheet(rows);
+      ws1['!cols'] = [{ wch: 6 }, { wch: 42 }, { wch: 12 }, { wch: 45 }];
+      XLSX.utils.book_append_sheet(wb, ws1, 'Daftar_Peserta');
+      const ws2 = XLSX.utils.json_to_sheet(guide);
+      ws2['!cols'] = [{ wch: 24 }, { wch: 70 }];
+      XLSX.utils.book_append_sheet(wb, ws2, 'Petunjuk');
+      XLSX.writeFile(wb, 'Template_Peserta_BaitulArqam_2026.xlsx');
+      showToast('Template Excel peserta berhasil diunduh!', 'success');
+    } catch (err) { showToast('Gagal unduh template: ' + err.message, 'error'); }
+  }
+
+  function renderParticipantQueuePreview() {
+    const cntEl = $('adm-ps-bulk-count');
+    const prevEl = $('adm-ps-bulk-preview');
+    const btnEl = $('btn-adm-bulk-add-pt');
+    if (cntEl) cntEl.textContent = pendingParticipantQueue.length ? `Siap ditambahkan: ${pendingParticipantQueue.length} peserta` : 'Belum ada antrian peserta baru';
+    if (btnEl) btnEl.disabled = pendingParticipantQueue.length === 0;
+    if (prevEl) {
+      if (!pendingParticipantQueue.length) { prevEl.classList.add('hidden'); prevEl.innerHTML = ''; return; }
+      prevEl.classList.remove('hidden');
+      prevEl.innerHTML = `
+        <div class="font-bold text-emerald-700 dark:text-emerald-400">Pratinjau (${pendingParticipantQueue.length} peserta, tampil 15 pertama):</div>
+        <div class="max-h-36 overflow-y-auto space-y-1">${pendingParticipantQueue.slice(0, 15).map((p, i) => `<div>${i + 1}. <b>${esc(p.nama)}</b>${p.kelompok ? ` — Kelompok ${p.kelompok}` : ' — (Bagi Otomatis)'}</div>`).join('')}</div>`;
+    }
+  }
+
+  async function onParticipantExcelPick(e) {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    try {
+      await ensureXlsxLoaded();
+      const buf = await file.arrayBuffer();
+      const wb = XLSX.read(buf, { type: 'array' });
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+      const parsed = [];
+      rows.forEach((r, idx) => {
+        if (!Array.isArray(r) || r.length === 0) return;
+        const c0 = String(r[0] || '').trim();
+        const c1 = String(r[1] || '').trim();
+        let nama = '', kel = 0, photoUrl = '';
+        if (idx === 0 && /nama/i.test(c0 + ' ' + c1)) return;
+        if (/^contoh:/i.test(c0) || /^contoh:/i.test(c1)) return;
+        if ((!c0 || /^\d+$/.test(c0)) && c1) {
+          nama = c1;
+          kel = parseInt(r[2] || '0', 10) || 0;
+          photoUrl = String(r[3] || '').trim();
+        } else if (c0 && !/^\d+$/.test(c0)) {
+          nama = c0;
+          kel = parseInt(r[1] || '0', 10) || 0;
+          photoUrl = String(r[2] || '').trim();
+        }
+        if (nama) parsed.push({ nama, kelompok: kel, photoUrl });
+      });
+      pendingParticipantQueue = parsed;
+      if ($('adm-ps-xlsx-status')) $('adm-ps-xlsx-status').textContent = `File "${file.name}" terbaca: ${parsed.length} peserta.`;
+      renderParticipantQueuePreview();
+      showToast(`${parsed.length} peserta siap ditambahkan dari Excel.`, parsed.length ? 'success' : 'warn');
+    } catch (err) { showToast('Gagal membaca Excel: ' + err.message, 'error'); }
+    finally { e.target.value = ''; }
+  }
+
+  function previewBulkTextParticipants() {
+    const raw = $('adm-ps-bulk-text')?.value || '';
+    const out = [];
+    raw.split(/\r?\n/).forEach(line => {
+      const s = line.trim();
+      if (!s) return;
+      const parts = s.split(/[|;\t]/);
+      const nama = String(parts[0] || '').trim();
+      const kel = parseInt(parts[1] || '0', 10) || 0;
+      if (nama) out.push({ nama, kelompok: kel });
+    });
+    pendingParticipantQueue = out;
+    renderParticipantQueuePreview();
+  }
+
+  function clearBulkParticipantQueue() {
+    pendingParticipantQueue = [];
+    if ($('adm-ps-bulk-text')) $('adm-ps-bulk-text').value = '';
+    if ($('adm-ps-xlsx-status')) $('adm-ps-xlsx-status').textContent = 'Format kolom: No | Nama Lengkap | Kelompok (opsional) | Link Foto (opsional)';
+    renderParticipantQueuePreview();
+  }
+
+  async function submitBulkAddParticipants() {
+    if (!pendingParticipantQueue.length) return;
+    const btn = $('btn-adm-bulk-add-pt');
+    if (btn) { btn.disabled = true; btn.textContent = 'Menambahkan & Menyinkronkan Sheets...'; }
+    try {
+      const res = await authCall({ action: 'adminBulkAddParticipants', participants: pendingParticipantQueue });
+      showToast(res.message, res.status === 'ok' ? 'success' : 'error');
+      if (res.status === 'ok') {
+        clearBulkParticipantQueue();
+        await loadAdminAll();
+        loadPublicOverview(true);
+        switchPesertaSubTab('nama');
+      }
+    } catch (err) { showToast(err.message, 'error'); }
+    finally { if (btn) { btn.disabled = false; btn.textContent = 'Tambahkan Peserta ke Sistem'; } }
+  }
+
+  /* ---------- TARIK CALON PENDAFTARAN & ATUR PERTANYAAN PENDAFTARAN ---------- */
+  async function loadAdminPendaftaranTab(silent = false) {
+    try {
+      const res = await authCall({ action: 'adminGetPendaftaranData' });
+      if (res.status !== 'ok') { if (!silent) showToast(res.message || 'Gagal memuat data pendaftaran.', 'error'); return; }
+      adminState.pendaftaranQuestions = res.questions || [];
+      adminDafCandidates = res.candidates || [];
+      if ($('adm-ps-daftar-badge')) $('adm-ps-daftar-badge').textContent = adminDafCandidates.length;
+      renderAdminPendaftaranCandidates();
+      renderAdminPendaftaranQuestionsEditor();
+      if (!silent) showToast(`${adminDafCandidates.length} data pendaftaran dimuat.`, 'success');
+    } catch (err) { if (!silent) showToast(err.message, 'error'); }
+  }
+
+  function getFilteredPendaftaranCandidates() {
+    const q = ($('adm-daf-search')?.value || '').trim().toLowerCase();
+    const f = $('adm-daf-filter')?.value || 'NEW';
+    return adminDafCandidates.filter(c => {
+      if (f === 'NEW' && c.alreadyInPeserta) return false;
+      if (f === 'ATTEND' && /^tidak/i.test(c.kepastian || '')) return false;
+      return `${c.nama} ${c.noHp} ${c.ringkasan}`.toLowerCase().includes(q);
+    });
+  }
+
+  function toggleAllPendaftaranCandidates(forceCheck) {
+    const vis = getFilteredPendaftaranCandidates();
+    const allSel = vis.length > 0 && vis.every(c => adminDafSelected.has(c.nama));
+    const next = forceCheck && !allSel;
+    vis.forEach(c => {
+      if (next) adminDafSelected.add(c.nama);
+      else adminDafSelected.delete(c.nama);
+    });
+    renderAdminPendaftaranCandidates();
+  }
+
+  function renderAdminPendaftaranCandidates() {
+    const box = $('adm-daf-candidates-list');
+    if (!box) return;
+    const list = getFilteredPendaftaranCandidates();
+    box.innerHTML = list.length ? list.map(c => {
+      const isSel = adminDafSelected.has(c.nama);
+      const nmEnc = esc(c.nama).replace(/'/g, '&#39;');
+      const isNo = /^tidak/i.test(c.kepastian || '');
+      return `
+      <div class="subcard rounded-xl p-2.5 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <input type="checkbox" ${isSel ? 'checked' : ''} onchange="if(this.checked) adminDafSelected.add('${nmEnc}'); else adminDafSelected.delete('${nmEnc}');" class="w-4 h-4 accent-emerald-700 shrink-0" />
+          ${c.photoUrl ? `<img src="${esc(c.photoUrl)}" onerror="driveImgFallback(this)" class="w-8 h-9 rounded-lg object-cover shrink-0" />` : ''}
+          <div class="min-w-0">
+            <div class="font-extrabold truncate">${esc(c.nama)} ${c.alreadyInPeserta ? '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px]">✓ Sudah Peserta</span>' : '<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px]">Calon Baru</span>'}</div>
+            <div class="text-[11px] text-mut truncate">${esc(c.noHp || '-')} • <span class="${isNo ? 'text-rose-600 font-bold' : ''}">${esc(c.kepastian || '-')}</span> • ${esc(c.source)}</div>
+          </div>
+        </div>
+        ${c.source === 'UTAMA' ? `<button type="button" onclick="deleteAdminPendaftaranRecord('${esc(c.id)}')" class="px-2 py-1 rounded bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold shrink-0">Hapus</button>` : ''}
+      </div>`;
+    }).join('') : '<p class="text-xs text-mut text-center py-4">Tidak ada data calon pendaftaran yang cocok. Klik "Muat Data Pendaftaran" untuk menyegarkan.</p>';
+  }
+
+  async function importSelectedPendaftaranCandidates() {
+    const names = Array.from(adminDafSelected);
+    if (!names.length) { showToast('Centang calon peserta yang ingin dimasukkan terlebih dahulu.', 'warn'); return; }
+    const btn = $('btn-import-daf');
+    if (btn) { btn.disabled = true; btn.textContent = 'Mengimpor...'; }
+    try {
+      const res = await authCall({ action: 'adminImportFromPendaftaran', names, onlyAttending: false });
+      showToast(res.message, res.status === 'ok' ? 'success' : 'error');
+      if (res.status === 'ok') {
+        adminDafSelected.clear();
+        await loadAdminAll();
+        await loadAdminPendaftaranTab(true);
+        loadPublicOverview(true);
+      }
+    } catch (err) { showToast(err.message, 'error'); }
+    finally { if (btn) { btn.disabled = false; btn.textContent = 'Ambil ke Peserta'; } }
+  }
+
+  async function deleteAdminPendaftaranRecord(id) {
+    if (!confirm('Hapus data pendaftar ini?')) return;
+    try {
+      const res = await authCall({ action: 'adminDeletePendaftaranRecord', id });
+      showToast(res.message, res.status === 'ok' ? 'success' : 'error');
+      if (res.status === 'ok') await loadAdminPendaftaranTab(true);
+    } catch (err) { showToast(err.message, 'error'); }
+  }
+
+  function renderAdminPendaftaranQuestionsEditor() {
+    const box = $('adm-daf-questions-list');
+    if (!box || !adminState) return;
+    const qs = adminState.pendaftaranQuestions || [];
+    box.innerHTML = qs.length ? qs.map((q, idx) => `
+      <div class="subcard rounded-xl p-3 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 font-extrabold text-[10px]">${esc(q.step)} • #${q.urutan || (idx + 1)}</span>
+            <span class="text-[10px] text-mut font-bold">${esc(q.id)}</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="inline-flex items-center gap-1"><input type="checkbox" ${q.required !== false ? 'checked' : ''} onchange="adminState.pendaftaranQuestions[${idx}].required=this.checked" class="accent-emerald-700" /> Wajib</label>
+            <label class="inline-flex items-center gap-1"><input type="checkbox" ${q.allowOther ? 'checked' : ''} onchange="adminState.pendaftaranQuestions[${idx}].allowOther=this.checked" class="accent-emerald-700" /> +Lainnya</label>
+            <label class="inline-flex items-center gap-1"><input type="checkbox" ${q.aktif !== false ? 'checked' : ''} onchange="adminState.pendaftaranQuestions[${idx}].aktif=this.checked" class="accent-emerald-700" /> Aktif</label>
+            <button type="button" onclick="moveAdminDafQ(${idx},-1)" class="btn-secondary px-2 py-0.5 rounded font-bold">↑</button>
+            <button type="button" onclick="moveAdminDafQ(${idx},1)" class="btn-secondary px-2 py-0.5 rounded font-bold">↓</button>
+            <button type="button" onclick="adminState.pendaftaranQuestions.splice(${idx},1);renderAdminPendaftaranQuestionsEditor()" class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 font-bold">Hapus</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-6 gap-2">
+          <div>
+            <label class="block text-[10px] font-bold text-mut mb-0.5">Tahap</label>
+            <select onchange="adminState.pendaftaranQuestions[${idx}].step=this.value" class="inp w-full rounded-xl px-2 py-1.5 font-bold">
+              ${['GATE', 'STEP1', 'STEP2', 'STEP3'].map(st => `<option value="${st}" ${q.step === st ? 'selected' : ''}>${st}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-mut mb-0.5">Tipe Input</label>
+            <select onchange="adminState.pendaftaranQuestions[${idx}].type=this.value" class="inp w-full rounded-xl px-2 py-1.5 font-bold">
+              ${['text', 'textarea', 'select', 'checkbox', 'date', 'tel', 'photo'].map(tp => `<option value="${tp}" ${q.type === tp ? 'selected' : ''}>${tp}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-mut mb-0.5">Urutan</label>
+            <input type="number" value="${q.urutan || (idx + 1)}" oninput="adminState.pendaftaranQuestions[${idx}].urutan=Number(this.value||0)" class="inp w-full rounded-xl px-2 py-1.5 font-bold" />
+          </div>
+          <div class="sm:col-span-3">
+            <label class="block text-[10px] font-bold text-mut mb-0.5">Pertanyaan / Label</label>
+            <input type="text" value="${esc(q.label)}" oninput="adminState.pendaftaranQuestions[${idx}].label=this.value" class="inp w-full rounded-xl px-2.5 py-1.5 font-semibold" />
+          </div>
+          <div class="sm:col-span-4">
+            <label class="block text-[10px] font-bold text-mut mb-0.5">Pilihan Opsi (pisahkan koma, untuk tipe select / checkbox)</label>
+            <input type="text" value="${esc((q.options || []).join(', '))}" oninput="adminState.pendaftaranQuestions[${idx}].options=this.value.split(',').map(x=>x.trim()).filter(Boolean)" placeholder="Opsi A, Opsi B, Opsi C..." class="inp w-full rounded-xl px-2.5 py-1.5" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-[10px] font-bold text-mut mb-0.5">Placeholder / Keterangan</label>
+            <input type="text" value="${esc(q.placeholder || '')}" oninput="adminState.pendaftaranQuestions[${idx}].placeholder=this.value" class="inp w-full rounded-xl px-2.5 py-1.5" />
+          </div>
+        </div>
+      </div>`).join('') : '<p class="text-xs text-mut text-center py-4">Belum ada pertanyaan pendaftaran.</p>';
+  }
+
+  function addAdminPendaftaranQuestion() {
+    if (!adminState) return;
+    if (!Array.isArray(adminState.pendaftaranQuestions)) adminState.pendaftaranQuestions = [];
+    adminState.pendaftaranQuestions.push({
+      id: 'PF_' + Date.now().toString(36).slice(-4),
+      step: 'STEP1',
+      urutan: adminState.pendaftaranQuestions.length + 1,
+      label: '',
+      type: 'text',
+      required: true,
+      options: [],
+      allowOther: false,
+      placeholder: '',
+      aktif: true,
+      coreRole: ''
+    });
+    renderAdminPendaftaranQuestionsEditor();
+    const box = $('adm-daf-questions-list');
+    if (box) box.scrollTop = box.scrollHeight;
+  }
+
+  function moveAdminDafQ(idx, dir) {
+    const arr = adminState?.pendaftaranQuestions;
+    if (!arr) return;
+    const t = idx + dir;
+    if (t < 0 || t >= arr.length) return;
+    const tmp = arr[idx]; arr[idx] = arr[t]; arr[t] = tmp;
+    const u = arr[idx].urutan; arr[idx].urutan = arr[t].urutan; arr[t].urutan = u;
+    renderAdminPendaftaranQuestionsEditor();
+  }
+
+  async function saveAdminPendaftaranQuestions() {
+    const clean = (adminState.pendaftaranQuestions || []).filter(q => String(q.label || '').trim());
+    const btn = $('btn-save-daf-q');
+    if (btn) { btn.disabled = true; btn.textContent = 'Menyimpan...'; }
+    try {
+      const res = await authCall({ action: 'adminSavePendaftaranQuestions', questions: clean });
+      showToast(res.message, res.status === 'ok' ? 'success' : 'error');
+      if (res.status === 'ok') {
+        adminState.pendaftaranQuestions = res.questions;
+        renderAdminPendaftaranQuestionsEditor();
+      }
+    } catch (err) { showToast(err.message, 'error'); }
+    finally { if (btn) { btn.disabled = false; btn.textContent = 'Simpan Pertanyaan Daftar'; } }
+  }
+
+  async function resetAdminPendaftaranDefault() {
+    if (!confirm('Kembalikan seluruh pertanyaan formulir pendaftaran ke standar awal? Data pendaftar tetap aman.')) return;
+    try {
+      const res = await authCall({ action: 'adminResetPendaftaranDefault' });
+      showToast(res.message, res.status === 'ok' ? 'success' : 'error');
+      if (res.status === 'ok') {
+        adminState.pendaftaranQuestions = res.questions;
+        renderAdminPendaftaranQuestionsEditor();
+      }
+    } catch (err) { showToast(err.message, 'error'); }
+  }
+
+  /* ---------- DISTRIBUSI KELOMPOK PESERTA (6 - 20+ INSTRUKTUR) ---------- */
+  function initAdminGroupDistributorDraft() {
+    if (!adminState) return;
+    adminGrpDraft = (adminState.participants || []).map(p => ({
+      no: p.no,
+      nama: p.nama,
+      kelompok: Math.max(1, Number(p.kelompok || 1)),
+      tutor: p.tutor || '',
+      photoUrl: p.photoUrl || ''
+    }));
+    const insAccounts = (adminState.accounts || []).filter(a => a.role === 'INSTRUKTUR' && a.status === 'Aktif');
+    const maxK = Math.max(
+      insAccounts.length || 6,
+      ...(adminState.activeGroups || [6]),
+      ...adminGrpDraft.map(x => x.kelompok)
+    );
+    if ($('grp-target-count')) $('grp-target-count').value = Math.min(30, Math.max(1, maxK));
+    renderAdminGroupDistributor();
+  }
+
+  function getTutorByGroupClientMap() {
+    const map = {};
+    (adminState?.accounts || []).forEach(a => {
+      if (a.role === 'INSTRUKTUR' && a.status === 'Aktif' && a.kelompok) {
+        String(a.kelompok).split(/[,\s;]+/).forEach(tok => {
+          const g = parseInt(tok, 10);
+          if (g >= 1) map[g] = map[g] ? (map[g] + ' / ' + a.nama) : a.nama;
+        });
+      }
+    });
+    return map;
+  }
+
+  function autoDistributeParticipantsEvenly(shuffle) {
+    if (!adminGrpDraft.length) { showToast('Belum ada peserta untuk didistribusikan.', 'warn'); return; }
+    const nGrp = Math.max(1, Math.min(30, parseInt($('grp-target-count')?.value || '6', 10) || 6));
+    const tMap = getTutorByGroupClientMap();
+    const list = adminGrpDraft.slice();
+    if (shuffle) {
+      for (let i = list.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = list[i]; list[i] = list[j]; list[j] = tmp;
+      }
+    }
+    list.forEach((it, idx) => {
+      const k = (idx % nGrp) + 1;
+      it.kelompok = k;
+      it.tutor = tMap[k] || '';
+    });
+    adminGrpDraft = list;
+    renderAdminGroupDistributor();
+    showToast(`${adminGrpDraft.length} peserta didistribusikan merata ke ${nGrp} kelompok (klik "Simpan & Terapkan Kelompok" untuk menyinkronkan Spreadsheets).`, 'info');
+  }
+
+  function setSingleParticipantGroupDraft(nama, newKel) {
+    const tMap = getTutorByGroupClientMap();
+    const k = Math.max(1, Math.min(30, parseInt(newKel || '1', 10) || 1));
+    const item = adminGrpDraft.find(x => x.nama === nama);
+    if (item) {
+      item.kelompok = k;
+      if (tMap[k]) item.tutor = tMap[k];
+    }
+    renderAdminGroupDistributor();
+  }
+
+  function renderAdminGroupDistributor() {
+    if (!adminState) return;
+    const tMap = getTutorByGroupClientMap();
+    const insCount = (adminState.accounts || []).filter(a => a.role === 'INSTRUKTUR' && a.status === 'Aktif').length;
+    if ($('grp-ins-count-note')) {
+      $('grp-ins-count-note').textContent = `${adminGrpDraft.length} Peserta • ${insCount} Instruktur Aktif`;
+    }
+
+    const nTarget = Math.max(1, Math.min(30, parseInt($('grp-target-count')?.value || '6', 10) || 6));
+    const maxGrp = Math.max(nTarget, ...adminGrpDraft.map(x => x.kelompok), ...(adminState.activeGroups || [1]));
+    const grpNums = [];
+    for (let g = 1; g <= maxGrp; g++) grpNums.push(g);
+
+    const counts = {};
+    grpNums.forEach(g => counts[g] = 0);
+    adminGrpDraft.forEach(x => { counts[x.kelompok] = (counts[x.kelompok] || 0) + 1; });
+
+    if ($('adm-grp-summary-cards')) {
+      $('adm-grp-summary-cards').innerHTML = grpNums.map(g => `
+        <div class="subcard rounded-xl px-2.5 py-2">
+          <div class="flex items-center justify-between font-extrabold">
+            <span class="text-emerald-700 dark:text-emerald-400">Kelompok ${g}</span>
+            <span>${counts[g] || 0} Org</span>
+          </div>
+          <div class="text-[10px] text-mut truncate">${esc(tMap[g] || 'Belum ada instruktur')}</div>
+        </div>`).join('');
+    }
+
+    const fSel = $('adm-grp-filter');
+    if (fSel) {
+      const prevF = fSel.value;
+      fSel.innerHTML = '<option value="">Tampilkan Semua Kelompok</option>' + grpNums.map(g => `<option value="${g}">Kelompok ${g} (${counts[g] || 0} org)</option>`).join('');
+      if (prevF && grpNums.some(g => String(g) === prevF)) fSel.value = prevF;
+    }
+
+    const q = ($('adm-grp-search')?.value || '').trim().toLowerCase();
+    const kf = $('adm-grp-filter')?.value || '';
+    const vis = adminGrpDraft.filter(p => {
+      if (kf && String(p.kelompok) !== kf) return false;
+      return `${p.nama} k${p.kelompok} ${p.tutor}`.toLowerCase().includes(q);
+    });
+
+    if ($('adm-grp-assign-list')) {
+      $('adm-grp-assign-list').innerHTML = vis.length ? vis.map(p => {
+        const nmEnc = esc(p.nama).replace(/'/g, '&#39;');
+        return `
+        <div class="subcard rounded-xl p-2.5 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="font-extrabold truncate">${esc(p.nama)}</div>
+            <div class="text-[10px] text-mut truncate">${esc(tMap[p.kelompok] || p.tutor || 'Tanpa instruktur')}</div>
+          </div>
+          <select onchange="setSingleParticipantGroupDraft('${nmEnc}', this.value)" class="inp rounded-lg px-2 py-1 font-extrabold shrink-0">
+            ${grpNums.map(g => `<option value="${g}" ${p.kelompok === g ? 'selected' : ''}>Kelompok ${g}</option>`).join('')}
+          </select>
+        </div>`;
+      }).join('') : '<p class="text-xs text-mut col-span-2 text-center py-4">Tidak ada peserta cocok.</p>';
+    }
+  }
+
+  async function saveParticipantGroupAssignments() {
+    if (!adminGrpDraft.length) { showToast('Belum ada data peserta.', 'warn'); return; }
+    const nTarget = Math.max(1, Math.min(30, parseInt($('grp-target-count')?.value || '6', 10) || 6));
+    const btn = $('btn-save-groups');
+    if (btn) { btn.disabled = true; btn.textContent = 'Menyinkronkan Kelompok & Sheets...'; }
+    try {
+      const res = await authCall({
+        action: 'adminSaveParticipantGroups',
+        minGroups: nTarget,
+        items: adminGrpDraft.map(x => ({ nama: x.nama, kelompok: x.kelompok, tutor: x.tutor }))
+      });
+      showToast(res.message, res.status === 'ok' ? 'success' : 'error');
+      if (res.status === 'ok') {
+        await loadAdminAll();
+        loadPublicOverview(true);
+      }
+    } catch (err) { showToast(err.message, 'error'); }
+    finally { if (btn) { btn.disabled = false; btn.textContent = 'Simpan & Terapkan Kelompok'; } }
+  }
+
+  function openRebuildSpreadsheetModal() {
+    const insCount = (adminState?.accounts || []).filter(a => a.role === 'INSTRUKTUR' && a.status === 'Aktif').length;
+    const defG = Math.max(6, insCount, ...(adminState?.activeGroups || [6]));
+    openModal(
+      'Rombak Total / Bangun Ulang Spreadsheets',
+      `<div class="space-y-3 text-xs">
+        <p class="text-mut">Fitur ini membangun ulang struktur sheet utama (<code>DASHBOARD</code>, <code>FINAL</code>, <code>Kelompok 1..N (Indeks &amp; Skrining)</code>, <code>AKAD AMANAH</code>, <code>PRE-TEST, POST-TEST</code>, dan <code>Presensi 21–23</code>) dengan rumus <strong>ROUNDUP</strong> bebas koma dan siap menampung ratusan peserta maupun 6–20+ instruktur.</p>
+        <div>
+          <label class="block font-bold mb-1">Minimal Jumlah Sheet Kelompok (1–30)</label>
+          <input type="number" id="rebuild-min-groups" min="1" max="30" value="${defG}" class="inp w-full rounded-xl px-3 py-2 font-extrabold" />
+        </div>
+        <label class="inline-flex items-center gap-2 font-bold text-rose-700 dark:text-rose-400 cursor-pointer">
+          <input type="checkbox" id="rebuild-reset-scores" class="accent-rose-600" />
+          <span>Sekalian nol-kan semua nilai Indeks, Skrining, CBT &amp; Akad (untuk acara baru)</span>
+        </label>
+      </div>`,
+      `<button type="button" id="btn-run-rebuild-ss" onclick="runAdminRebuildSpreadsheets()" class="btn-primary px-5 py-2.5 rounded-xl text-xs font-bold">Jalankan Perombakan Spreadsheets</button>`
+    );
+  }
+
+  async function runAdminRebuildSpreadsheets() {
+    const minGroups = Math.max(1, Math.min(30, parseInt($('rebuild-min-groups')?.value || '6', 10) || 6));
+    const resetScores = Boolean($('rebuild-reset-scores')?.checked);
+    if (resetScores && !confirm('Yakin nol-kan SELURUH nilai peserta saat merombak Spreadsheets?')) return;
+    const btn = $('btn-run-rebuild-ss');
+    if (btn) { btn.disabled = true; btn.textContent = 'Merombak Spreadsheets...'; }
+    try {
+      const res = await authCall({ action: 'adminRebuildSpreadsheets', minGroups, resetScores });
+      showToast(res.message, res.status === 'ok' ? 'success' : 'error');
+      if (res.status === 'ok') {
+        closeModal();
+        await loadAdminAll();
+        loadPublicOverview(true);
+      }
+    } catch (err) { showToast(err.message, 'error'); }
+    finally { if (btn) { btn.disabled = false; btn.textContent = 'Jalankan Perombakan Spreadsheets'; } }
   }
 
   async function deleteParticipantFromAll(nama) {
@@ -4954,11 +5745,11 @@
         <div class="sm:col-span-6 font-bold truncate">${p.no}. ${esc(p.nama)}</div>
         <div class="sm:col-span-3 flex items-center gap-1.5">
           <span class="text-[11px] text-mut w-14">Pre-Test:</span>
-          <input type="number" step="0.01" value="${p.preTest}" oninput="updateDirectCbtVal('${esc(p.nama)}','preTest',this.value)" class="inp flex-1 rounded-lg px-2 py-1.5 font-bold" />
+          <input type="number" step="1" value="${ceilVal(p.preTest)}" oninput="updateDirectCbtVal('${esc(p.nama)}','preTest',this.value)" class="inp flex-1 rounded-lg px-2 py-1.5 font-bold" />
         </div>
         <div class="sm:col-span-3 flex items-center gap-1.5">
           <span class="text-[11px] text-mut w-14">Post-Test:</span>
-          <input type="number" step="0.01" value="${p.postTest}" oninput="updateDirectCbtVal('${esc(p.nama)}','postTest',this.value)" class="inp flex-1 rounded-lg px-2 py-1.5 font-bold" />
+          <input type="number" step="1" value="${ceilVal(p.postTest)}" oninput="updateDirectCbtVal('${esc(p.nama)}','postTest',this.value)" class="inp flex-1 rounded-lg px-2 py-1.5 font-bold" />
         </div>
       </div>`).join('');
   }
@@ -4981,7 +5772,7 @@
         <div class="font-bold truncate">${p.no}. ${esc(p.nama)}</div>
         <div class="flex items-center gap-2 shrink-0">
           <span class="text-[11px] text-mut">Nilai (0–5):</span>
-          <input type="number" min="0" max="5" step="0.01" value="${p.nilai}" oninput="updateDirectAkadVal('${esc(p.nama)}',this.value)" class="inp w-20 rounded-lg px-2.5 py-1.5 font-bold text-center" />
+          <input type="number" min="0" max="5" step="1" value="${ceilVal(p.nilai)}" oninput="updateDirectAkadVal('${esc(p.nama)}',this.value)" class="inp w-20 rounded-lg px-2.5 py-1.5 font-bold text-center" />
         </div>
       </div>`).join('');
   }
@@ -5168,7 +5959,7 @@
             <div class="rep-sec">
               <h3>I.A. Ringkasan Capaian Aspek Penilaian (${ranked.length} Peserta Aktif)</h3>
               <table class="rep-tbl"><thead><tr><th>No</th><th>Aspek Penilaian</th><th>Target Min</th><th>Target Maks</th><th>Capaian Rata-rata</th><th>Predikat</th></tr></thead><tbody>
-              ${asps.map(a => `<tr><td>${a.no}</td><td><b>${esc(a.aspek)}</b></td><td>${a.minTarget}</td><td>${a.maxTarget}</td><td>${Math.round((a.capaian || 0) * 100)}%</td><td><b>${esc(a.predikat)}</b></td></tr>`).join('')}
+              ${asps.map(a => `<tr><td>${a.no}</td><td><b>${esc(a.aspek)}</b></td><td>${ceilVal(a.minTarget)}</td><td>${ceilVal(a.maxTarget)}</td><td>${ceilVal((a.capaian || 0) * 100)}%</td><td><b>${esc(a.predikat)}</b></td></tr>`).join('')}
               </tbody></table>
             </div>
             ${levels.length ? `
@@ -5207,8 +5998,8 @@
 
       if ($('rep-sec-cbt')?.checked) {
         const pp = rep.prePost || [];
-        const avgPre = pp.length ? (pp.reduce((s, x) => s + Number(x.preTest || 0), 0) / pp.length).toFixed(2) : '0.00';
-        const avgPost = pp.length ? (pp.reduce((s, x) => s + Number(x.postTest || 0), 0) / pp.length).toFixed(2) : '0.00';
+        const avgPre = pp.length ? ceilVal(pp.reduce((s, x) => s + Number(x.preTest || 0), 0) / pp.length) : 0;
+        const avgPost = pp.length ? ceilVal(pp.reduce((s, x) => s + Number(x.postTest || 0), 0) / pp.length) : 0;
         pages.push(`
           <section class="rep-page">
             ${buildReportKopHtml(cfg, genAt, mainTitle, 'Bagian III: Pre & Post Test')}
@@ -5216,8 +6007,8 @@
               <h3>III. Rekap Nilai Pre-Test &amp; Post-Test (Rata-rata Pre: ${avgPre} | Post: ${avgPost})</h3>
               <table class="rep-tbl"><thead><tr><th>No</th><th>Nama Peserta</th><th>Pre-Test</th><th>Post-Test</th><th>Selisih</th></tr></thead><tbody>
               ${pp.map(p => {
-                const diff = (Number(p.postTest || 0) - Number(p.preTest || 0)).toFixed(2);
-                return `<tr><td>${p.no}</td><td><b>${esc(p.nama)}</b></td><td>${p.preTest}</td><td>${p.postTest}</td><td>${Number(diff) >= 0 ? '+' + diff : diff}</td></tr>`;
+                const diff = ceilVal(Number(p.postTest || 0) - Number(p.preTest || 0));
+                return `<tr><td>${p.no}</td><td><b>${esc(p.nama)}</b></td><td>${ceilVal(p.preTest)}</td><td>${ceilVal(p.postTest)}</td><td>${diff >= 0 ? '+' + diff : diff}</td></tr>`;
               }).join('')}
               </tbody></table>
             </div>
@@ -5321,15 +6112,15 @@
           <section class="rep-page">
             ${buildReportKopHtml(cfg, genAt, mainTitle, 'Bagian VIII: Evaluasi Narasumber')}
             <div class="rep-sec">
-              <h3>VIII.A. Rekap Evaluasi Narasumber per Materi (${nrSum.totalResponden || 0} Penilaian • Rata-Rata: ${nrSum.overallAvg || 0}/5.00)</h3>
+              <h3>VIII.A. Rekap Evaluasi Narasumber per Materi (${nrSum.totalResponden || 0} Penilaian • Rata-Rata: ${ceilVal(nrSum.overallAvg || 0)}/5)</h3>
               <table class="rep-tbl" style="font-size:8.5px"><thead><tr><th>No</th><th>Hari / Tanggal</th><th>Materi</th><th>Narasumber</th><th>Penilai</th><th>Rata-Rata</th></tr></thead><tbody>
-              ${nrMat.length ? nrMat.map((m, idx) => `<tr><td>${idx + 1}</td><td>${esc(m.hariTanggal)}</td><td><b>${esc(m.materi)}</b></td><td>${esc(m.narasumber)}</td><td>${m.responden} Org</td><td><b>${m.avgSkor}</b> / 5</td></tr>`).join('') : '<tr><td colspan="6">Belum ada data materi.</td></tr>'}
+              ${nrMat.length ? nrMat.map((m, idx) => `<tr><td>${idx + 1}</td><td>${esc(m.hariTanggal)}</td><td><b>${esc(m.materi)}</b></td><td>${esc(m.narasumber)}</td><td>${m.responden} Org</td><td><b>${ceilVal(m.avgSkor)}</b> / 5</td></tr>`).join('') : '<tr><td colspan="6">Belum ada data materi.</td></tr>'}
               </tbody></table>
             </div>
             <div class="rep-sec">
               <h3>VIII.B. Rata-Rata per Aspek Pernyataan Narasumber</h3>
               <table class="rep-tbl" style="font-size:8.5px"><thead><tr><th>No</th><th>Aspek</th><th>Pernyataan</th><th>Rata-Rata</th><th>5</th><th>4</th><th>3</th><th>2</th><th>1</th></tr></thead><tbody>
-              ${nrQs.map(q => `<tr><td>${q.urutan}</td><td><b>${esc(q.bagian)}</b></td><td>${esc(q.pernyataan)}</td><td><b>${q.avg}</b></td><td>${q.dist?.['5'] || 0}</td><td>${q.dist?.['4'] || 0}</td><td>${q.dist?.['3'] || 0}</td><td>${q.dist?.['2'] || 0}</td><td>${q.dist?.['1'] || 0}</td></tr>`).join('')}
+              ${nrQs.map(q => `<tr><td>${q.urutan}</td><td><b>${esc(q.bagian)}</b></td><td>${esc(q.pernyataan)}</td><td><b>${ceilVal(q.avg)}</b></td><td>${q.dist?.['5'] || 0}</td><td>${q.dist?.['4'] || 0}</td><td>${q.dist?.['3'] || 0}</td><td>${q.dist?.['2'] || 0}</td><td>${q.dist?.['1'] || 0}</td></tr>`).join('')}
               </tbody></table>
             </div>
           </section>`);
@@ -5344,15 +6135,15 @@
           <section class="rep-page">
             ${buildReportKopHtml(cfg, genAt, mainTitle, 'Bagian IX: Evaluasi Penyelenggaraan')}
             <div class="rep-sec">
-              <h3>IX.A. Ringkasan Evaluasi Penyelenggaraan (${evSum.totalResponden || 0} Peserta • Rata-Rata Umum: ${evSum.overallAvg || 0}/5.00)</h3>
+              <h3>IX.A. Ringkasan Evaluasi Penyelenggaraan (${evSum.totalResponden || 0} Peserta • Rata-Rata Umum: ${ceilVal(evSum.overallAvg || 0)}/5)</h3>
               <table class="rep-tbl"><thead><tr><th>Aspek / Bagian</th><th>Jumlah Butir</th><th>Rata-Rata Skor (1–5)</th></tr></thead><tbody>
-              ${evSecs.length ? evSecs.map(s => `<tr><td><b>${esc(s.bagian)}</b></td><td>${s.itemCount} butir</td><td><b>${s.avg}</b> / 5.00</td></tr>`).join('') : '<tr><td colspan="3">Belum ada data evaluasi.</td></tr>'}
+              ${evSecs.length ? evSecs.map(s => `<tr><td><b>${esc(s.bagian)}</b></td><td>${s.itemCount} butir</td><td><b>${ceilVal(s.avg)}</b> / 5</td></tr>`).join('') : '<tr><td colspan="3">Belum ada data evaluasi.</td></tr>'}
               </tbody></table>
             </div>
             <div class="rep-sec">
               <h3>IX.B. Rincian Nilai per Pernyataan</h3>
               <table class="rep-tbl" style="font-size:8.5px"><thead><tr><th>No</th><th>Bagian</th><th>Pernyataan</th><th>Rata-Rata</th><th>5</th><th>4</th><th>3</th><th>2</th><th>1</th><th>-</th></tr></thead><tbody>
-              ${evQs.map(q => `<tr><td>${q.urutan}</td><td>${esc(q.bagian)}</td><td>${esc(q.pernyataan)}</td><td><b>${q.avg}</b></td><td>${q.dist?.['5'] || 0}</td><td>${q.dist?.['4'] || 0}</td><td>${q.dist?.['3'] || 0}</td><td>${q.dist?.['2'] || 0}</td><td>${q.dist?.['1'] || 0}</td><td>${q.naCount || 0}</td></tr>`).join('')}
+              ${evQs.map(q => `<tr><td>${q.urutan}</td><td>${esc(q.bagian)}</td><td>${esc(q.pernyataan)}</td><td><b>${ceilVal(q.avg)}</b></td><td>${q.dist?.['5'] || 0}</td><td>${q.dist?.['4'] || 0}</td><td>${q.dist?.['3'] || 0}</td><td>${q.dist?.['2'] || 0}</td><td>${q.dist?.['1'] || 0}</td><td>${q.naCount || 0}</td></tr>`).join('')}
               </tbody></table>
             </div>
             ${evEssays.length ? `
@@ -5814,7 +6605,7 @@
       const essayCnt = qs.filter(x => x.tipe === 'ESSAY' && x.aktif !== false).length;
       $('adm-eval-kpi').innerHTML = [
         ['Total Responden', `${sum.totalResponden || 0} Peserta`, 'text-emerald-700 dark:text-emerald-400'],
-        ['Rata-Rata Umum', `${sum.overallAvg || 0} / 5.00`, 'text-amber-700 dark:text-amber-400'],
+        ['Rata-Rata Umum', `${ceilVal(sum.overallAvg || 0)} / 5`, 'text-amber-700 dark:text-amber-400'],
         ['Butir Skala Aktif', `${skalaCnt} Pernyataan`, 'text-slate-900 dark:text-white'],
         ['Masukan Terbuka', `${essayCnt} Pertanyaan`, 'text-slate-900 dark:text-white']
       ].map(([l, v, c]) => `
@@ -5826,12 +6617,13 @@
 
     if ($('adm-eval-sec-summary')) {
       $('adm-eval-sec-summary').innerHTML = (sum.sections || []).length ? sum.sections.map(s => {
-        const pct = Math.min(100, Math.round((Number(s.avg || 0) / 5) * 100));
+        const sc = ceilVal(s.avg || 0);
+        const pct = Math.min(100, ceilVal((sc / 5) * 100));
         return `
         <div class="subcard rounded-xl p-3 space-y-1.5">
           <div class="flex items-center justify-between gap-2">
             <span class="font-extrabold">${esc(s.bagian)}</span>
-            <span class="font-extrabold text-emerald-700 dark:text-emerald-400">${s.avg} / 5</span>
+            <span class="font-extrabold text-emerald-700 dark:text-emerald-400">${sc} / 5</span>
           </div>
           <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
             <div class="h-full rounded-full bg-emerald-600" style="width:${pct}%"></div>
@@ -5849,7 +6641,7 @@
             <div class="font-semibold">${esc(q.pernyataan)}</div>
             <div class="text-[10px] text-mut mt-0.5">Sebaran: [5]=${q.dist?.['5'] || 0} | [4]=${q.dist?.['4'] || 0} | [3]=${q.dist?.['3'] || 0} | [2]=${q.dist?.['2'] || 0} | [1]=${q.dist?.['1'] || 0} | [-]=${q.naCount || 0}</div>
           </div>
-          <div class="px-3 py-1 rounded-xl bg-emerald-50 text-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-200 font-extrabold shrink-0 self-start sm:self-center">${q.avg} / 5</div>
+          <div class="px-3 py-1 rounded-xl bg-emerald-50 text-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-200 font-extrabold shrink-0 self-start sm:self-center">${ceilVal(q.avg)} / 5</div>
         </div>`).join('') : '<p class="text-xs text-mut">Belum ada pernyataan skala aktif.</p>';
     }
 
@@ -5882,7 +6674,7 @@
     if ($('adm-eval-nr-kpi')) {
       $('adm-eval-nr-kpi').innerHTML = [
         ['Total Penilaian Masuk', `${sum.totalResponden || 0} Penilaian`, 'text-emerald-700 dark:text-emerald-400'],
-        ['Rata-Rata Narasumber', `${sum.overallAvg || 0} / 5.00`, 'text-amber-700 dark:text-amber-400'],
+        ['Rata-Rata Narasumber', `${ceilVal(sum.overallAvg || 0)} / 5`, 'text-amber-700 dark:text-amber-400'],
         ['Sesi Materi Aktif', `${sum.totalMateriAktif || 0} Materi`, 'text-slate-900 dark:text-white'],
         ['Butir Instrumen', `${qs.length} Butir`, 'text-slate-900 dark:text-white']
       ].map(([l, v, c]) => `
@@ -5903,7 +6695,7 @@
               <div class="text-xs font-semibold text-emerald-700 dark:text-emerald-400">Narasumber: ${esc(m.narasumber || '(Belum diisi Admin)')}</div>
             </div>
             <div class="text-right shrink-0">
-              <div class="px-3 py-1 rounded-xl bg-emerald-50 text-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-200 font-extrabold">${m.avgSkor} / 5</div>
+              <div class="px-3 py-1 rounded-xl bg-emerald-50 text-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-200 font-extrabold">${ceilVal(m.avgSkor)} / 5</div>
               <div class="text-[10px] text-mut mt-0.5">${m.responden} Penilai</div>
             </div>
           </div>
