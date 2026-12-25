@@ -79,7 +79,8 @@
 <div class="relative z-10 max-w-5xl mx-auto px-3.5 sm:px-6 py-5 space-y-5">
   <header class="neo-glass rounded-3xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
     <div class="flex items-center gap-3 min-w-0">
-      <img id="brand-logo-img" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23047857'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='26' font-family='sans-serif' font-weight='bold'%3EBA%3C/text%3E%3C/svg%3E" alt="Logo" class="w-11 h-11 rounded-2xl object-cover border border-slate-400/30 shrink-0" />
+      <img id="brand-inst-logo-img" src="" alt="Logo Institusi" class="hidden w-11 h-11 rounded-2xl object-contain border border-slate-400/30 bg-white p-0.5 shrink-0" />
+      <img id="brand-logo-img" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23047857'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='26' font-family='sans-serif' font-weight='bold'%3EBA%3C/text%3E%3C/svg%3E" alt="Logo Panitia" class="w-11 h-11 rounded-2xl object-cover border border-slate-400/30 shrink-0" />
       <div class="min-w-0">
         <div id="brand-subtitle" class="text-[11px] uppercase tracking-widest sub-accent font-extrabold truncate">PPDA • 2026</div>
         <h1 id="brand-title" class="text-base sm:text-xl font-extrabold tracking-tight truncate">Pendaftaran Baitul Arqam 2026</h1>
@@ -204,6 +205,8 @@
   let formQuestions = [];
   let registeredKeys = new Set();
   let suggestedNames = [];
+  let rosterItems = [];
+  let hasMasterRoster = false;
   let ansState = {};
   let otherState = {};
   let photoBase64 = '';
@@ -262,16 +265,28 @@
     if (q.coreRole === 'nama') {
       const curStr = String(val || '');
       const known = curStr && registeredKeys.has(nameKey(curStr));
+      const itemsToUse = hasMasterRoster && rosterItems.length
+        ? rosterItems
+        : suggestedNames.map(n => ({ nama: n, kelasAsal: '', gender: '', submitted: registeredKeys.has(nameKey(n)) }));
+      const totalSub = itemsToUse.filter(x => x.submitted || registeredKeys.has(nameKey(x.nama))).length;
       return `
       <div class="${fullCls} space-y-2">
-        <label class="block text-xs font-bold">${esc(q.label)}${reqMark}</label>
-        ${suggestedNames.length ? `
-          <select onchange="onNameDropdownPick(this.value,'${esc(q.id)}')" class="glass-select w-full rounded-2xl px-3.5 py-2.5 text-xs font-semibold">
-            <option value="">-- Pilih dari Daftar Peserta (atau ketik manual di bawah) --</option>
-            ${suggestedNames.map(n => `<option value="${esc(n)}" ${curStr === n ? 'selected' : ''}>${esc(n)}${registeredKeys.has(nameKey(n)) ? ' ✓ (terdaftar)' : ''}</option>`).join('')}
+        <div class="flex flex-wrap items-center justify-between gap-1.5">
+          <label class="block text-xs font-bold">${esc(q.label)}${reqMark}</label>
+          ${itemsToUse.length ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400">${totalSub}/${itemsToUse.length} terdaftar</span>` : ''}
+        </div>
+        ${itemsToUse.length ? `
+          <input type="text" id="roster-filter-${esc(q.id)}" oninput="filterRosterDropdown('${esc(q.id)}',this.value)" placeholder="Cari nama Anda di daftar panitia..." class="glass-input w-full rounded-xl px-3 py-2 text-xs" />
+          <select id="roster-sel-${esc(q.id)}" onchange="onNameDropdownPick(this.value,'${esc(q.id)}')" class="glass-select w-full rounded-2xl px-3.5 py-2.5 text-xs font-bold">
+            <option value="">-- Pilih Nama Anda (${itemsToUse.length} Peserta) --</option>
+            ${itemsToUse.map(it => {
+              const isSub = it.submitted || registeredKeys.has(nameKey(it.nama));
+              const meta = [it.kelasAsal, it.gender].filter(Boolean).join(' • ');
+              return `<option value="${esc(it.nama)}" ${curStr === it.nama ? 'selected' : ''}>${esc(it.nama)}${meta ? ' (' + esc(meta) + ')' : ''}${isSub ? ' ✓ Sudah Daftar' : ''}</option>`;
+            }).join('')}
           </select>` : ''}
-        <input type="text" id="inp-${esc(q.id)}" value="${esc(curStr)}" oninput="setFieldAns('${esc(q.id)}',this.value)" placeholder="${esc(q.placeholder || 'Ketik nama lengkap...')}" class="glass-input w-full rounded-2xl px-3.5 py-2.5 text-sm font-bold" />
-        ${known ? '<p class="text-[11px] font-bold sub-accent">Nama ini sudah terdaftar. Gunakan No. HP yang sama bila ingin memperbarui data.</p>' : ''}
+        <input type="text" id="inp-${esc(q.id)}" value="${esc(curStr)}" oninput="setFieldAns('${esc(q.id)}',this.value)" placeholder="${esc(q.placeholder || (itemsToUse.length ? 'Atau koreksi / tulis manual jika belum tercantum...' : 'Ketik nama lengkap...'))}" class="glass-input w-full rounded-2xl px-3.5 py-2.5 text-sm font-bold" />
+        ${known ? '<p class="text-[11px] font-bold sub-accent">Nama ini sudah pernah mengirim formulir. Gunakan No. HP yang sama bila ingin memperbarui biodata/foto.</p>' : ''}
       </div>`;
     }
 
@@ -375,10 +390,37 @@
     goToStep(currentStep, false);
   }
 
+  function filterRosterDropdown(qId, query) {
+    const sel = $('roster-sel-' + qId);
+    if (!sel) return;
+    const q = String(query || '').toLowerCase();
+    const curStr = String(ansState[qId] || '');
+    const itemsToUse = hasMasterRoster && rosterItems.length
+      ? rosterItems
+      : suggestedNames.map(n => ({ nama: n, kelasAsal: '', gender: '', submitted: registeredKeys.has(nameKey(n)) }));
+    const filtered = itemsToUse.filter(it => `${it.nama} ${it.kelasAsal || ''} ${it.gender || ''}`.toLowerCase().includes(q));
+    sel.innerHTML = `<option value="">-- Pilih Nama Anda (${filtered.length} cocok) --</option>` + filtered.map(it => {
+      const isSub = it.submitted || registeredKeys.has(nameKey(it.nama));
+      const meta = [it.kelasAsal, it.gender].filter(Boolean).join(' • ');
+      return `<option value="${esc(it.nama)}" ${curStr === it.nama ? 'selected' : ''}>${esc(it.nama)}${meta ? ' (' + esc(meta) + ')' : ''}${isSub ? ' ✓ Sudah Daftar' : ''}</option>`;
+    }).join('');
+  }
+
   function onNameDropdownPick(val, qId) {
     if (!val) return;
     ansState[qId] = val;
     if ($('inp-' + qId)) $('inp-' + qId).value = val;
+    const item = rosterItems.find(x => nameKey(x.nama) === nameKey(val));
+    if (item && item.gender) {
+      const jkQ = formQuestions.find(x => x.id === 'PF_JK' || /jenis\s*kelamin/i.test(x.label));
+      if (jkQ && !ansState[jkQ.id]) {
+        const mappedJk = /putri/i.test(item.gender) ? 'Perempuan' : 'Laki-Laki';
+        if ((jkQ.options || []).includes(mappedJk)) {
+          ansState[jkQ.id] = mappedJk;
+          if ($('inp-' + jkQ.id)) $('inp-' + jkQ.id).value = mappedJk;
+        }
+      }
+    }
     saveDraft();
   }
   function setFieldAns(qId, val) { ansState[qId] = val; saveDraft(); }
@@ -571,10 +613,16 @@
             $('brand-logo-img').src = res.appConfig.logoUrl;
             const fav = $('dynamic-favicon'); fav.removeAttribute('type'); fav.href = res.appConfig.logoUrl;
           }
+          if (res.appConfig.institutionLogoUrl && $('brand-inst-logo-img')) {
+            $('brand-inst-logo-img').src = res.appConfig.institutionLogoUrl;
+            $('brand-inst-logo-img').classList.remove('hidden');
+          }
         }
         formQuestions = res.questions || [];
         registeredKeys = new Set((res.registeredNames || []).map(nameKey));
         suggestedNames = res.suggestedNames || [];
+        rosterItems = res.rosterItems || [];
+        hasMasterRoster = Boolean(res.hasRoster);
         renderAllSteps();
       } else {
         $('loading-card').textContent = res.message || 'Gagal memuat formulir.';
