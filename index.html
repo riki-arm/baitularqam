@@ -6722,20 +6722,26 @@
     finally { btn.disabled = false; btn.textContent = 'Simpan Pengaturan & Dual Logo'; }
   }
 
-  /* ---------- PRINT / SAVE PDF LAPORAN (DUAL LOGO & PORTRAIT/LANDSCAPE) ---------- */
+  /* ---------- PRINT / SAVE PDF LAPORAN (DUAL LOGO KIRI-KANAN & PORTRAIT/LANDSCAPE) ---------- */
   function buildReportKopHtml(cfg, generatedAt, docTitle, subBadge) {
+    const leftLogo = cfg.institutionLogoUrl
+      ? `<img src="${esc(cfg.institutionLogoUrl)}" style="width:52px;height:52px;object-fit:contain;border-radius:8px;background:#fff;border:1px solid #e2e8f0;padding:2px" />`
+      : '';
+    const rightLogo = cfg.logoUrl
+      ? `<img src="${esc(cfg.logoUrl)}" style="width:52px;height:52px;object-fit:contain;border-radius:8px;background:#fff;border:1px solid #e2e8f0;padding:2px" />`
+      : '';
     return `
-      <div class="rep-kop">
-        <div style="display:flex;align-items:center;gap:10px">
-          ${cfg.institutionLogoUrl ? `<img src="${esc(cfg.institutionLogoUrl)}" style="width:46px;height:46px;object-fit:contain;border-radius:8px;background:#fff;border:1px solid #e2e8f0;padding:2px" />` : ''}
-          ${cfg.logoUrl ? `<img src="${esc(cfg.logoUrl)}" style="width:46px;height:46px;object-fit:contain;border-radius:8px" />` : ''}
-          <div>
-            <div style="font-size:10px;font-weight:800;color:#047857;text-transform:uppercase;letter-spacing:.05em">${esc(cfg.subtitle || 'PPDA Garut')}</div>
-            <div style="font-size:16px;font-weight:800;color:#0F172A">${esc(docTitle || ('LAPORAN KEGIATAN — ' + (cfg.title || 'Baitul Arqam 2026')))}</div>
-            <div style="font-size:9.5px;color:#475569">${esc(cfg.title || 'Baitul Arqam 2026')}${generatedAt ? ' • Dicetak: ' + esc(generatedAt) : ''}</div>
+      <div class="rep-kop" style="display:flex;align-items:center;justify-content:space-between;gap:14px">
+        <div style="width:60px;flex-shrink:0;display:flex;align-items:center;justify-content:flex-start">${leftLogo}</div>
+        <div style="flex:1;text-align:center;min-width:0">
+          <div style="font-size:10px;font-weight:800;color:#047857;text-transform:uppercase;letter-spacing:.06em">${esc(cfg.subtitle || 'PPDA Garut')}</div>
+          <div style="font-size:15px;font-weight:800;color:#0F172A;line-height:1.25;margin-top:2px">${esc(docTitle || ('LAPORAN KEGIATAN — ' + (cfg.title || 'Baitul Arqam 2026')))}</div>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin-top:3px">
+            <span style="font-size:9.5px;color:#475569">${esc(cfg.title || 'Baitul Arqam 2026')}${generatedAt ? ' • Dicetak: ' + esc(generatedAt) : ''}</span>
+            ${subBadge ? `<span style="font-size:9px;font-weight:800;color:#065F46;background:#ECFDF5;border:1px solid #A7F3D0;padding:2px 8px;border-radius:999px;white-space:nowrap">${esc(subBadge)}</span>` : ''}
           </div>
         </div>
-        ${subBadge ? `<div style="font-size:9.5px;font-weight:800;color:#065F46;background:#ECFDF5;border:1px solid #A7F3D0;padding:4px 9px;border-radius:8px;white-space:nowrap">${esc(subBadge)}</div>` : ''}
+        <div style="width:60px;flex-shrink:0;display:flex;align-items:center;justify-content:flex-end">${rightLogo}</div>
       </div>`;
   }
 
