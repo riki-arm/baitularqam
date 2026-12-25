@@ -136,7 +136,6 @@
             <div class="text-[10px] text-mut">Sisa Waktu</div>
             <div id="exam-timer" class="text-base font-extrabold text-amber-700 dark:text-amber-400 tabular-nums">00:00</div>
           </div>
-          <button type="button" id="btn-finish-cbt" onclick="confirmSubmitExam()" class="btn-primary px-3.5 py-2 rounded-xl text-xs font-bold">Kirim</button>
         </div>
       </div>
 
@@ -152,11 +151,12 @@
           <div id="q-text" class="text-sm sm:text-base font-semibold leading-relaxed whitespace-pre-line"></div>
           <div id="q-options" class="space-y-2"></div>
 
-          <div class="flex items-center justify-between pt-3 border-t" style="border-color:var(--border-main)">
+          <div class="flex items-center justify-between gap-2 pt-3 border-t" style="border-color:var(--border-main)">
             <button type="button" id="btn-prev-q" onclick="goQuestion(curIdx - 1)" class="btn-secondary px-4 py-2.5 rounded-xl text-xs font-bold">&larr; Sebelumnya</button>
-            <span id="q-progress-text" class="text-xs text-mut font-bold">0/0</span>
-            <button type="button" id="btn-next-q" onclick="goQuestion(curIdx + 1)" class="btn-primary px-4 py-2.5 rounded-xl text-xs font-bold">Selanjutnya &rarr;</button>
+            <span id="q-progress-text" class="text-xs text-mut font-bold text-center">0/0</span>
+            <button type="button" id="btn-next-q" onclick="onNextOrSubmitClick()" class="btn-primary px-4 py-2.5 rounded-xl text-xs font-bold">Selanjutnya &rarr;</button>
           </div>
+          <div id="q-minwait-note" class="hidden rounded-xl px-3 py-2 bg-amber-50 text-amber-900 border border-amber-200 dark:bg-amber-950/50 dark:text-amber-200 dark:border-amber-800 text-[11px] font-bold text-center"></div>
         </div>
 
         <div class="card rounded-2xl p-3.5 space-y-2.5">
@@ -237,6 +237,8 @@
     let curIdx = 0;
     let timerInterval = null;
     let secondsLeft = 0;
+    let elapsedSeconds = 0;
+    let minSeconds = 0;
     let currentNama = '';
 
     // State Pengaman CBT (hanya aktif saat peserta mengerjakan soal)
@@ -285,6 +287,7 @@
           answers,
           raguSet,
           secondsLeft,
+          elapsedSeconds,
           curIdx,
           examLocked,
           examLockCount,
@@ -526,11 +529,11 @@
         const post = res.cbtStatus?.postTest || {};
         $('badge-pre-status').textContent = pre.status || 'TUTUP';
         $('badge-pre-status').className = `text-[10px] font-bold px-2 py-0.5 rounded-full ${pre.status==='BUKA' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}`;
-        $('info-pre').textContent = `${pre.durasi || 30} mnt • Maks ${pre.skorMaks || 100}${pre.acak === 'YA' || pre.acakOpsi === 'YA' ? ' • Acak' : ''}`;
+        $('info-pre').textContent = `${pre.durasi || 30} mnt${pre.minDurasi ? ' (Min ' + pre.minDurasi + ' mnt)' : ''} • Maks ${pre.skorMaks || 100}${pre.acak === 'YA' || pre.acakOpsi === 'YA' ? ' • Acak' : ''}`;
 
         $('badge-post-status').textContent = post.status || 'TUTUP';
         $('badge-post-status').className = `text-[10px] font-bold px-2 py-0.5 rounded-full ${post.status==='BUKA' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}`;
-        $('info-post').textContent = `${post.durasi || 30} mnt • Maks ${post.skorMaks || 100}${post.acak === 'YA' || post.acakOpsi === 'YA' ? ' • Acak' : ''}`;
+        $('info-post').textContent = `${post.durasi || 30} mnt${post.minDurasi ? ' (Min ' + post.minDurasi + ' mnt)' : ''} • Maks ${post.skorMaks || 100}${post.acak === 'YA' || post.acakOpsi === 'YA' ? ' • Acak' : ''}`;
 
         // Pulihkan sesi ujian yang sedang berjalan saat reload
         try {
@@ -560,7 +563,11 @@
         if (res.status !== 'ok') { clearActiveExamSession(); deactivateExamGuard(); showToast(res.message || 'Ujian ditutup.'); return; }
 
         currentNama = nama; examConfig = res.config; questions = res.questions || [];
-        answers = {}; raguSet = {}; curIdx = 0; secondsLeft = (examConfig.durasi || 30) * 60;
+        answers = {}; raguSet = {}; curIdx = 0;
+        const totalDurSec = (Number(examConfig.durasi || 30)) * 60;
+        secondsLeft = totalDurSec;
+        elapsedSeconds = 0;
+        minSeconds = Math.min(totalDurSec, Math.max(0, (Number(examConfig.minDurasi || 0)) * 60));
         examLocked = false; examLockCount = 0; examLockReason = ''; examSubmitting = false;
 
         let wasLockedBefore = false;
@@ -570,6 +577,11 @@
             answers = saved.answers || {}; raguSet = saved.raguSet || {};
             if (saved.curIdx >= 0 && saved.curIdx < questions.length) curIdx = saved.curIdx;
             if (saved.secondsLeft > 10 && saved.secondsLeft < secondsLeft) secondsLeft = saved.secondsLeft;
+            if (typeof saved.elapsedSeconds === 'number' && saved.elapsedSeconds > 0) {
+              elapsedSeconds = saved.elapsedSeconds;
+            } else {
+              elapsedSeconds = Math.max(0, totalDurSec - secondsLeft);
+            }
             if (saved.examLockCount) examLockCount = Number(saved.examLockCount || 0);
             if (saved.examLocked) { wasLockedBefore = true; examLockReason = saved.examLockReason || 'Sesi dimuat ulang saat layar terkunci.'; }
           }
@@ -579,7 +591,7 @@
         $('cbt-result').classList.add('hidden');
         $('cbt-exam').classList.remove('hidden');
         $('exam-header-title').textContent = examConfig.judul || selectedJenis;
-        $('exam-header-user').textContent = `${currentNama} • ${questions.length} Soal`;
+        $('exam-header-user').textContent = `${currentNama} • ${questions.length} Soal${minSeconds > 0 ? ' • Min ' + Math.round(minSeconds / 60) + ' mnt' : ''}`;
 
         activateExamGuard();
         if (!isAutoRestore) {
@@ -609,15 +621,63 @@
       finally { btn.disabled = false; btn.textContent = 'Mulai Mengerjakan →'; }
     }
 
+    function formatMmSs(sec) {
+      const s = Math.max(0, Math.floor(sec || 0));
+      return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    }
+
+    function updateNextOrSubmitButton() {
+      const btn = $('btn-next-q');
+      const note = $('q-minwait-note');
+      if (!btn || !questions.length) return;
+      const isLast = curIdx >= questions.length - 1;
+      if (!isLast) {
+        btn.disabled = false;
+        btn.textContent = 'Selanjutnya →';
+        btn.className = 'btn-primary px-4 py-2.5 rounded-xl text-xs font-bold';
+        if (note) note.classList.add('hidden');
+        return;
+      }
+      const waitLeft = Math.max(0, minSeconds - elapsedSeconds);
+      if (waitLeft > 0) {
+        btn.disabled = true;
+        btn.textContent = `Tunggu ${formatMmSs(waitLeft)}`;
+        btn.className = 'px-4 py-2.5 rounded-xl text-xs font-extrabold bg-amber-100 text-amber-900 border border-amber-300 dark:bg-amber-950/70 dark:text-amber-200 dark:border-amber-700 cursor-not-allowed tabular-nums';
+        if (note) {
+          note.textContent = `Waktu minimal pengerjaan soal adalah ${Math.ceil(minSeconds / 60)} menit. Tombol Kirim akan otomatis muncul dalam ${formatMmSs(waitLeft)}.`;
+          note.classList.remove('hidden');
+        }
+      } else {
+        btn.disabled = false;
+        btn.textContent = examSubmitting ? 'Mengirim...' : '✓ Kirim Jawaban';
+        btn.className = 'px-5 py-2.5 rounded-xl text-xs font-extrabold bg-emerald-700 hover:bg-emerald-800 text-white shadow-md transition';
+        if (note) note.classList.add('hidden');
+      }
+    }
+
+    function onNextOrSubmitClick() {
+      if (curIdx >= questions.length - 1) {
+        if (elapsedSeconds < minSeconds) {
+          const waitLeft = minSeconds - elapsedSeconds;
+          showToast(`Belum memenuhi waktu minimal pengerjaan. Tunggu ${formatMmSs(waitLeft)} lagi.`, 'warn');
+          return;
+        }
+        confirmSubmitExam();
+      } else {
+        goQuestion(curIdx + 1);
+      }
+    }
+
     function startTimer() {
       clearInterval(timerInterval);
       const tick = () => {
-        const m = Math.floor(secondsLeft / 60), s = secondsLeft % 60;
-        const txt = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+        const txt = formatMmSs(secondsLeft);
         $('exam-timer').textContent = txt;
         if (examLocked && $('cbt-lock-timer')) $('cbt-lock-timer').textContent = txt;
+        updateNextOrSubmitButton();
         if (secondsLeft <= 0) { clearInterval(timerInterval); submitExam(); return; }
         secondsLeft--;
+        elapsedSeconds++;
         if (secondsLeft % 5 === 0) saveLocalProgress();
       };
       tick();
@@ -643,7 +703,7 @@
 
       $('q-progress-text').textContent = `${Object.keys(answers).length}/${questions.length} terjawab`;
       $('btn-prev-q').disabled = curIdx === 0;
-      $('btn-next-q').disabled = curIdx >= questions.length - 1;
+      updateNextOrSubmitButton();
 
       $('q-nav-grid').innerHTML = questions.map((item, idx) => {
         const isCur = idx === curIdx, hasAns = answers[item.id] !== undefined, isRagu = Boolean(raguSet[item.id]);
@@ -676,7 +736,8 @@
     async function submitExam() {
       clearInterval(timerInterval);
       examSubmitting = true;
-      const btn = $('btn-finish-cbt'); btn.disabled = true; btn.textContent = 'Mengirim...';
+      const btn = $('btn-next-q');
+      if (btn) { btn.disabled = true; btn.textContent = 'Mengirim...'; }
       let lastErr = null;
       for (let i = 1; i <= 3; i++) {
         try {
@@ -693,7 +754,8 @@
         } catch (err) { lastErr = err; await new Promise(r => setTimeout(r, 1200 * i)); }
       }
       examSubmitting = false;
-      btn.disabled = false; btn.textContent = 'Kirim';
+      updateNextOrSubmitButton();
+      startTimer();
       showToast('Gagal kirim: ' + (lastErr?.message || 'Coba ulangi.'));
     }
 
