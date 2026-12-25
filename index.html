@@ -136,17 +136,30 @@
     .rep-tbl th { background: #F1F5F9; font-weight: 700; }
     .rep-tbl tr { break-inside: avoid; page-break-inside: avoid; }
     @media (max-width: 640px) { .qr-grid { grid-template-columns: 1fr; } .rep-paper, .rep-page { padding: 12px; } }
+    #cert-print-overlay {
+      position: fixed; inset: 0; z-index: 66; overflow: auto; background: #CBD5E1; color: #0F172A; padding: 0 12px 32px;
+    }
+    #cert-print-overlay.hidden { display: none; }
+    .cert-page {
+      background: #fff; color: #0F172A; margin: 14px auto; box-shadow: 0 6px 24px rgba(15,23,42,0.18);
+      overflow: hidden; position: relative; box-sizing: border-box;
+      width: 210mm; min-height: 297mm;
+    }
+    .cert-page.is-landscape { width: 297mm; min-height: 210mm; }
+    .rep-page.is-landscape { max-width: 297mm; }
     @media print {
-      @page { size: A4 portrait; margin: 8mm; }
       body > #app-shell, #toast-box, #modal-backdrop, #mobile-bottom-nav { display: none !important; }
-      #qr-print-overlay, #report-print-overlay { position: static !important; background: #fff !important; padding: 0 !important; }
+      #qr-print-overlay, #report-print-overlay, #cert-print-overlay { position: static !important; background: #fff !important; padding: 0 !important; }
       .no-print { display: none !important; }
       .qr-grid { grid-template-columns: repeat(2, 1fr); max-width: 100%; margin: 0; gap: 6mm; }
-      .rep-paper, .rep-page { max-width: 100%; margin: 0; padding: 2mm 0; box-shadow: none !important; border-radius: 0; }
+      .rep-paper, .rep-page { max-width: 100% !important; margin: 0 !important; padding: 2mm 0 !important; box-shadow: none !important; border-radius: 0; }
       .rep-page + .rep-page { break-before: page; page-break-before: always; }
+      .cert-page { margin: 0 !important; box-shadow: none !important; page-break-after: always; break-after: page; }
+      .cert-page:last-child { page-break-after: auto; break-after: auto; }
       * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     }
   </style>
+  <style id="dynamic-print-page-style">@page { size: A4 portrait; margin: 8mm; }</style>
 </head>
 <body class="min-h-screen">
 <div id="app-shell" class="pb-24 md:pb-10">
@@ -154,8 +167,9 @@
   <!-- STICKY HEADER -->
   <header class="sticky top-0 z-30 card border-x-0 border-t-0 rounded-none">
     <div class="max-w-6xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <img id="brand-logo-img" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23047857'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='22' font-family='sans-serif' font-weight='bold'%3EBA%3C/text%3E%3C/svg%3E" alt="Logo" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl object-cover border border-slate-200 dark:border-slate-700 shrink-0" />
+      <div class="flex items-center gap-2 min-w-0">
+        <img id="brand-inst-logo-img" src="" alt="Logo Sekolah" onerror="driveImgFallback(this)" class="hidden w-9 h-9 sm:w-10 sm:h-10 rounded-xl object-contain border border-slate-200 dark:border-slate-700 bg-white p-0.5 shrink-0" />
+        <img id="brand-logo-img" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23047857'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='22' font-family='sans-serif' font-weight='bold'%3EBA%3C/text%3E%3C/svg%3E" alt="Logo Panitia" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl object-cover border border-slate-200 dark:border-slate-700 shrink-0" />
         <div class="min-w-0">
           <div id="brand-subtitle" class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 truncate">PPDA Garut • Sistem Indeks</div>
           <h1 id="brand-title" class="text-sm sm:text-base font-extrabold leading-tight truncate">Baitul Arqam 2026</h1>
@@ -889,13 +903,50 @@
               </div>
             </div>
 
-            <!-- Sub-panel 3: Tarik Calon dari Pendaftaran & Atur Pertanyaan Pendaftaran -->
+            <!-- Sub-panel 3: Master Daftar Nama (Excel) -> Share Link Pendaftaran & Tarik Calon -->
             <div id="adm-ps-panel-pendaftaran" class="hidden space-y-4">
+              <div class="card rounded-2xl p-4 space-y-3 border-l-4 border-l-sky-600">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h4 class="text-sm font-extrabold">1. Upload Daftar Nama Pendaftaran dari Excel (Sebelum Link Dibagikan)</h4>
+                    <p class="text-xs text-mut">Admin mengunggah semua nama peserta (lengkap dengan Kelas / Jabatan &amp; Putra/Putri) lebih dulu. Lalu bagikan link <code>pendaftaran.html</code> agar peserta tinggal memilih namanya, mengisi biodata, dan unggah foto.</p>
+                  </div>
+                  <button type="button" onclick="downloadPendaftaranRosterTemplate()" class="btn-secondary px-3 py-1.5 rounded-xl text-xs font-bold">⬇ Template Excel Daftar Nama</button>
+                </div>
+                <div class="subcard rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <div class="min-w-0 flex-1">
+                    <div class="font-bold">Link Formulir Pendaftaran Peserta:</div>
+                    <div id="adm-roster-share-url" class="text-[11px] font-mono text-emerald-700 dark:text-emerald-400 truncate">pendaftaran.html</div>
+                  </div>
+                  <div class="flex flex-wrap gap-1.5 shrink-0">
+                    <button type="button" onclick="copyPendaftaranShareLink()" class="btn-secondary px-3 py-1.5 rounded-xl font-bold">Salin Link</button>
+                    <a href="pendaftaran.html" target="_blank" class="btn-primary px-3 py-1.5 rounded-xl font-bold">Buka Form &nearr;</a>
+                  </div>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <label class="btn-primary px-3.5 py-2 rounded-xl font-bold cursor-pointer">
+                      Upload Excel Daftar Nama (.xlsx/.csv)
+                      <input type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="onRosterExcelPick(event)" />
+                    </label>
+                    <label class="inline-flex items-center gap-1.5 font-semibold cursor-pointer">
+                      <input type="checkbox" id="adm-roster-also-peserta" checked class="accent-emerald-700" />
+                      <span>Sekaligus masukkan ke daftar Peserta (belum dikelompokkan)</span>
+                    </label>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <span id="adm-roster-count-badge" class="px-2.5 py-1 rounded-full subcard font-extrabold">0 nama</span>
+                    <button type="button" onclick="clearAdminPendaftaranRoster()" class="px-2.5 py-1.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 font-bold">Kosongkan</button>
+                  </div>
+                </div>
+                <div id="adm-roster-preview-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1.5 max-h-48 overflow-y-auto text-xs"></div>
+              </div>
+
               <div class="card rounded-2xl p-4 space-y-3 border-l-4 border-l-emerald-700">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <h4 class="text-sm font-extrabold">Tarik Calon Peserta dari Data Pendaftaran</h4>
-                    <p class="text-xs text-mut">Menggabungkan data pendaftar terbaru (<code>INDEKS PERBAIKAN</code>) &amp; data lama (<code>PendaftaranBA</code>) agar Admin bisa langsung masukkan sebagai peserta aktif.</p>
+                    <h4 class="text-sm font-extrabold">2. Data Calon yang Sudah Mengisi Pendaftaran &amp; Upload Foto</h4>
+                    <p class="text-xs text-mut">Gabungan pengisian terbaru di <code>pendaftaran.html</code> &amp; data lama <code>PendaftaranBA</code>.</p>
                   </div>
                   <button type="button" onclick="loadAdminPendaftaranTab(false)" class="btn-secondary px-3 py-1.5 rounded-xl text-xs font-bold">Muat Data Pendaftaran</button>
                 </div>
@@ -930,34 +981,48 @@
               </div>
             </div>
 
-            <!-- Sub-panel 4: Distribusi & Pembagian Kelompok Peserta ke 6-20+ Instruktur -->
+            <!-- Sub-panel 4: Distribusi & Pembagian Kelompok Peserta (Eksklusif + Pisah Putra/Putri DAPS + Urut Kelas) -->
             <div id="adm-ps-panel-kelompok" class="hidden space-y-4">
               <div class="card rounded-2xl p-4 space-y-3 border-l-4 border-l-emerald-700">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <h4 class="text-sm font-extrabold">Distribusi Peserta ke Kelompok &amp; Instruktur (Skala 6–20+ Kelompok)</h4>
-                    <p class="text-xs text-mut">Bagi peserta secara merata otomatis ke sejumlah kelompok atau pindahkan manual per orang. Saat disimpan, Spreadsheets otomatis membuatkan sheet <code>Kelompok 1..N (Indeks &amp; Skrining)</code>.</p>
+                    <h4 class="text-sm font-extrabold">Pembagian Kelompok Peserta (Eksklusif, Pisah Putra/Putri &amp; Urut Kelas DAPS)</h4>
+                    <p class="text-xs text-mut">Mode DAPS otomatis mengurutkan sesuai kelas terlebih dahulu, memisahkan Kelompok 1–6 Putra &amp; Kelompok 1–6 Putri saat mode Dipisah, dan peserta yang sudah masuk ke satu kelompok tidak akan terduplikasi ke kelompok lain.</p>
                   </div>
                   <button type="button" id="btn-save-groups" onclick="saveParticipantGroupAssignments()" class="btn-primary px-4 py-2 rounded-xl text-xs font-extrabold shadow-sm">Simpan &amp; Terapkan Kelompok</button>
                 </div>
 
-                <div class="subcard rounded-2xl p-3 grid grid-cols-1 sm:grid-cols-4 gap-2 text-xs items-end">
-                  <div>
-                    <label class="block text-[10px] font-bold text-mut mb-0.5">Jumlah Kelompok Target (1–30)</label>
-                    <input type="number" id="grp-target-count" min="1" max="30" value="6" class="inp w-full rounded-xl px-3 py-2 font-extrabold" />
+                <div class="subcard rounded-2xl p-3 space-y-2 text-xs">
+                  <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 items-end">
+                    <div>
+                      <label class="block text-[10px] font-bold text-mut mb-0.5">Jumlah Kelompok Total (1–30)</label>
+                      <input type="number" id="grp-target-count" min="1" max="30" value="6" class="inp w-full rounded-xl px-3 py-2 font-extrabold" />
+                    </div>
+                    <div class="sm:col-span-2 flex flex-wrap gap-1.5">
+                      <button type="button" onclick="autoDistributeParticipantsEvenly(false)" class="btn-primary px-3 py-2 rounded-xl font-bold">Bagi Merata (Urut Kelas)</button>
+                      <button type="button" onclick="autoDistributeParticipantsEvenly(true)" class="btn-secondary px-3 py-2 rounded-xl font-bold">Acak / Campur Otomatis</button>
+                    </div>
+                    <div id="grp-ins-count-note" class="text-[11px] font-bold text-emerald-700 dark:text-emerald-400"></div>
                   </div>
-                  <div class="sm:col-span-2 flex flex-wrap gap-2">
-                    <button type="button" onclick="autoDistributeParticipantsEvenly(false)" class="btn-primary px-3.5 py-2 rounded-xl font-bold">Bagi Merata Sesuai Urutan</button>
-                    <button type="button" onclick="autoDistributeParticipantsEvenly(true)" class="btn-secondary px-3.5 py-2 rounded-xl font-bold">Bagi Merata Acak</button>
+                  <div id="adm-grp-daps-bar" class="hidden flex flex-wrap items-center justify-between gap-2 pt-2 border-t" style="border-color:var(--border-main)">
+                    <span class="text-[11px] font-extrabold text-sky-700 dark:text-sky-400">Mode DAPS Dipisah: Kelompok 1–6 Putra &amp; Kelompok 1–6 Putri</span>
+                    <div class="flex flex-wrap gap-1.5">
+                      <button type="button" onclick="autoDistributeDapsSplit(false)" class="px-3 py-1.5 rounded-xl bg-sky-700 text-white font-bold text-[11px]">Bagi 6 Putra &amp; 6 Putri (Urut Kelas)</button>
+                      <button type="button" onclick="autoDistributeDapsSplit(true)" class="px-3 py-1.5 rounded-xl bg-amber-600 text-white font-bold text-[11px]">Campur Acak Putra / Putri</button>
+                    </div>
                   </div>
-                  <div id="grp-ins-count-note" class="text-[11px] font-bold text-emerald-700 dark:text-emerald-400"></div>
                 </div>
 
                 <div id="adm-grp-summary-cards" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 text-xs"></div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                  <input type="text" id="adm-grp-search" oninput="renderAdminGroupDistributor()" placeholder="Cari peserta untuk dipindah kelompok..." class="inp rounded-xl px-3 py-2" />
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+                  <input type="text" id="adm-grp-search" oninput="renderAdminGroupDistributor()" placeholder="Cari peserta / kelas asal..." class="inp rounded-xl px-3 py-2" />
                   <select id="adm-grp-filter" onchange="renderAdminGroupDistributor()" class="inp rounded-xl px-3 py-2 font-bold">
-                    <option value="">Tampilkan Semua Kelompok</option>
+                    <option value="">Semua Kelompok / Kelas</option>
+                  </select>
+                  <select id="adm-grp-assign-filter" onchange="renderAdminGroupDistributor()" class="inp rounded-xl px-3 py-2 font-bold">
+                    <option value="ALL">Semua Status Kelompok</option>
+                    <option value="UNASSIGNED">Belum Dipilih Kelompok</option>
+                    <option value="ASSIGNED">Sudah Punya Kelompok</option>
                   </select>
                 </div>
                 <div id="adm-grp-assign-list" class="grid grid-cols-1 md:grid-cols-2 gap-2 max-h-[52vh] overflow-y-auto pr-1 text-xs"></div>
@@ -1165,28 +1230,50 @@
                 <div id="brand-cfg-classes-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
               </div>
 
-              <div class="flex flex-wrap items-center justify-between gap-3 subcard rounded-xl p-3">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3 subcard rounded-xl p-3">
                 <div class="flex items-center gap-3">
-                  <img id="brand-cfg-preview" src="" onerror="driveImgFallback(this)" class="w-11 h-11 rounded-xl object-cover border border-slate-300" />
+                  <img id="brand-cfg-inst-preview" src="" onerror="driveImgFallback(this)" class="w-11 h-11 rounded-xl object-contain border border-slate-300 bg-white p-0.5 shrink-0" />
                   <div>
                     <label class="btn-secondary inline-block px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">
-                      Pilih Logo &amp; Favicon Baru
+                      Logo Institusi / Sekolah
+                      <input type="file" id="brand-cfg-inst-logo-input" accept="image/*" class="hidden" onchange="onInstitutionLogoPick(event)" />
+                    </label>
+                    <div id="brand-cfg-inst-logo-status" class="text-[11px] text-mut mt-0.5">Tampil bersama Logo Panitia</div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-3">
+                  <img id="brand-cfg-preview" src="" onerror="driveImgFallback(this)" class="w-11 h-11 rounded-xl object-cover border border-slate-300 shrink-0" />
+                  <div>
+                    <label class="btn-secondary inline-block px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">
+                      Logo Panitia &amp; Favicon
                       <input type="file" id="brand-cfg-logo-input" accept="image/*" class="hidden" onchange="onBrandLogoPick(event)" />
                     </label>
                     <div id="brand-cfg-logo-status" class="text-[11px] text-mut mt-0.5">Format PNG/JPG</div>
                   </div>
                 </div>
-                <button type="button" id="btn-save-branding" onclick="saveAppBranding()" class="btn-primary px-4 py-2.5 rounded-xl text-xs font-bold">Simpan Pengaturan &amp; Identitas</button>
+              </div>
+              <div class="flex justify-end">
+                <button type="button" id="btn-save-branding" onclick="saveAppBranding()" class="btn-primary px-5 py-2.5 rounded-xl text-xs font-bold">Simpan Pengaturan &amp; Dual Logo</button>
               </div>
             </div>
 
-            <!-- Cetak / Simpan PDF Laporan Kegiatan -->
-            <div class="card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 border-l-4 border-l-amber-600">
-              <div>
-                <h3 class="text-sm font-extrabold">Laporan Kegiatan Lengkap (Print / Save PDF)</h3>
-                <p class="text-xs text-mut">Gabungkan Dashboard, Peringkat Final, CBT, Akad Amanah, Presensi 3 Hari, dan Rundown dalam 1 laporan PDF siap cetak.</p>
+            <!-- Cetak / Simpan PDF Laporan Kegiatan & Sertifikat -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="card rounded-2xl p-4 flex flex-col justify-between gap-3 border-l-4 border-l-amber-600">
+                <div>
+                  <h3 class="text-sm font-extrabold">Laporan Kegiatan (Portrait / Landscape PDF)</h3>
+                  <p class="text-xs text-mut">Gabungkan Dashboard, Peringkat Final, CBT, Akad Amanah, Presensi, dan Rundown dalam PDF Portrait maupun Landscape.</p>
+                </div>
+                <button type="button" onclick="openReportBuilderModal()" class="btn-primary px-4 py-2.5 rounded-xl text-xs font-bold self-start">Cetak / Simpan PDF Laporan</button>
               </div>
-              <button type="button" onclick="openReportBuilderModal()" class="btn-primary px-4 py-2.5 rounded-xl text-xs font-bold shrink-0">Cetak / Simpan PDF Laporan</button>
+
+              <div class="card rounded-2xl p-4 flex flex-col justify-between gap-3 border-l-4 border-l-emerald-700">
+                <div>
+                  <h3 class="text-sm font-extrabold">Sertifikat Peserta A4 (Template Word &amp; Bawaan)</h3>
+                  <p class="text-xs text-mut">Unduh template Word A4 berisi <code>{{NAMA}}</code>, unggah desain Word Anda sendiri, atau pakai template bawaan untuk cetak 1, beberapa, atau semua peserta.</p>
+                </div>
+                <button type="button" onclick="openCertificateBuilderModal()" class="btn-primary px-4 py-2.5 rounded-xl text-xs font-bold self-start">Buka Pembuat Sertifikat A4</button>
+              </div>
             </div>
 
             <!-- Pengaturan API URL khusus Admin -->
@@ -1602,8 +1689,12 @@
 <!-- PRINT OVERLAY KARTU QR -->
 <div id="qr-print-overlay" class="hidden">
   <div class="no-print sticky top-0 z-10 bg-white border-b border-slate-200 px-4 py-3 -mx-3 flex flex-wrap items-center justify-between gap-2">
-    <div class="text-sm font-extrabold text-slate-900">Kartu QR Code Peserta Baitul Arqam 2026</div>
-    <div class="flex gap-2">
+    <div class="text-sm font-extrabold text-slate-900">Kartu QR Code Peserta</div>
+    <div class="flex flex-wrap items-center gap-2">
+      <div class="inline-flex rounded-xl border border-slate-300 overflow-hidden text-xs font-bold">
+        <button type="button" onclick="setPrintOrientation('portrait')" class="print-orient-p px-3 py-1.5 bg-emerald-700 text-white">Portrait</button>
+        <button type="button" onclick="setPrintOrientation('landscape')" class="print-orient-l px-3 py-1.5 bg-white text-slate-700">Landscape</button>
+      </div>
       <button type="button" onclick="window.print()" class="btn-primary px-4 py-2 rounded-xl text-xs font-bold">Cetak / Simpan PDF</button>
       <button type="button" onclick="document.getElementById('qr-print-overlay').classList.add('hidden')" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-200 text-slate-800">Tutup</button>
     </div>
@@ -1614,13 +1705,34 @@
 <!-- PRINT OVERLAY LAPORAN KEGIATAN PDF -->
 <div id="report-print-overlay" class="hidden">
   <div class="no-print sticky top-0 z-10 bg-white border-b border-slate-200 px-4 py-3 -mx-3 flex flex-wrap items-center justify-between gap-2">
-    <div class="text-sm font-extrabold text-slate-900">Pratinjau Laporan Kegiatan (Pilih "Save as PDF" saat mencetak)</div>
-    <div class="flex gap-2">
+    <div class="text-sm font-extrabold text-slate-900">Pratinjau Laporan Kegiatan (Pilih Portrait / Landscape lalu Save as PDF)</div>
+    <div class="flex flex-wrap items-center gap-2">
+      <div class="inline-flex rounded-xl border border-slate-300 overflow-hidden text-xs font-bold">
+        <button type="button" onclick="setPrintOrientation('portrait')" class="print-orient-p px-3 py-1.5 bg-emerald-700 text-white">Portrait</button>
+        <button type="button" onclick="setPrintOrientation('landscape')" class="print-orient-l px-3 py-1.5 bg-white text-slate-700">Landscape</button>
+      </div>
       <button type="button" onclick="window.print()" class="btn-primary px-4 py-2 rounded-xl text-xs font-bold">Print / Save PDF</button>
       <button type="button" onclick="document.getElementById('report-print-overlay').classList.add('hidden')" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-200 text-slate-800">Tutup</button>
     </div>
   </div>
   <div id="report-print-content" class="space-y-4"></div>
+</div>
+
+<!-- PRINT OVERLAY SERTIFIKAT A4 -->
+<div id="cert-print-overlay" class="hidden">
+  <div class="no-print sticky top-0 z-10 bg-white border-b border-slate-200 px-4 py-3 -mx-3 flex flex-wrap items-center justify-between gap-2">
+    <div id="cert-overlay-title" class="text-sm font-extrabold text-slate-900">Pratinjau Sertifikat Peserta (A4)</div>
+    <div class="flex flex-wrap items-center gap-2">
+      <div class="inline-flex rounded-xl border border-slate-300 overflow-hidden text-xs font-bold">
+        <button type="button" onclick="setPrintOrientation('portrait')" class="print-orient-p px-3 py-1.5 bg-emerald-700 text-white">Portrait</button>
+        <button type="button" onclick="setPrintOrientation('landscape')" class="print-orient-l px-3 py-1.5 bg-white text-slate-700">Landscape</button>
+      </div>
+      <button type="button" id="btn-cert-download-docx" onclick="downloadCurrentCertificatesDocx()" class="hidden px-4 py-2 rounded-xl text-xs font-bold bg-sky-700 text-white">Unduh File Word (.docx)</button>
+      <button type="button" onclick="window.print()" class="btn-primary px-4 py-2 rounded-xl text-xs font-bold">Print / Save PDF</button>
+      <button type="button" onclick="document.getElementById('cert-print-overlay').classList.add('hidden')" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-200 text-slate-800">Tutup</button>
+    </div>
+  </div>
+  <div id="cert-print-content" class="space-y-4 py-3"></div>
 </div>
 
 <div id="toast-box" class="hidden fixed top-16 sm:top-auto sm:bottom-5 left-3 right-3 sm:left-auto sm:right-5 sm:max-w-md z-[70] card px-4 py-3 rounded-2xl border-l-4 border-l-emerald-700 text-xs font-bold shadow-lg"></div>
@@ -1660,12 +1772,39 @@
   let profileNewPhotoBase64 = '';
   let accNewPhotoBase64 = '';
   let brandNewLogoBase64 = '';
+  let brandNewInstLogoBase64 = '';
+  let printOrientation = 'portrait'; // 'portrait' | 'landscape'
+  let certCustomDocxBuffer = null;
+  let certCustomDocxName = '';
+  let certSelectedNames = new Set();
+  let certRenderList = [];
+  let certCurrentMode = 'BUILTIN'; // 'BUILTIN' | 'DOCX'
+  let adminRosterList = [];
   let adminRundownDay = 0;
   let presensiCfgDate = '';
   let akadDraftScores = {};
   let dapsViewMode = 'ALL'; // 'ALL' | 'PUTRA' | 'PUTRI'
   let brandDraftGroupLabels = {};
   let brandDraftGroupGenders = {};
+
+  function setPrintOrientation(orient) {
+    printOrientation = orient === 'landscape' ? 'landscape' : 'portrait';
+    const st = $('dynamic-print-page-style');
+    if (st) {
+      st.textContent = printOrientation === 'landscape'
+        ? '@page { size: A4 landscape; margin: 7mm; }'
+        : '@page { size: A4 portrait; margin: 8mm; }';
+    }
+    document.querySelectorAll('.print-orient-p').forEach(b => {
+      b.className = 'print-orient-p px-3 py-1.5 ' + (printOrientation === 'portrait' ? 'bg-emerald-700 text-white' : 'bg-white text-slate-700');
+    });
+    document.querySelectorAll('.print-orient-l').forEach(b => {
+      b.className = 'print-orient-l px-3 py-1.5 ' + (printOrientation === 'landscape' ? 'bg-emerald-700 text-white' : 'bg-white text-slate-700');
+    });
+    document.querySelectorAll('.rep-page, .cert-page').forEach(el => {
+      el.classList.toggle('is-landscape', printOrientation === 'landscape');
+    });
+  }
 
   function getAppCfg() {
     return (publicData && publicData.appConfig) || (adminState && adminState.appConfig) || {};
@@ -1684,7 +1823,13 @@
     const cfg = getAppCfg();
     const gl = cfg.groupLabels || {};
     const custom = String(gl[String(k)] || '').trim();
-    return custom || ('Kelompok ' + k);
+    if (custom) return custom;
+    if (cfg.eventType === 'DAPS' && cfg.dapsSplitMode === 'DIPISAH') {
+      const n = Number(k);
+      if (n >= 1 && n <= 6) return 'Kelompok ' + n + ' Putra';
+      if (n >= 7 && n <= 12) return 'Kelompok ' + (n - 6) + ' Putri';
+    }
+    return 'Kelompok ' + k;
   }
 
   function togglePwdVis(inputId, btn) {
@@ -1714,6 +1859,16 @@
       if (fav) {
         fav.removeAttribute('type');
         fav.href = cfg.logoUrl;
+      }
+    }
+    if ($('brand-inst-logo-img')) {
+      if (cfg.institutionLogoUrl) {
+        $('brand-inst-logo-img').dataset.fbDone = '';
+        $('brand-inst-logo-img').onerror = function () { driveImgFallback(this); };
+        $('brand-inst-logo-img').src = cfg.institutionLogoUrl;
+        $('brand-inst-logo-img').classList.remove('hidden');
+      } else {
+        $('brand-inst-logo-img').classList.add('hidden');
       }
     }
     const showAkad = cfg.enableAkad !== false;
@@ -5580,18 +5735,129 @@
     finally { if (btn) { btn.disabled = false; btn.textContent = 'Tambahkan Peserta ke Sistem'; } }
   }
 
-  /* ---------- TARIK CALON PENDAFTARAN & ATUR PERTANYAAN PENDAFTARAN ---------- */
+  /* ---------- TARIK CALON PENDAFTARAN, MASTER NAMA EXCEL & ATUR PERTANYAAN ---------- */
   async function loadAdminPendaftaranTab(silent = false) {
     try {
+      const shareUrl = window.location.href.replace(/[^/]*$/, '') + 'pendaftaran.html';
+      if ($('adm-roster-share-url')) $('adm-roster-share-url').textContent = shareUrl;
       const res = await authCall({ action: 'adminGetPendaftaranData' });
       if (res.status !== 'ok') { if (!silent) showToast(res.message || 'Gagal memuat data pendaftaran.', 'error'); return; }
       adminState.pendaftaranQuestions = res.questions || [];
       adminDafCandidates = res.candidates || [];
+      adminRosterList = res.rosterList || [];
       if ($('adm-ps-daftar-badge')) $('adm-ps-daftar-badge').textContent = adminDafCandidates.length;
+      renderAdminRosterPreview();
       renderAdminPendaftaranCandidates();
       renderAdminPendaftaranQuestionsEditor();
-      if (!silent) showToast(`${adminDafCandidates.length} data pendaftaran dimuat.`, 'success');
+      if (!silent) showToast(`${adminRosterList.length} master nama & ${adminDafCandidates.length} pendaftar dimuat.`, 'success');
     } catch (err) { if (!silent) showToast(err.message, 'error'); }
+  }
+
+  function copyPendaftaranShareLink() {
+    const shareUrl = window.location.href.replace(/[^/]*$/, '') + 'pendaftaran.html';
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(shareUrl).then(() => showToast('Link pendaftaran disalin: ' + shareUrl, 'success')).catch(() => prompt('Salin link pendaftaran:', shareUrl));
+    } else {
+      prompt('Salin link pendaftaran:', shareUrl);
+    }
+  }
+
+  async function downloadPendaftaranRosterTemplate() {
+    showToast('Menyiapkan template Excel Daftar Nama...');
+    try {
+      await ensureXlsxLoaded();
+      const isDaps = getAppCfg().eventType === 'DAPS';
+      const rows = isDaps ? [
+        { 'No': 1, 'Nama Lengkap': 'Contoh: Ahmad Fauzi', 'Kelas / Jabatan': '12 Putra A', 'Putra/Putri': 'Putra', 'Keterangan': '' },
+        { 'No': 2, 'Nama Lengkap': 'Contoh: Muhammad Rizky', 'Kelas / Jabatan': '12 Putra B', 'Putra/Putri': 'Putra', 'Keterangan': '' },
+        { 'No': 3, 'Nama Lengkap': 'Contoh: Siti Aisyah', 'Kelas / Jabatan': '12 Putri A', 'Putra/Putri': 'Putri', 'Keterangan': '' },
+        { 'No': 4, 'Nama Lengkap': 'Contoh: Fatimah Az-Zahra', 'Kelas / Jabatan': '12 Putri B', 'Putra/Putri': 'Putri', 'Keterangan': '' }
+      ] : [
+        { 'No': 1, 'Nama Lengkap': 'Contoh: Ahmad Fauzi, S.Pd.', 'Kelas / Jabatan': 'Guru', 'Putra/Putri': 'Putra', 'Keterangan': '' },
+        { 'No': 2, 'Nama Lengkap': 'Contoh: Siti Aisyah, M.Pd.', 'Kelas / Jabatan': 'Musyrif/ah', 'Putra/Putri': 'Putri', 'Keterangan': '' }
+      ];
+      const wb = XLSX.utils.book_new();
+      const ws = XLSX.utils.json_to_sheet(rows);
+      ws['!cols'] = [{ wch: 6 }, { wch: 38 }, { wch: 18 }, { wch: 14 }, { wch: 24 }];
+      XLSX.utils.book_append_sheet(wb, ws, 'Daftar_Pendaftaran');
+      XLSX.writeFile(wb, isDaps ? 'Template_Daftar_Nama_DAPS.xlsx' : 'Template_Daftar_Nama_BA.xlsx');
+      showToast('Template Excel Daftar Nama berhasil diunduh.', 'success');
+    } catch (err) { showToast('Gagal unduh template: ' + err.message, 'error'); }
+  }
+
+  function renderAdminRosterPreview() {
+    const cnt = adminRosterList.length;
+    if ($('adm-roster-count-badge')) $('adm-roster-count-badge').textContent = cnt + ' nama';
+    const box = $('adm-roster-preview-list');
+    if (!box) return;
+    if (!cnt) {
+      box.innerHTML = '<div class="col-span-full text-mut py-2">Belum ada master daftar nama yang diunggah. Peserta tetap dapat mengetik manual, atau unggah Excel nama di atas agar peserta tinggal memilih namanya di <code>pendaftaran.html</code>.</div>';
+      return;
+    }
+    box.innerHTML = adminRosterList.map((r, idx) => `
+      <div class="subcard rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="font-bold truncate">${idx + 1}. ${esc(r.nama)}</div>
+          <div class="text-[10px] text-mut truncate">${esc([r.kelasAsal, r.gender].filter(Boolean).join(' • ') || '-')}</div>
+        </div>
+        <span class="px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 ${r.submitted ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${r.submitted ? '✓ Daftar' : 'Belum'}</span>
+      </div>`).join('');
+  }
+
+  async function onRosterExcelPick(e) {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    try {
+      await ensureXlsxLoaded();
+      const buf = await file.arrayBuffer();
+      const wb = XLSX.read(buf, { type: 'array' });
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+      const items = [];
+      rows.forEach((r, idx) => {
+        if (!Array.isArray(r) || !r.length) return;
+        const c0 = String(r[0] || '').trim();
+        const c1 = String(r[1] || '').trim();
+        if (idx === 0 && /nama/i.test(c0 + ' ' + c1)) return;
+        if (/^contoh:/i.test(c0) || /^contoh:/i.test(c1)) return;
+        let nama = '', kelasAsal = '', gender = '', catatan = '';
+        if ((!c0 || /^\d+$/.test(c0)) && c1) {
+          nama = c1;
+          kelasAsal = String(r[2] || '').trim();
+          gender = String(r[3] || '').trim();
+          catatan = String(r[4] || '').trim();
+        } else if (c0 && !/^\d+$/.test(c0)) {
+          nama = c0;
+          kelasAsal = String(r[1] || '').trim();
+          gender = String(r[2] || '').trim();
+          catatan = String(r[3] || '').trim();
+        }
+        if (nama) items.push({ nama, kelasAsal, gender, catatan });
+      });
+      if (!items.length) { showToast('Tidak ada baris nama valid di file Excel.', 'warn'); return; }
+      const alsoAddPeserta = Boolean($('adm-roster-also-peserta')?.checked);
+      showToast(`Mengunggah ${items.length} nama ke master pendaftaran...`, 'info');
+      const res = await authCall({ action: 'adminImportPendaftaranRoster', items, alsoAddPeserta, replace: false });
+      showToast(res.message, res.status === 'ok' ? 'success' : 'error');
+      if (res.status === 'ok') {
+        await loadAdminAll();
+        await loadAdminPendaftaranTab(true);
+        loadPublicOverview(true);
+      }
+    } catch (err) { showToast('Gagal baca Excel: ' + err.message, 'error'); }
+    finally { e.target.value = ''; }
+  }
+
+  async function clearAdminPendaftaranRoster() {
+    if (!confirm('Kosongkan seluruh Master Daftar Nama Pendaftaran?')) return;
+    try {
+      const res = await authCall({ action: 'adminClearPendaftaranRoster' });
+      showToast(res.message, res.status === 'ok' ? 'success' : 'error');
+      if (res.status === 'ok') {
+        adminRosterList = [];
+        renderAdminRosterPreview();
+      }
+    } catch (err) { showToast(err.message, 'error'); }
   }
 
   function getFilteredPendaftaranCandidates() {
@@ -5776,7 +6042,19 @@
     } catch (err) { showToast(err.message, 'error'); }
   }
 
-  /* ---------- DISTRIBUSI KELOMPOK PESERTA (6 - 20+ INSTRUKTUR) ---------- */
+  /* ---------- DISTRIBUSI KELOMPOK PESERTA (EKSKLUSIF, PISAH PUTRA/PUTRI & URUT KELAS DAPS) ---------- */
+  function sortByClassAndNameForDistribution(arr) {
+    return arr.slice().sort((a, b) => {
+      const ga = String(a.gender || '').toLowerCase();
+      const gb = String(b.gender || '').toLowerCase();
+      if (ga !== gb) return ga.localeCompare(gb, 'id');
+      const ca = String(a.kelasAsal || getGroupLabel(a.kelompok) || '').toLowerCase();
+      const cb = String(b.kelasAsal || getGroupLabel(b.kelompok) || '').toLowerCase();
+      if (ca !== cb) return ca.localeCompare(cb, 'id');
+      return String(a.nama || '').localeCompare(String(b.nama || ''), 'id');
+    });
+  }
+
   function initAdminGroupDistributorDraft() {
     if (!adminState) return;
     const cfg = getAppCfg();
@@ -5784,13 +6062,17 @@
       no: p.no,
       nama: p.nama,
       kelompok: Math.max(1, Number(p.kelompok || 1)),
+      kelasAsal: p.kelasAsal || '',
       gender: p.gender || '',
+      groupAssigned: p.groupAssigned !== false,
       tutor: p.tutor || '',
       photoUrl: p.photoUrl || ''
     }));
+    const isDapsSplit = cfg.eventType === 'DAPS' && cfg.dapsSplitMode === 'DIPISAH';
+    if ($('adm-grp-daps-bar')) $('adm-grp-daps-bar').classList.toggle('hidden', !isDapsSplit);
     const insAccounts = (adminState.accounts || []).filter(a => a.role === 'INSTRUKTUR' && a.status === 'Aktif');
     const maxK = Math.max(
-      cfg.eventType === 'DAPS' ? 6 : 6,
+      isDapsSplit ? 12 : 6,
       insAccounts.length || 6,
       ...(adminState.activeGroups || [6]),
       ...adminGrpDraft.map(x => x.kelompok)
@@ -5812,11 +6094,64 @@
     return map;
   }
 
+  function autoDistributeDapsSplit(shuffle) {
+    if (!adminGrpDraft.length) { showToast('Belum ada peserta untuk didistribusikan.', 'warn'); return; }
+    const tMap = getTutorByGroupClientMap();
+    const putra = adminGrpDraft.filter(p => matchDapsGender(p, 'PUTRA'));
+    const putri = adminGrpDraft.filter(p => matchDapsGender(p, 'PUTRI'));
+    const rest = adminGrpDraft.filter(p => !matchDapsGender(p, 'PUTRA') && !matchDapsGender(p, 'PUTRI'));
+
+    function shuffleArr(a) {
+      const c = a.slice();
+      for (let i = c.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const t = c[i]; c[i] = c[j]; c[j] = t;
+      }
+      return c;
+    }
+
+    const pList = shuffle ? shuffleArr(putra) : sortByClassAndNameForDistribution(putra);
+    const piList = shuffle ? shuffleArr(putri) : sortByClassAndNameForDistribution(putri);
+
+    // Putra -> Kelompok 1..6 (index 1..6)
+    pList.forEach((it, idx) => {
+      const k = (idx % 6) + 1;
+      it.kelompok = k;
+      it.gender = 'Putra';
+      it.groupAssigned = true;
+      it.tutor = tMap[k] || '';
+    });
+    // Putri -> Kelompok 1..6 Putri (index 7..12)
+    piList.forEach((it, idx) => {
+      const k = 7 + (idx % 6);
+      it.kelompok = k;
+      it.gender = 'Putri';
+      it.groupAssigned = true;
+      it.tutor = tMap[k] || '';
+    });
+    rest.forEach((it, idx) => {
+      const k = (idx % 12) + 1;
+      it.kelompok = k;
+      it.groupAssigned = true;
+      it.tutor = tMap[k] || '';
+    });
+
+    if ($('grp-target-count')) $('grp-target-count').value = 12;
+    adminGrpDraft = pList.concat(piList, rest);
+    renderAdminGroupDistributor();
+    showToast(`${pList.length} Putra → Kel 1–6 Putra & ${piList.length} Putri → Kel 1–6 Putri (${shuffle ? 'Campur Acak' : 'Urut Kelas'}). Klik "Simpan & Terapkan Kelompok".`, 'info');
+  }
+
   function autoDistributeParticipantsEvenly(shuffle) {
     if (!adminGrpDraft.length) { showToast('Belum ada peserta untuk didistribusikan.', 'warn'); return; }
+    const cfg = getAppCfg();
+    if (cfg.eventType === 'DAPS' && cfg.dapsSplitMode === 'DIPISAH') {
+      autoDistributeDapsSplit(shuffle);
+      return;
+    }
     const nGrp = Math.max(1, Math.min(30, parseInt($('grp-target-count')?.value || '6', 10) || 6));
     const tMap = getTutorByGroupClientMap();
-    const list = adminGrpDraft.slice();
+    let list = sortByClassAndNameForDistribution(adminGrpDraft);
     if (shuffle) {
       for (let i = list.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
@@ -5826,6 +6161,7 @@
     list.forEach((it, idx) => {
       const k = (idx % nGrp) + 1;
       it.kelompok = k;
+      it.groupAssigned = true;
       it.tutor = tMap[k] || '';
     });
     adminGrpDraft = list;
@@ -5834,75 +6170,150 @@
   }
 
   function setSingleParticipantGroupDraft(nama, newKel) {
+    const cfg = getAppCfg();
     const tMap = getTutorByGroupClientMap();
-    const k = Math.max(1, Math.min(30, parseInt(newKel || '1', 10) || 1));
     const item = adminGrpDraft.find(x => x.nama === nama);
-    if (item) {
-      item.kelompok = k;
-      if (tMap[k]) item.tutor = tMap[k];
+    if (!item) return;
+    if (newKel === 'UNASSIGN') {
+      item.groupAssigned = false;
+      renderAdminGroupDistributor();
+      return;
     }
+    const k = Math.max(1, Math.min(30, parseInt(newKel || '1', 10) || 1));
+    if (cfg.eventType === 'DAPS' && cfg.dapsSplitMode === 'DIPISAH') {
+      const targetIsPutri = k >= 7 && k <= 12;
+      if (item.gender === 'Putra' && targetIsPutri) {
+        showToast(`${item.nama} (Putra) tidak boleh masuk Kelompok Putri.`, 'warn');
+        renderAdminGroupDistributor();
+        return;
+      }
+      if (item.gender === 'Putri' && k >= 1 && k <= 6) {
+        showToast(`${item.nama} (Putri) tidak boleh masuk Kelompok Putra.`, 'warn');
+        renderAdminGroupDistributor();
+        return;
+      }
+    }
+    item.kelompok = k;
+    item.groupAssigned = true;
+    if (tMap[k]) item.tutor = tMap[k];
     renderAdminGroupDistributor();
+  }
+
+  function openGroupMemberPickerModal(k) {
+    const cfg = getAppCfg();
+    const isDapsSplit = cfg.eventType === 'DAPS' && cfg.dapsSplitMode === 'DIPISAH';
+    const kLabel = getGroupLabel(k);
+    const curMembers = adminGrpDraft.filter(x => x.groupAssigned && x.kelompok === k);
+    // Eksklusif: peserta yang SUDAH dipilih di kelompok lain tidak dapat dipilih masuk kelompok ini kecuali dilepas dulu
+    const availablePool = sortByClassAndNameForDistribution(adminGrpDraft).filter(x => {
+      if (x.groupAssigned) return false;
+      if (isDapsSplit && k >= 1 && k <= 6 && x.gender === 'Putri') return false;
+      if (isDapsSplit && k >= 7 && k <= 12 && x.gender === 'Putra') return false;
+      return true;
+    });
+    const takenByOthers = adminGrpDraft.filter(x => x.groupAssigned && x.kelompok !== k).length;
+
+    openModal(
+      `Kelola Anggota — ${kLabel}`,
+      `<div class="space-y-3 text-xs">
+        <div class="subcard rounded-xl p-2.5 text-[11px] text-mut">
+          <strong>Aturan Eksklusif:</strong> Peserta yang sudah dipilih masuk ke kelompok lain (${takenByOthers} orang) <strong>terkunci</strong> &amp; tidak dapat dipilih ke kelompok ini agar tidak tumpang tindih. Lepas peserta dari kelompoknya terlebih dahulu bila ingin dipindah.
+        </div>
+        <div>
+          <div class="font-extrabold mb-1.5 text-emerald-700 dark:text-emerald-400">Anggota Saat Ini (${curMembers.length} Orang)</div>
+          <div class="space-y-1 max-h-40 overflow-y-auto">
+            ${curMembers.length ? curMembers.map(m => `
+              <div class="subcard rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-2">
+                <span class="font-bold truncate">${esc(m.nama)} ${m.kelasAsal ? `(${esc(m.kelasAsal)})` : ''}</span>
+                <button type="button" onclick="setSingleParticipantGroupDraft('${esc(m.nama).replace(/'/g, '&#39;')}','UNASSIGN');openGroupMemberPickerModal(${k})" class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold shrink-0">Keluarkan</button>
+              </div>`).join('') : '<p class="text-mut">Belum ada anggota.</p>'}
+          </div>
+        </div>
+        <div>
+          <div class="font-extrabold mb-1.5">Tambah Peserta Tersedia (${availablePool.length} Orang belum berkelompok)</div>
+          <div class="space-y-1 max-h-48 overflow-y-auto">
+            ${availablePool.length ? availablePool.map(m => `
+              <div class="subcard rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-2">
+                <span class="font-semibold truncate">${esc(m.nama)} ${m.kelasAsal ? `(${esc(m.kelasAsal)})` : ''}</span>
+                <button type="button" onclick="setSingleParticipantGroupDraft('${esc(m.nama).replace(/'/g, '&#39;')}',${k});openGroupMemberPickerModal(${k})" class="px-2.5 py-1 rounded bg-emerald-700 text-white text-[10px] font-bold shrink-0">+ Masukkan</button>
+              </div>`).join('') : '<p class="text-mut">Semua peserta yang sesuai sudah masuk kelompok.</p>'}
+          </div>
+        </div>
+      </div>`,
+      `<button type="button" onclick="closeModal()" class="btn-primary px-4 py-2 rounded-xl text-xs font-bold">Selesai</button>`
+    );
   }
 
   function renderAdminGroupDistributor() {
     if (!adminState) return;
     const cfg = getAppCfg();
     const maxCap = Number(cfg.maxPerClass || 50);
+    const isDapsSplit = cfg.eventType === 'DAPS' && cfg.dapsSplitMode === 'DIPISAH';
+    if ($('adm-grp-daps-bar')) $('adm-grp-daps-bar').classList.toggle('hidden', !isDapsSplit);
     const tMap = getTutorByGroupClientMap();
     const insCount = (adminState.accounts || []).filter(a => a.role === 'INSTRUKTUR' && a.status === 'Aktif').length;
+    const unCnt = adminGrpDraft.filter(x => !x.groupAssigned).length;
     if ($('grp-ins-count-note')) {
-      $('grp-ins-count-note').textContent = `${adminGrpDraft.length} Peserta • Maks ${maxCap}/Kelas • ${insCount} Instruktur`;
+      $('grp-ins-count-note').textContent = `${adminGrpDraft.length} Peserta (${unCnt} blm berkelompok) • Maks ${maxCap} • ${insCount} Instruktur`;
     }
 
-    const nTarget = Math.max(1, Math.min(30, parseInt($('grp-target-count')?.value || '6', 10) || 6));
+    const nTarget = Math.max(1, Math.min(30, parseInt($('grp-target-count')?.value || (isDapsSplit ? '12' : '6'), 10) || 6));
     const maxGrp = Math.max(nTarget, ...adminGrpDraft.map(x => x.kelompok), ...(adminState.activeGroups || [1]));
     const grpNums = [];
     for (let g = 1; g <= maxGrp; g++) grpNums.push(g);
 
     const counts = {};
     grpNums.forEach(g => counts[g] = 0);
-    adminGrpDraft.forEach(x => { counts[x.kelompok] = (counts[x.kelompok] || 0) + 1; });
+    adminGrpDraft.filter(x => x.groupAssigned).forEach(x => { counts[x.kelompok] = (counts[x.kelompok] || 0) + 1; });
 
     if ($('adm-grp-summary-cards')) {
       $('adm-grp-summary-cards').innerHTML = grpNums.map(g => {
         const c = counts[g] || 0;
         const over = c > maxCap;
         return `
-        <div class="subcard rounded-xl px-2.5 py-2 ${over ? 'border border-rose-400 bg-rose-50/50 dark:bg-rose-950/30' : ''}">
+        <button type="button" onclick="openGroupMemberPickerModal(${g})" class="text-left subcard rounded-xl px-2.5 py-2 hover:ring-2 hover:ring-emerald-500 transition ${over ? 'border border-rose-400 bg-rose-50/50 dark:bg-rose-950/30' : ''}">
           <div class="flex items-center justify-between gap-1 font-extrabold">
             <span class="text-emerald-700 dark:text-emerald-400 truncate">${esc(getGroupLabel(g))}</span>
             <span class="shrink-0 ${over ? 'text-rose-600' : ''}">${c}/${maxCap}</span>
           </div>
-          <div class="text-[10px] text-mut truncate">${esc(tMap[g] || 'Belum ada instruktur')}</div>
-        </div>`;
+          <div class="text-[10px] text-mut truncate">${esc(tMap[g] || 'Klik untuk kelola anggota')}</div>
+        </button>`;
       }).join('');
     }
 
     const fSel = $('adm-grp-filter');
     if (fSel) {
       const prevF = fSel.value;
-      fSel.innerHTML = '<option value="">Tampilkan Semua Kelompok / Kelas</option>' + grpNums.map(g => `<option value="${g}">${esc(getGroupLabel(g))} (${counts[g] || 0}/${maxCap})</option>`).join('');
+      fSel.innerHTML = '<option value="">Semua Kelompok / Kelas</option>' + grpNums.map(g => `<option value="${g}">${esc(getGroupLabel(g))} (${counts[g] || 0}/${maxCap})</option>`).join('');
       if (prevF && grpNums.some(g => String(g) === prevF)) fSel.value = prevF;
     }
 
     const q = ($('adm-grp-search')?.value || '').trim().toLowerCase();
     const kf = $('adm-grp-filter')?.value || '';
-    const vis = adminGrpDraft.filter(p => {
-      if (kf && String(p.kelompok) !== kf) return false;
-      return `${p.nama} k${p.kelompok} ${getGroupLabel(p.kelompok)} ${p.tutor}`.toLowerCase().includes(q);
+    const af = $('adm-grp-assign-filter')?.value || 'ALL';
+    const sorted = sortByClassAndNameForDistribution(adminGrpDraft);
+    const vis = sorted.filter(p => {
+      if (af === 'UNASSIGNED' && p.groupAssigned) return false;
+      if (af === 'ASSIGNED' && !p.groupAssigned) return false;
+      if (kf && (!p.groupAssigned || String(p.kelompok) !== kf)) return false;
+      return `${p.nama} ${p.kelasAsal || ''} k${p.kelompok} ${getGroupLabel(p.kelompok)} ${p.tutor}`.toLowerCase().includes(q);
     });
 
     if ($('adm-grp-assign-list')) {
       $('adm-grp-assign-list').innerHTML = vis.length ? vis.map(p => {
         const nmEnc = esc(p.nama).replace(/'/g, '&#39;');
+        const allowedGrps = isDapsSplit && p.gender
+          ? grpNums.filter(g => (p.gender === 'Putra' ? (g >= 1 && g <= 6) : (g >= 7 && g <= 12)))
+          : grpNums;
         return `
-        <div class="subcard rounded-xl p-2.5 flex items-center justify-between gap-2">
+        <div class="subcard rounded-xl p-2.5 flex items-center justify-between gap-2 ${!p.groupAssigned ? 'border-l-4 border-l-amber-500' : ''}">
           <div class="min-w-0">
             <div class="font-extrabold truncate">${esc(p.nama)}</div>
-            <div class="text-[10px] text-mut truncate">${esc(tMap[p.kelompok] || p.tutor || 'Tanpa instruktur')}${p.gender ? ' • ' + esc(p.gender) : ''}</div>
+            <div class="text-[10px] text-mut truncate">${p.kelasAsal ? esc(p.kelasAsal) + ' • ' : ''}${p.gender ? esc(p.gender) + ' • ' : ''}${p.groupAssigned ? esc(tMap[p.kelompok] || p.tutor || 'Tanpa instruktur') : '<strong class="text-amber-700 dark:text-amber-400">Belum dipilih kelompok</strong>'}</div>
           </div>
           <select onchange="setSingleParticipantGroupDraft('${nmEnc}', this.value)" class="inp rounded-lg px-2 py-1 font-extrabold shrink-0">
-            ${grpNums.map(g => `<option value="${g}" ${p.kelompok === g ? 'selected' : ''}>${esc(getGroupLabel(g))}</option>`).join('')}
+            <option value="UNASSIGN" ${!p.groupAssigned ? 'selected' : ''}>-- Belum Dipilih --</option>
+            ${allowedGrps.map(g => `<option value="${g}" ${p.groupAssigned && p.kelompok === g ? 'selected' : ''}>${esc(getGroupLabel(g))}</option>`).join('')}
           </select>
         </div>`;
       }).join('') : '<p class="text-xs text-mut col-span-2 text-center py-4">Tidak ada peserta cocok.</p>';
@@ -5918,7 +6329,14 @@
       const res = await authCall({
         action: 'adminSaveParticipantGroups',
         minGroups: nTarget,
-        items: adminGrpDraft.map(x => ({ nama: x.nama, kelompok: x.kelompok, tutor: x.tutor }))
+        items: adminGrpDraft.map(x => ({
+          nama: x.nama,
+          kelompok: x.kelompok,
+          kelasAsal: x.kelasAsal || '',
+          gender: x.gender || '',
+          groupAssigned: x.groupAssigned !== false,
+          tutor: x.tutor
+        }))
       });
       showToast(res.message, res.status === 'ok' ? 'success' : 'error');
       if (res.status === 'ok') {
@@ -6090,37 +6508,56 @@
   }
 
   /* ---------- ADMIN: BRANDING (LOGO, FAVICON, NAMA & TITLE) ---------- */
+  async function compressBrandingImgFile(file) {
+    const isPng = file.type === 'image/png';
+    return await new Promise((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          const max = 256;
+          let w = img.width, h = img.height;
+          if (w > max || h > max) { if (w > h) { h = Math.round(h * max / w); w = max; } else { w = Math.round(w * max / h); h = max; } }
+          const c = document.createElement('canvas'); c.width = w; c.height = h;
+          const ctx = c.getContext('2d');
+          if (!isPng) { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h); }
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(c.toDataURL(isPng ? 'image/png' : 'image/jpeg', 0.9));
+        };
+        img.onerror = reject; img.src = ev.target.result;
+      };
+      r.onerror = reject; r.readAsDataURL(file);
+    });
+  }
+
   async function onBrandLogoPick(e) {
     const file = e.target.files && e.target.files[0];
     if (!file) return;
-    $('brand-cfg-logo-status').textContent = 'Memproses logo...';
+    $('brand-cfg-logo-status').textContent = 'Memproses logo panitia...';
     try {
-      const isPng = file.type === 'image/png';
-      brandNewLogoBase64 = await new Promise((resolve, reject) => {
-        const r = new FileReader();
-        r.onload = ev => {
-          const img = new Image();
-          img.onload = () => {
-            const max = 256;
-            let w = img.width, h = img.height;
-            if (w > max || h > max) { if (w > h) { h = Math.round(h * max / w); w = max; } else { w = Math.round(w * max / h); h = max; } }
-            const c = document.createElement('canvas'); c.width = w; c.height = h;
-            const ctx = c.getContext('2d');
-            if (!isPng) { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h); }
-            ctx.drawImage(img, 0, 0, w, h);
-            resolve(c.toDataURL(isPng ? 'image/png' : 'image/jpeg', 0.9));
-          };
-          img.onerror = reject; img.src = ev.target.result;
-        };
-        r.onerror = reject; r.readAsDataURL(file);
-      });
+      brandNewLogoBase64 = await compressBrandingImgFile(file);
       $('brand-cfg-preview').src = brandNewLogoBase64;
-      $('brand-cfg-logo-status').textContent = 'Logo siap disimpan ✓';
+      $('brand-cfg-logo-status').textContent = 'Logo panitia siap disimpan ✓';
     } catch (err) {
       brandNewLogoBase64 = '';
       $('brand-cfg-logo-status').textContent = 'Gagal memproses logo';
     }
   }
+
+  async function onInstitutionLogoPick(e) {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    if ($('brand-cfg-inst-logo-status')) $('brand-cfg-inst-logo-status').textContent = 'Memproses logo institusi...';
+    try {
+      brandNewInstLogoBase64 = await compressBrandingImgFile(file);
+      if ($('brand-cfg-inst-preview')) $('brand-cfg-inst-preview').src = brandNewInstLogoBase64;
+      if ($('brand-cfg-inst-logo-status')) $('brand-cfg-inst-logo-status').textContent = 'Logo institusi siap disimpan ✓';
+    } catch (err) {
+      brandNewInstLogoBase64 = '';
+      if ($('brand-cfg-inst-logo-status')) $('brand-cfg-inst-logo-status').textContent = 'Gagal memproses logo';
+    }
+  }
+
   function syncBrandingEditorFromConfig(cfg) {
     if (!cfg) return;
     if ($('brand-cfg-event-type')) $('brand-cfg-event-type').value = cfg.eventType || 'BAITUL_ARQAM';
@@ -6133,6 +6570,7 @@
     if ($('brand-cfg-daps-split')) $('brand-cfg-daps-split').value = cfg.dapsSplitMode || 'DISATUKAN';
     if ($('brand-cfg-max-class')) $('brand-cfg-max-class').value = cfg.maxPerClass || 50;
     if ($('brand-cfg-preview') && cfg.logoUrl) $('brand-cfg-preview').src = cfg.logoUrl;
+    if ($('brand-cfg-inst-preview') && cfg.institutionLogoUrl) $('brand-cfg-inst-preview').src = cfg.institutionLogoUrl;
     brandDraftGroupLabels = { ...(cfg.groupLabels || {}) };
     brandDraftGroupGenders = { ...(cfg.groupGenders || {}) };
     renderBrandClassLabelsEditor();
@@ -6165,17 +6603,31 @@
   }
 
   function fillDaps6ClassLabels(notify = true) {
-    brandDraftGroupLabels = {
-      '1': '12 Putra A', '2': '12 Putra B', '3': '12 Putra C',
-      '4': '12 Putri A', '5': '12 Putri B', '6': '12 Putri C'
-    };
-    brandDraftGroupGenders = {
-      '1': 'Putra', '2': 'Putra', '3': 'Putra',
-      '4': 'Putri', '5': 'Putri', '6': 'Putri'
-    };
+    const splitMode = ($('brand-cfg-daps-split')?.value || 'DIPISAH') === 'DIPISAH';
+    if (splitMode) {
+      brandDraftGroupLabels = {
+        '1': 'Kelompok 1 Putra', '2': 'Kelompok 2 Putra', '3': 'Kelompok 3 Putra',
+        '4': 'Kelompok 4 Putra', '5': 'Kelompok 5 Putra', '6': 'Kelompok 6 Putra',
+        '7': 'Kelompok 1 Putri', '8': 'Kelompok 2 Putri', '9': 'Kelompok 3 Putri',
+        '10': 'Kelompok 4 Putri', '11': 'Kelompok 5 Putri', '12': 'Kelompok 6 Putri'
+      };
+      brandDraftGroupGenders = {
+        '1': 'Putra', '2': 'Putra', '3': 'Putra', '4': 'Putra', '5': 'Putra', '6': 'Putra',
+        '7': 'Putri', '8': 'Putri', '9': 'Putri', '10': 'Putri', '11': 'Putri', '12': 'Putri'
+      };
+    } else {
+      brandDraftGroupLabels = {
+        '1': '12 Putra A', '2': '12 Putra B', '3': '12 Putra C',
+        '4': '12 Putri A', '5': '12 Putri B', '6': '12 Putri C'
+      };
+      brandDraftGroupGenders = {
+        '1': 'Putra', '2': 'Putra', '3': 'Putra',
+        '4': 'Putri', '5': 'Putri', '6': 'Putri'
+      };
+    }
     if ($('brand-cfg-classes-wrap')) $('brand-cfg-classes-wrap').classList.remove('hidden');
     renderBrandClassLabelsEditor();
-    if (notify) showToast('Label 6 kelas DAPS (12 Putra A–C & 12 Putri A–C) diterapkan di formulir. Klik "Simpan Pengaturan & Identitas" untuk menyimpan.', 'info');
+    if (notify) showToast(splitMode ? 'Label Kelompok 1–6 Putra & Kelompok 1–6 Putri diterapkan. Klik "Simpan Pengaturan & Dual Logo".' : 'Label 6 kelas DAPS diterapkan. Klik "Simpan Pengaturan & Dual Logo".', 'info');
   }
 
   function applyEventPreset(preset) {
@@ -6254,26 +6706,29 @@
         maxPerClass: Number($('brand-cfg-max-class')?.value || 50),
         groupLabels: cleanLabels,
         groupGenders: cleanGenders,
-        logoBase64: brandNewLogoBase64
+        logoBase64: brandNewLogoBase64,
+        institutionLogoBase64: brandNewInstLogoBase64
       });
       showToast(res.message, res.status === 'ok' ? 'success' : 'error');
       if (res.status === 'ok' && res.appConfig) {
         brandNewLogoBase64 = '';
+        brandNewInstLogoBase64 = '';
         if (publicData) publicData.appConfig = res.appConfig;
         applyAppBranding(res.appConfig);
         await loadAdminAll();
         loadPublicOverview(true);
       }
     } catch (err) { showToast(err.message, 'error'); }
-    finally { btn.disabled = false; btn.textContent = 'Simpan Pengaturan & Identitas'; }
+    finally { btn.disabled = false; btn.textContent = 'Simpan Pengaturan & Dual Logo'; }
   }
 
-  /* ---------- PRINT / SAVE PDF LAPORAN ---------- */
+  /* ---------- PRINT / SAVE PDF LAPORAN (DUAL LOGO & PORTRAIT/LANDSCAPE) ---------- */
   function buildReportKopHtml(cfg, generatedAt, docTitle, subBadge) {
     return `
       <div class="rep-kop">
-        <div style="display:flex;align-items:center;gap:12px">
-          ${cfg.logoUrl ? `<img src="${esc(cfg.logoUrl)}" style="width:48px;height:48px;object-fit:contain;border-radius:8px" />` : ''}
+        <div style="display:flex;align-items:center;gap:10px">
+          ${cfg.institutionLogoUrl ? `<img src="${esc(cfg.institutionLogoUrl)}" style="width:46px;height:46px;object-fit:contain;border-radius:8px;background:#fff;border:1px solid #e2e8f0;padding:2px" />` : ''}
+          ${cfg.logoUrl ? `<img src="${esc(cfg.logoUrl)}" style="width:46px;height:46px;object-fit:contain;border-radius:8px" />` : ''}
           <div>
             <div style="font-size:10px;font-weight:800;color:#047857;text-transform:uppercase;letter-spacing:.05em">${esc(cfg.subtitle || 'PPDA Garut')}</div>
             <div style="font-size:16px;font-weight:800;color:#0F172A">${esc(docTitle || ('LAPORAN KEGIATAN — ' + (cfg.title || 'Baitul Arqam 2026')))}</div>
@@ -6282,6 +6737,367 @@
         </div>
         ${subBadge ? `<div style="font-size:9.5px;font-weight:800;color:#065F46;background:#ECFDF5;border:1px solid #A7F3D0;padding:4px 9px;border-radius:8px;white-space:nowrap">${esc(subBadge)}</div>` : ''}
       </div>`;
+  }
+
+  /* ---------- SERTIFIKAT A4 (TEMPLATE WORD .DOCX & TEMPLATE BAWAAN) ---------- */
+  async function ensureCertLibsLoaded(needDocxPreview) {
+    const loadScript = (src) => new Promise((res, rej) => {
+      const s = document.createElement('script');
+      s.src = src; s.onload = res; s.onerror = () => rej(new Error('Gagal memuat ' + src));
+      document.head.appendChild(s);
+    });
+    if (!window.JSZip) await loadScript('https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js');
+    if (needDocxPreview && !window.docx) await loadScript('https://cdn.jsdelivr.net/npm/docx-preview@0.3.3/dist/docx-preview.min.js');
+  }
+
+  function xmlEscCert(s) {
+    return String(s === undefined || s === null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+  }
+
+  async function downloadWordA4TemplateWithPlaceholder() {
+    showToast('Membuat template Word (.docx) A4...');
+    try {
+      await ensureCertLibsLoaded(false);
+      const orient = $('cert-orient-sel')?.value || 'landscape';
+      const wTw = orient === 'landscape' ? '16838' : '11906';
+      const hTw = orient === 'landscape' ? '11906' : '16838';
+      const orientAttr = orient === 'landscape' ? ' w:orient="landscape"' : '';
+      const spaceBefore = orient === 'landscape' ? '4200' : '6400';
+
+      const zip = new JSZip();
+      zip.file('[Content_Types].xml',
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+        '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+        '<Default Extension="xml" ContentType="application/xml"/>' +
+        '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>' +
+        '</Types>');
+      zip.file('_rels/.rels',
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+        '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>' +
+        '</Relationships>');
+      zip.file('word/document.xml',
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">' +
+        '<w:body>' +
+        '<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:before="' + spaceBefore + '" w:after="240"/></w:pPr>' +
+        '<w:r><w:rPr><w:rFonts w:ascii="Georgia" w:hAnsi="Georgia"/><w:b/><w:sz w:val="56"/><w:szCs w:val="56"/><w:color w:val="065F46"/></w:rPr>' +
+        '<w:t>{{NAMA}}</w:t></w:r></w:p>' +
+        '<w:sectPr><w:pgSz w:w="' + wTw + '" w:h="' + hTw + '"' + orientAttr + '/><w:pgMar w:top="720" w:right="720" w:bottom="720" w:left="720"/></w:sectPr>' +
+        '</w:body></w:document>');
+
+      const blob = await zip.generateAsync({ type: 'blob' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `Template_Sertifikat_A4_${orient.toUpperCase()}_NAMA.docx`;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+      showToast('Template Word (.docx) A4 berhasil diunduh! Silakan desain di Microsoft Word dan sisipkan tulisan {{NAMA}} di posisi yang diinginkan.', 'success');
+    } catch (err) {
+      showToast('Gagal membuat template Word: ' + err.message, 'error');
+    }
+  }
+
+  async function fillDocxPlaceholders(templateBuffer, dataObj) {
+    const zip = await JSZip.loadAsync(templateBuffer);
+    const targets = Object.keys(zip.files).filter(f => /^word\/(document|header\d*|footer\d*)\.xml$/i.test(f));
+    const replacements = {
+      'NAMA': dataObj.nama || '',
+      'KELAS': dataObj.kelasLabel || ('Kelompok ' + (dataObj.kelompok || '-')),
+      'KELOMPOK': dataObj.kelasLabel || ('Kelompok ' + (dataObj.kelompok || '-')),
+      'PERINGKAT': dataObj.rank ? String(dataObj.rank) : '-',
+      'LEVEL': dataObj.level || '-',
+      'POIN': String(round2(dataObj.totalPoint || 0)),
+      'ACARA': dataObj.acara || '',
+      'TANGGAL': dataObj.tanggal || ''
+    };
+    const tokenRegex = /(\{\{\s*(NAMA|KELAS|KELOMPOK|PERINGKAT|LEVEL|POIN|ACARA|TANGGAL)\s*\}\}|\[\s*(NAMA|KELAS|KELOMPOK|PERINGKAT|LEVEL|POIN|ACARA|TANGGAL)\s*\]|\$\{\s*(NAMA|KELAS|KELOMPOK|PERINGKAT|LEVEL|POIN|ACARA|TANGGAL)\s*\})/gi;
+
+    for (const path of targets) {
+      const xmlStr = await zip.file(path).async('string');
+      const doc = new DOMParser().parseFromString(xmlStr, 'application/xml');
+      const ps = doc.getElementsByTagName('w:p');
+      for (let i = 0; i < ps.length; i++) {
+        const ts = Array.from(ps[i].getElementsByTagName('w:t'));
+        if (!ts.length) continue;
+        const fullTxt = ts.map(t => t.textContent || '').join('');
+        if (!tokenRegex.test(fullTxt)) continue;
+        tokenRegex.lastIndex = 0;
+        const nextTxt = fullTxt.replace(tokenRegex, (_, __, a, b, c) => {
+          const key = String(a || b || c || '').toUpperCase();
+          return replacements[key] !== undefined ? replacements[key] : _;
+        });
+        // Simpan teks baru di <w:t> pertama agar posisi & styling paragraf/run tetap utuh
+        ts[0].textContent = nextTxt;
+        if (/^\s|\s$/.test(nextTxt)) ts[0].setAttribute('xml:space', 'preserve');
+        for (let ti = 1; ti < ts.length; ti++) ts[ti].textContent = '';
+      }
+      const ser = new XMLSerializer().serializeToString(doc);
+      zip.file(path, ser);
+    }
+    return await zip.generateAsync({ type: 'arraybuffer' });
+  }
+
+  function openCertificateBuilderModal() {
+    const list = rankedFinal.length ? rankedFinal : (adminState?.participants || []).map((p, i) => ({ ...p, rank: i + 1 }));
+    if (!certSelectedNames.size && list.length) {
+      list.slice(0, 1).forEach(p => certSelectedNames.add(p.nama));
+    }
+    const grps = getDynamicGroupList();
+    openModal(
+      'Pembuat & Cetak Sertifikat Peserta (Kertas A4)',
+      `<div class="space-y-3 text-xs">
+        <div class="subcard rounded-xl p-3 space-y-2 border border-sky-300/60 dark:border-sky-800">
+          <div class="font-extrabold text-sky-700 dark:text-sky-400">1. Template Word (.docx) Kertas A4 (Upload Desain Sendiri)</div>
+          <p class="text-[11px] text-mut">Unduh file Word A4 berisi penanda <code>{{NAMA}}</code>, desain sesuka hati di Microsoft Word (atur posisi/font/background), lalu unggah file <code>.docx</code> Anda ke sini untuk dicetak otomatis ke 1, beberapa, atau seluruh peserta.</p>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="downloadWordA4TemplateWithPlaceholder()" class="btn-secondary px-3 py-1.5 rounded-lg font-bold">⬇ Download Template Word A4 ({{NAMA}})</button>
+            <label class="btn-primary px-3 py-1.5 rounded-lg font-bold cursor-pointer">
+              Upload Template Word (.docx)
+              <input type="file" accept=".docx" class="hidden" onchange="onCertDocxTemplatePick(event)" />
+            </label>
+          </div>
+          <div id="cert-docx-status" class="text-[11px] font-bold text-emerald-700 dark:text-emerald-400">${certCustomDocxBuffer ? '✓ Template aktif: ' + esc(certCustomDocxName) : 'Belum ada template Word diunggah (bisa pakai template bawaan di bawah).'}</div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <div>
+            <label class="block font-bold mb-1">Sumber Template</label>
+            <select id="cert-mode-sel" class="inp w-full rounded-xl px-2.5 py-2 font-bold">
+              <option value="BUILTIN_KLASIK" ${!certCustomDocxBuffer ? 'selected' : ''}>Bawaan: Klasik Resmi (Dual Logo)</option>
+              <option value="BUILTIN_MODERN">Bawaan: Modern Minimalis</option>
+              <option value="BUILTIN_PIAGAM">Bawaan: Piagam Peringkat &amp; Level</option>
+              <option value="DOCX" ${certCustomDocxBuffer ? 'selected' : ''} ${certCustomDocxBuffer ? '' : 'disabled'}>File Word (.docx) Upload Anda</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Orientasi Kertas A4</label>
+            <select id="cert-orient-sel" class="inp w-full rounded-xl px-2.5 py-2 font-bold">
+              <option value="landscape" ${printOrientation === 'landscape' ? 'selected' : ''}>Landscape (Mendatar)</option>
+              <option value="portrait" ${printOrientation === 'portrait' ? 'selected' : ''}>Portrait (Tegak)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Filter Kelompok / Kelas</label>
+            <select id="cert-kel-filter" onchange="renderCertParticipantPicker()" class="inp w-full rounded-xl px-2.5 py-2 font-bold">
+              <option value="">Semua Kelompok/Kelas</option>
+              ${grps.map(g => `<option value="${g}">${esc(getGroupLabel(g))}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div>
+            <label class="block font-bold mb-1">Nama Pimpinan / Ketua Panitia (Template Bawaan)</label>
+            <input type="text" id="cert-signer-name" value="Mudir / Ketua Panitia" class="inp w-full rounded-xl px-2.5 py-2" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Keterangan Sertifikat</label>
+            <input type="text" id="cert-desc-text" value="Telah mengikuti seluruh rangkaian kegiatan dengan baik dan penuh dedikasi." class="inp w-full rounded-xl px-2.5 py-2" />
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-extrabold">Pilih Peserta (<span id="cert-sel-count">${certSelectedNames.size}</span> dipilih)</span>
+            <div class="flex gap-1.5">
+              <button type="button" onclick="selectAllCertParticipants(true)" class="btn-secondary px-2.5 py-1 rounded-lg font-bold">Pilih Tampil / Semua</button>
+              <button type="button" onclick="selectAllCertParticipants(false)" class="btn-secondary px-2.5 py-1 rounded-lg font-bold">Batal Semua</button>
+            </div>
+          </div>
+          <input type="text" id="cert-search-inp" oninput="renderCertParticipantPicker()" placeholder="Cari nama peserta..." class="inp w-full rounded-xl px-3 py-1.5" />
+          <div id="cert-participant-picker" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-44 overflow-y-auto pt-1"></div>
+        </div>
+      </div>`,
+      `<button type="button" onclick="closeModal()" class="btn-secondary px-4 py-2 rounded-xl text-xs font-bold">Tutup</button>
+       <button type="button" onclick="generateCertificatePreview()" class="btn-primary px-5 py-2 rounded-xl text-xs font-bold">Buat Pratinjau &amp; Cetak Sertifikat</button>`
+    );
+    renderCertParticipantPicker();
+  }
+
+  async function onCertDocxTemplatePick(e) {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    try {
+      certCustomDocxBuffer = await file.arrayBuffer();
+      certCustomDocxName = file.name;
+      if ($('cert-docx-status')) $('cert-docx-status').textContent = '✓ Template aktif: ' + file.name;
+      const modeSel = $('cert-mode-sel');
+      if (modeSel) {
+        const opt = modeSel.querySelector('option[value="DOCX"]');
+        if (opt) opt.disabled = false;
+        modeSel.value = 'DOCX';
+      }
+      showToast('Template Word "' + file.name + '" siap digunakan!', 'success');
+    } catch (err) {
+      showToast('Gagal membaca file Word: ' + err.message, 'error');
+    } finally { e.target.value = ''; }
+  }
+
+  function getCertPool() {
+    const base = rankedFinal.length ? rankedFinal : (adminState?.participants || []).map((p, i) => ({ ...p, rank: i + 1 }));
+    const kf = $('cert-kel-filter')?.value || '';
+    const q = ($('cert-search-inp')?.value || '').trim().toLowerCase();
+    return base.filter(p => {
+      if (kf && String(p.kelompok) !== kf) return false;
+      return `${p.nama} ${p.kelasLabel || getGroupLabel(p.kelompok)}`.toLowerCase().includes(q);
+    });
+  }
+
+  function renderCertParticipantPicker() {
+    const box = $('cert-participant-picker');
+    if (!box) return;
+    const pool = getCertPool();
+    if ($('cert-sel-count')) $('cert-sel-count').textContent = certSelectedNames.size;
+    box.innerHTML = pool.map(p => {
+      const ck = certSelectedNames.has(p.nama);
+      const nmEnc = esc(p.nama).replace(/'/g, '&#39;');
+      return `
+      <label class="subcard rounded-lg px-2.5 py-1.5 flex items-center gap-2 cursor-pointer">
+        <input type="checkbox" ${ck ? 'checked' : ''} onchange="if(this.checked) certSelectedNames.add('${nmEnc}'); else certSelectedNames.delete('${nmEnc}'); if($('cert-sel-count')) $('cert-sel-count').textContent=certSelectedNames.size;" class="accent-emerald-700" />
+        <span class="font-bold truncate flex-1">${esc(p.nama)}</span>
+        <span class="text-[10px] text-mut shrink-0">${esc(p.kelasLabel || ('K' + p.kelompok))}</span>
+      </label>`;
+    }).join('') || '<p class="text-mut">Tidak ada peserta.</p>';
+  }
+
+  function selectAllCertParticipants(flag) {
+    getCertPool().forEach(p => {
+      if (flag) certSelectedNames.add(p.nama);
+      else certSelectedNames.delete(p.nama);
+    });
+    renderCertParticipantPicker();
+  }
+
+  function buildBuiltinCertificateHtml(pt, theme, cfg, orient, signerName, descTxt) {
+    const isLand = orient === 'landscape';
+    const isPiagam = theme === 'BUILTIN_PIAGAM';
+    const isModern = theme === 'BUILTIN_MODERN';
+    const borderClr = isModern ? '#0F766E' : '#047857';
+    const accentClr = isModern ? '#0369A1' : '#B45309';
+    const instLogo = cfg.institutionLogoUrl ? `<img src="${esc(cfg.institutionLogoUrl)}" style="height:56px;width:56px;object-fit:contain;background:#fff;border-radius:10px;padding:3px" />` : '';
+    const panLogo = cfg.logoUrl ? `<img src="${esc(cfg.logoUrl)}" style="height:56px;width:56px;object-fit:contain;border-radius:10px" />` : '';
+    const kLbl = pt.kelasLabel || getGroupLabel(pt.kelompok);
+
+    return `
+      <section class="cert-page ${isLand ? 'is-landscape' : ''}" style="padding:${isLand ? '12mm 16mm' : '16mm 14mm'};display:flex;flex-direction:column;justify-content:space-between;background:radial-gradient(circle at top right, rgba(16,185,129,0.08), transparent 45%), radial-gradient(circle at bottom left, rgba(217,119,6,0.08), transparent 45%), #fff;border:8px double ${borderClr};outline:2px solid ${accentClr};outline-offset:-14px">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;border-bottom:2px solid ${borderClr};padding-bottom:10px">
+          <div style="width:64px;display:flex;justify-content:flex-start">${instLogo}</div>
+          <div style="text-align:center;flex:1">
+            <div style="font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:${accentClr}">${esc(cfg.subtitle || 'PPDA GARUT')}</div>
+            <div style="font-size:20px;font-weight:800;color:#0F172A;margin-top:2px">${esc(cfg.title || 'Baitul Arqam 2026')}</div>
+          </div>
+          <div style="width:64px;display:flex;justify-content:flex-end">${panLogo}</div>
+        </div>
+
+        <div style="text-align:center;margin:auto 0;padding:12px 10px">
+          <div style="font-size:${isLand ? '30px' : '28px'};font-weight:800;letter-spacing:.16em;color:${borderClr};text-transform:uppercase;font-family:Georgia,serif">${isPiagam ? 'PIAGAM PENGHARGAAN' : 'SERTIFIKAT'}</div>
+          <div style="font-size:12px;color:#475569;margin-top:10px;letter-spacing:.04em">Diberikan kepada:</div>
+          <div style="font-size:${isLand ? '32px' : '28px'};font-weight:800;color:#0F172A;margin:10px auto 6px;border-bottom:2px solid ${accentClr};display:inline-block;padding:2px 24px;font-family:Georgia,serif">${esc(pt.nama)}</div>
+          <div style="font-size:12px;font-weight:700;color:${borderClr};margin-top:4px">${esc(kLbl)}${isPiagam && pt.rank ? ' • Peringkat ' + pt.rank + ' • ' + esc(pt.level || '') + ' (' + round2(pt.totalPoint || 0) + ' Poin)' : ''}</div>
+          <p style="font-size:12px;color:#334155;max-width:600px;margin:14px auto 0;line-height:1.6">${esc(descTxt)}<br/>Dalam kegiatan <strong>${esc(cfg.title || 'Baitul Arqam 2026')}</strong> (${esc(cfg.subtitle || '')}).</p>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;padding-top:10px">
+          <div style="font-size:10px;color:#64748B">No: CERT/${pt.no || 1}/${new Date().getFullYear()}</div>
+          <div style="text-align:center;min-width:210px">
+            <div style="font-size:11px;color:#334155">Mengetahui,</div>
+            <div style="height:46px"></div>
+            <div style="font-size:12px;font-weight:800;color:#0F172A;border-top:1.5px solid #0F172A;padding-top:4px">${esc(signerName)}</div>
+          </div>
+        </div>
+      </section>`;
+  }
+
+  async function generateCertificatePreview() {
+    const base = rankedFinal.length ? rankedFinal : (adminState?.participants || []).map((p, i) => ({ ...p, rank: i + 1 }));
+    const chosen = base.filter(p => certSelectedNames.has(p.nama));
+    if (!chosen.length) { showToast('Pilih minimal 1 peserta untuk dicetak sertifikatnya.', 'warn'); return; }
+
+    const mode = $('cert-mode-sel')?.value || 'BUILTIN_KLASIK';
+    const orient = $('cert-orient-sel')?.value || 'landscape';
+    const signerName = ($('cert-signer-name')?.value || 'Ketua Panitia').trim();
+    const descTxt = ($('cert-desc-text')?.value || '').trim();
+    const cfg = getAppCfg();
+
+    certRenderList = chosen;
+    certCurrentMode = mode === 'DOCX' ? 'DOCX' : 'BUILTIN';
+    setPrintOrientation(orient);
+
+    if ($('cert-overlay-title')) {
+      $('cert-overlay-title').textContent = `Pratinjau Sertifikat A4 (${chosen.length} Peserta • ${orient.toUpperCase()})`;
+    }
+    if ($('btn-cert-download-docx')) {
+      $('btn-cert-download-docx').classList.toggle('hidden', certCurrentMode !== 'DOCX');
+    }
+
+    const cont = $('cert-print-content');
+    if (certCurrentMode === 'DOCX') {
+      if (!certCustomDocxBuffer) { showToast('Unggah template Word (.docx) terlebih dahulu.', 'warn'); return; }
+      showToast(`Memproses ${chosen.length} sertifikat Word (.docx)...`, 'info');
+      try {
+        await ensureCertLibsLoaded(true);
+        cont.innerHTML = '';
+        for (let i = 0; i < chosen.length; i++) {
+          const p = chosen[i];
+          const wrap = document.createElement('section');
+          wrap.className = 'cert-page ' + (orient === 'landscape' ? 'is-landscape' : '');
+          wrap.style.padding = '0';
+          cont.appendChild(wrap);
+          const buf = await fillDocxPlaceholders(certCustomDocxBuffer, {
+            ...p,
+            acara: cfg.title || 'Baitul Arqam 2026',
+            tanggal: cfg.subtitle || ''
+          });
+          await window.docx.renderAsync(buf, wrap, null, { inWrapper: false, ignoreWidth: false, ignoreHeight: false });
+        }
+        closeModal();
+        $('cert-print-overlay').classList.remove('hidden');
+      } catch (err) {
+        showToast('Gagal merender file Word: ' + err.message, 'error');
+      }
+    } else {
+      cont.innerHTML = chosen.map(p => buildBuiltinCertificateHtml(p, mode, cfg, orient, signerName, descTxt)).join('');
+      closeModal();
+      $('cert-print-overlay').classList.remove('hidden');
+    }
+  }
+
+  async function downloadCurrentCertificatesDocx() {
+    if (!certCustomDocxBuffer || !certRenderList.length) { showToast('Belum ada sertifikat Word yang diproses.', 'warn'); return; }
+    showToast(`Menyiapkan file Word (.docx) untuk ${certRenderList.length} peserta...`, 'info');
+    try {
+      await ensureCertLibsLoaded(false);
+      const cfg = getAppCfg();
+      if (certRenderList.length === 1) {
+        const p = certRenderList[0];
+        const buf = await fillDocxPlaceholders(certCustomDocxBuffer, { ...p, acara: cfg.title || '', tanggal: cfg.subtitle || '' });
+        const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `Sertifikat_${p.nama.replace(/[^a-zA-Z0-9_-]+/g, '_')}.docx`;
+        document.body.appendChild(a); a.click();
+        setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+        return;
+      }
+      const bundle = new JSZip();
+      for (let i = 0; i < certRenderList.length; i++) {
+        const p = certRenderList[i];
+        const buf = await fillDocxPlaceholders(certCustomDocxBuffer, { ...p, acara: cfg.title || '', tanggal: cfg.subtitle || '' });
+        bundle.file(`${String(i + 1).padStart(3, '0')}_${p.nama.replace(/[^a-zA-Z0-9_-]+/g, '_')}.docx`, buf);
+      }
+      const zipBlob = await bundle.generateAsync({ type: 'blob' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(zipBlob);
+      a.download = `Sertifikat_Peserta_${certRenderList.length}_Orang.zip`;
+      document.body.appendChild(a); a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+      showToast(`${certRenderList.length} file Word sertifikat diunduh dalam arsip ZIP.`, 'success');
+    } catch (err) {
+      showToast('Gagal mengunduh .docx: ' + err.message, 'error');
+    }
   }
 
   function printPublicFinal() {
