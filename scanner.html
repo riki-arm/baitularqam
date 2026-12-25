@@ -34,7 +34,7 @@
       <div class="flex items-center gap-2 min-w-0">
         <img id="sc-logo" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23047857'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='20' font-family='sans-serif' font-weight='bold'%3EQR%3C/text%3E%3C/svg%3E" class="w-8 h-8 rounded-lg object-cover border border-slate-200 dark:border-slate-700 shrink-0" />
         <div class="min-w-0">
-          <div id="sc-brand-title" class="text-[10px] font-bold uppercase text-emerald-700 dark:text-emerald-400 truncate">Presensi 21–23 Des 2026</div>
+          <div id="sc-brand-title" class="text-[10px] font-bold uppercase text-emerald-700 dark:text-emerald-400 truncate">Memuat Acara...</div>
           <h1 id="sc-header-sub" class="text-xs sm:text-sm font-extrabold truncate">Scanner Presensi</h1>
         </div>
       </div>
@@ -280,7 +280,7 @@
     const SC_UI_KEY = 'ba2026_scanner_ui_v3';
     const FACE_MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.14/model/';
 
-    let participants = [], presensiConfig = [], faceDescriptors = [], facesLoaded = false, faceMatcher = null;
+    let participants = [], presensiConfig = [], faceDescriptors = [], facesLoaded = false, faceMatcher = null, appConfigState = null;
     let currentScreen = 'chooser'; // 'chooser' | 'barcode' | 'face' | 'manual'
     let scanStatusType = ''; // '' (Normal) | 'SAKIT' | 'IZIN' (nilai 0)
     let faceFacing = 'user'; // Kamera Scan Muka bisa 'user' (depan) atau 'environment' (belakang); Barcode selalu 'environment'
@@ -486,7 +486,10 @@
       const daySessions = presensiConfig.filter(s => s.tanggal === tanggalStr);
       if (!daySessions.length) {
         banner.style.background = ''; banner.style.borderColor = ''; banner.style.color = '';
-        banner.innerHTML = `<div class="font-bold text-mut">Tanggal ${esc(tanggalStr)} bukan jadwal presensi. Buka Pengaturan Uji jika ingin tes tanggal 21/22/23 Des.</div>`;
+        const avDates = (appConfigState && Array.isArray(appConfigState.eventDatesMeta) && appConfigState.eventDatesMeta.length)
+          ? appConfigState.eventDatesMeta.map(m => m.shortLabel).join(' / ')
+          : 'tanggal acara yang diatur Admin';
+        banner.innerHTML = `<div class="font-bold text-mut">Tanggal ${esc(tanggalStr)} bukan jadwal presensi. Buka Pengaturan Uji jika ingin tes (${esc(avDates)}).</div>`;
         return;
       }
       const scanSec = timeToSec(waktuStr);
@@ -582,6 +585,7 @@
           if (faceApiLoaded && faceDescriptors.length) buildFaceMatcher();
         }
         presensiConfig = res.presensiConfig || presensiConfig;
+        if (res.appConfig) applyScannerAppConfig(res.appConfig);
         if (Array.isArray(res.recentLogs)) renderRecentLogs(res.recentLogs);
         populateScannerTestDropdowns();
         updateActiveSessionBanner();
@@ -1035,17 +1039,31 @@
       if (btn) btn.textContent = show ? 'Tutup' : 'Lihat';
     }
 
+    function applyScannerAppConfig(cfg) {
+      if (!cfg) return;
+      appConfigState = cfg;
+      if (cfg.title) { document.title = 'Scanner — ' + cfg.title; $('sc-brand-title').textContent = cfg.title; }
+      const logoUrl = cfg.logoUrl || '';
+      if (logoUrl) {
+        $('sc-logo').src = logoUrl;
+        const fav = $('dynamic-favicon'); fav.removeAttribute('type'); fav.href = logoUrl;
+      }
+      const dSel = $('sc-target-date');
+      if (dSel && Array.isArray(cfg.eventDatesMeta) && cfg.eventDatesMeta.length) {
+        const prev = dSel.value || 'AUTO';
+        dSel.innerHTML = '<option value="AUTO">Otomatis (Live)</option>' +
+          cfg.eventDatesMeta.map(m => `<option value="${esc(m.tanggal)}">${esc(m.fullDate || m.shortLabel)}</option>`).join('');
+        const validOpts = ['AUTO', ...cfg.eventDatesMeta.map(m => m.tanggal)];
+        dSel.value = validOpts.includes(prev) ? prev : 'AUTO';
+      }
+    }
+
     async function loadScannerBranding() {
       try {
         const res = await apiCall({ action: 'publicOverview' });
         if (res.status !== 'ok') return;
-        const cfg = res.appConfig || {};
-        if (cfg.title) { document.title = 'Scanner — ' + cfg.title; $('sc-brand-title').textContent = cfg.title; }
-        const logoUrl = cfg.logoUrl || res.logoDataUrl;
-        if (logoUrl) {
-          $('sc-logo').src = logoUrl;
-          const fav = $('dynamic-favicon'); fav.removeAttribute('type'); fav.href = logoUrl;
-        }
+        const cfg = { ...(res.appConfig || {}), logoUrl: (res.appConfig && res.appConfig.logoUrl) || res.logoDataUrl || '' };
+        applyScannerAppConfig(cfg);
       } catch (e) {}
     }
 
