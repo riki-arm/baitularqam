@@ -29,10 +29,31 @@
     .opt-card { border: 1.5px solid var(--border-main); background: var(--bg-card); transition: all 0.12s ease; }
     .opt-card.selected { border-color: #047857; background: rgba(4, 120, 87, 0.10); }
     .text-mut { color: var(--text-muted); }
+
+    /* Anti copy-paste & anti seleksi HANYA aktif saat peserta sedang mengerjakan CBT (class cbt-exam-guard) */
+    body.cbt-exam-guard,
+    body.cbt-exam-guard * {
+      -webkit-user-select: none !important;
+      -moz-user-select: none !important;
+      -ms-user-select: none !important;
+      user-select: none !important;
+      -webkit-touch-callout: none !important;
+    }
+    body.cbt-exam-guard #cbt-header { display: none !important; }
+    body.cbt-exam-guard main { padding-top: 0.75rem; max-width: 64rem; }
+    body.cbt-exam-locked #cbt-exam { filter: blur(18px); opacity: 0.05; pointer-events: none; }
+    @media print {
+      body.cbt-exam-guard * { display: none !important; }
+      body.cbt-exam-guard::after {
+        display: block !important;
+        content: "Mencetak atau menangkap layar soal CBT dilarang.";
+        font-size: 18px; font-weight: bold; padding: 40px; text-align: center;
+      }
+    }
   </style>
 </head>
 <body class="min-h-screen pb-8">
-  <header class="sticky top-0 z-30 card border-x-0 border-t-0 rounded-none">
+  <header id="cbt-header" class="sticky top-0 z-30 card border-x-0 border-t-0 rounded-none">
     <div class="max-w-4xl mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
         <img id="cbt-logo" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23047857'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='20' font-family='sans-serif' font-weight='bold'%3ECBT%3C/text%3E%3C/svg%3E" class="w-8 h-8 rounded-lg object-cover border border-slate-200 dark:border-slate-700 shrink-0" />
@@ -86,18 +107,31 @@
           </button>
         </div>
 
+        <div class="subcard rounded-xl p-3 text-[11px] space-y-1 border-l-4 border-l-amber-500">
+          <div class="font-extrabold text-amber-800 dark:text-amber-300">Aturan Mode Ujian Ketat (Layar Penuh):</div>
+          <ul class="list-disc pl-4 space-y-0.5 text-mut">
+            <li>Ujian otomatis berjalan dalam <strong>mode layar penuh (Fullscreen)</strong>.</li>
+            <li>Dilarang pindah tab/aplikasi, bagi layar (split-screen), tangkap layar, atau salin-tempel.</li>
+            <li>Jika terdeteksi keluar aplikasi/layar penuh, halaman soal <strong>otomatis terkunci</strong> hingga Anda menekan tombol <strong>Kembali Mengerjakan</strong>.</li>
+          </ul>
+        </div>
+
         <button type="button" id="btn-start-cbt" onclick="startExam()" class="btn-primary w-full py-3.5 rounded-xl text-sm font-bold">Mulai Mengerjakan &rarr;</button>
       </div>
     </section>
 
     <!-- EXAM -->
     <section id="cbt-exam" class="hidden space-y-3.5">
-      <div class="card rounded-2xl p-3.5 flex items-center justify-between gap-3 sticky top-16 z-20">
+      <div class="card rounded-2xl p-3.5 flex items-center justify-between gap-3 sticky top-2 z-20">
         <div class="min-w-0">
-          <div id="exam-header-title" class="text-xs sm:text-sm font-extrabold text-emerald-700 dark:text-emerald-400 truncate">PRE-TEST</div>
+          <div class="flex items-center gap-1.5">
+            <span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 text-[9px] font-extrabold shrink-0">MODE UJIAN</span>
+            <div id="exam-header-title" class="text-xs sm:text-sm font-extrabold text-emerald-700 dark:text-emerald-400 truncate">PRE-TEST</div>
+          </div>
           <div id="exam-header-user" class="text-[11px] font-semibold text-mut truncate">-</div>
         </div>
-        <div class="flex items-center gap-2.5 shrink-0">
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" onclick="enterExamFullscreen()" id="btn-fs-retry" class="hidden sm:inline-flex btn-secondary px-2.5 py-1.5 rounded-xl text-[11px] font-bold" title="Aktifkan Layar Penuh">⛶ Penuh</button>
           <div class="text-right">
             <div class="text-[10px] text-mut">Sisa Waktu</div>
             <div id="exam-timer" class="text-base font-extrabold text-amber-700 dark:text-amber-400 tabular-nums">00:00</div>
@@ -150,6 +184,45 @@
 
   <div id="toast-box" class="hidden fixed bottom-4 left-3 right-3 sm:left-auto sm:right-5 sm:max-w-md z-50 card px-4 py-3 rounded-2xl border-l-4 border-l-emerald-700 text-xs font-bold shadow-lg transition-colors"></div>
 
+  <!-- OVERLAY KUNCI UJIAN (ANTI PINDAH HALAMAN / SPLIT SCREEN / TANGKAP LAYAR) -->
+  <div id="cbt-lock-overlay" class="hidden fixed inset-0 z-[100] bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="card rounded-3xl p-6 sm:p-8 max-w-md w-full text-center space-y-4 border-2 border-rose-500 shadow-2xl">
+      <div class="w-16 h-16 mx-auto rounded-2xl bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300 flex items-center justify-center text-3xl font-extrabold">🔒</div>
+      <div>
+        <div class="text-[11px] font-extrabold uppercase tracking-wider text-rose-600 dark:text-rose-400">Keamanan Ujian CBT</div>
+        <h2 class="text-xl font-extrabold mt-0.5">Ujian Otomatis Terkunci</h2>
+      </div>
+      <div class="subcard rounded-2xl p-3.5 text-xs space-y-1.5 border border-rose-300 dark:border-rose-800">
+        <div class="font-bold text-rose-700 dark:text-rose-300" id="cbt-lock-reason">Terdeteksi meninggalkan halaman ujian.</div>
+        <p class="text-mut leading-relaxed">Selama ujian berlangsung, peserta wajib tetap berada di layar penuh aplikasi CBT dan dilarang berpindah aplikasi, membagi layar (split-screen), atau menangkap layar.</p>
+      </div>
+      <div class="flex items-center justify-center gap-3 text-xs">
+        <div class="subcard rounded-xl px-3 py-2">
+          <div class="text-[10px] text-mut">Sisa Waktu</div>
+          <div id="cbt-lock-timer" class="font-extrabold text-amber-700 dark:text-amber-400 tabular-nums">00:00</div>
+        </div>
+        <div class="subcard rounded-xl px-3 py-2">
+          <div class="text-[10px] text-mut">Terkunci</div>
+          <div id="cbt-lock-count" class="font-extrabold text-rose-700 dark:text-rose-400">1x</div>
+        </div>
+      </div>
+      <button type="button" id="btn-resume-exam" onclick="resumeExamFromLock()" class="btn-primary w-full py-3.5 rounded-2xl text-sm font-extrabold shadow-lg">Kembali Mengerjakan Soal &rarr;</button>
+      <p class="text-[10px] text-mut">Pastikan layar tidak dalam mode bagi layar (split-screen) sebelum melanjutkan.</p>
+    </div>
+  </div>
+
+  <!-- MODAL KONFIRMASI KIRIM IN-PAGE (AGAR FULLSCREEN/FOKUS TIDAK TERGANGGU) -->
+  <div id="cbt-confirm-overlay" class="hidden fixed inset-0 z-[95] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="card rounded-2xl p-5 sm:p-6 max-w-sm w-full space-y-4 shadow-2xl">
+      <h3 class="text-base font-extrabold">Kirim Jawaban Ujian?</h3>
+      <p id="cbt-confirm-msg" class="text-xs text-mut leading-relaxed"></p>
+      <div class="flex gap-2 justify-end">
+        <button type="button" onclick="closeSubmitConfirmModal()" class="btn-secondary px-4 py-2 rounded-xl text-xs font-bold">Batal</button>
+        <button type="button" onclick="closeSubmitConfirmModal();submitExam()" class="btn-primary px-4 py-2 rounded-xl text-xs font-bold">Ya, Kirim Sekarang</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const DEFAULT_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwNq63_UX7X_bXAkFyCWlKqHtBSfbLJn7SfCyckVU7wwVVgdiKKFsVcRdNrMchY94QUsg/exec';
     const STORAGE_THEME_KEY = 'ba2026_theme_v2';
@@ -165,6 +238,16 @@
     let timerInterval = null;
     let secondsLeft = 0;
     let currentNama = '';
+
+    // State Pengaman CBT (hanya aktif saat peserta mengerjakan soal)
+    let examActive = false;
+    let examLocked = false;
+    let examSubmitting = false;
+    let examLockCount = 0;
+    let examLockReason = '';
+    let examHadFullscreen = false;
+    let guardGraceUntil = 0;
+    let baselineViewport = { w: 0, h: 0, orient: '' };
 
     function $(id) { return document.getElementById(id); }
     function esc(s) { return String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
@@ -198,12 +281,214 @@
     function draftKey() { return `ba2026_cbt_${selectedJenis}_${currentNama}`; }
     function saveLocalProgress() {
       try {
-        localStorage.setItem(draftKey(), JSON.stringify({ answers, raguSet, secondsLeft, curIdx, savedAt: Date.now() }));
+        localStorage.setItem(draftKey(), JSON.stringify({
+          answers,
+          raguSet,
+          secondsLeft,
+          curIdx,
+          examLocked,
+          examLockCount,
+          examLockReason,
+          savedAt: Date.now()
+        }));
         sessionStorage.setItem(ACTIVE_EXAM_SESSION_KEY, JSON.stringify({ jenis: selectedJenis, nama: currentNama }));
       } catch (e) {}
     }
     function clearActiveExamSession() {
       try { sessionStorage.removeItem(ACTIVE_EXAM_SESSION_KEY); } catch (e) {}
+    }
+
+    /* ---------- MODE LAYAR PENUH, ANTI COPY-PASTE & ANTI PINDAH / SPLIT LAYAR (KHUSUS SAAT UJIAN) ---------- */
+    function isInFullscreen() {
+      return Boolean(document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement);
+    }
+
+    async function enterExamFullscreen() {
+      const el = document.documentElement;
+      const fn = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+      if (!fn) return false;
+      guardGraceUntil = Date.now() + 900;
+      try {
+        await fn.call(el);
+        examHadFullscreen = true;
+        setTimeout(captureViewportBaseline, 300);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function exitExamFullscreen() {
+      const fn = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+      if (isInFullscreen() && fn) {
+        try { fn.call(document); } catch (e) {}
+      }
+      examHadFullscreen = false;
+    }
+
+    function captureViewportBaseline() {
+      const orient = window.innerWidth >= window.innerHeight ? 'L' : 'P';
+      baselineViewport = { w: window.innerWidth, h: window.innerHeight, orient };
+    }
+
+    function isSplitScreenDetected() {
+      if (isInFullscreen()) return false;
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const sw = window.screen?.availWidth || window.screen?.width || w;
+      const sh = window.screen?.availHeight || window.screen?.height || h;
+
+      // Split screen vertikal/horizontal pada HP atau desktop
+      if (sw >= 500 && w < sw * 0.72) return true;
+      if (sh >= 500 && h < sh * 0.66) return true;
+
+      const curOrient = w >= h ? 'L' : 'P';
+      if (baselineViewport.w > 0 && baselineViewport.orient === curOrient) {
+        if (w < baselineViewport.w * 0.75 || h < baselineViewport.h * 0.72) return true;
+      }
+      return false;
+    }
+
+    function activateExamGuard() {
+      examActive = true;
+      document.body.classList.add('cbt-exam-guard');
+      captureViewportBaseline();
+      guardGraceUntil = Date.now() + 900;
+      if ($('btn-fs-retry')) $('btn-fs-retry').classList.toggle('hidden', !(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen));
+    }
+
+    function deactivateExamGuard() {
+      examActive = false;
+      examLocked = false;
+      document.body.classList.remove('cbt-exam-guard', 'cbt-exam-locked');
+      if ($('cbt-lock-overlay')) $('cbt-lock-overlay').classList.add('hidden');
+      exitExamFullscreen();
+    }
+
+    function lockExam(reasonText) {
+      if (!examActive || examSubmitting || examLocked) return;
+      examLocked = true;
+      examLockCount += 1;
+      examLockReason = reasonText || 'Terdeteksi keluar dari halaman ujian.';
+      document.body.classList.add('cbt-exam-locked');
+      if ($('cbt-lock-reason')) $('cbt-lock-reason').textContent = examLockReason;
+      if ($('cbt-lock-count')) $('cbt-lock-count').textContent = `${examLockCount}x`;
+      if ($('cbt-lock-timer')) $('cbt-lock-timer').textContent = $('exam-timer')?.textContent || '00:00';
+      if ($('cbt-lock-overlay')) $('cbt-lock-overlay').classList.remove('hidden');
+      saveLocalProgress();
+    }
+
+    async function resumeExamFromLock() {
+      if (!examActive) return;
+      guardGraceUntil = Date.now() + 1000;
+      await enterExamFullscreen();
+
+      if (isSplitScreenDetected()) {
+        showToast('Matikan mode bagi layar (Split Screen) / perbesar jendela terlebih dahulu.', 'error');
+        return;
+      }
+
+      examLocked = false;
+      document.body.classList.remove('cbt-exam-locked');
+      if ($('cbt-lock-overlay')) $('cbt-lock-overlay').classList.add('hidden');
+      saveLocalProgress();
+      showToast('Ujian dilanjutkan. Tetap di layar ujian hingga selesai.', 'info');
+    }
+
+    function setupExamGuardListeners() {
+      // Blokir copy, cut, paste, klik kanan, drag, seleksi HANYA saat examActive === true
+      ['copy', 'cut', 'paste', 'contextmenu', 'selectstart', 'dragstart'].forEach(evtName => {
+        document.addEventListener(evtName, e => {
+          if (!examActive) return;
+          e.preventDefault();
+          if (evtName === 'copy' || evtName === 'cut' || evtName === 'paste') {
+            showToast('Copy-paste dinonaktifkan selama mengerjakan CBT.', 'warn');
+          }
+        });
+      });
+
+      document.addEventListener('keydown', e => {
+        if (!examActive) return;
+        const k = String(e.key || '').toLowerCase();
+        const isMeta = e.ctrlKey || e.metaKey;
+
+        // Tangkap layar PrintScreen / Cmd+Shift+3/4/5 / Win+Shift+S / Ctrl+Shift+S
+        if (k === 'printscreen' || e.keyCode === 44) {
+          e.preventDefault();
+          try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(''); } catch (err) {}
+          lockExam('Terdeteksi percobaan tangkap layar (PrintScreen).');
+          return;
+        }
+        if ((e.metaKey || e.ctrlKey) && e.shiftKey && ['3', '4', '5', 's'].includes(k)) {
+          e.preventDefault();
+          lockExam('Terdeteksi pintasan tangkap layar.');
+          return;
+        }
+        // Blokir salin/tempel/cetak/simpan/inspect saat CBT berjalan
+        if (isMeta && ['c', 'v', 'x', 'a', 'p', 's', 'u'].includes(k)) {
+          e.preventDefault();
+          showToast('Pintasan tersebut dinonaktifkan selama CBT berlangsung.', 'warn');
+          return;
+        }
+        if (k === 'f12' || (e.ctrlKey && e.shiftKey && ['i', 'j', 'c'].includes(k))) {
+          e.preventDefault();
+        }
+      });
+
+      // Deteksi Screenshot PrintScreen di beberapa browser lewat keyup
+      document.addEventListener('keyup', e => {
+        if (!examActive) return;
+        if (String(e.key || '').toLowerCase() === 'printscreen' || e.keyCode === 44) {
+          try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(''); } catch (err) {}
+          lockExam('Terdeteksi tangkap layar (PrintScreen).');
+        }
+      });
+
+      // Pindah tab / minimize / buka app lain
+      document.addEventListener('visibilitychange', () => {
+        if (!examActive || examSubmitting) return;
+        if (document.hidden) {
+          lockExam('Terdeteksi berpindah tab atau keluar dari aplikasi.');
+        }
+      });
+
+      // Kehilangan fokus jendela (buka floating app / pindah jendela / screenshot overlay OS)
+      window.addEventListener('blur', () => {
+        if (!examActive || examSubmitting || Date.now() < guardGraceUntil) return;
+        setTimeout(() => {
+          if (examActive && !examSubmitting && !document.hasFocus()) {
+            lockExam('Terdeteksi jendela ujian kehilangan fokus / pindah aplikasi.');
+          }
+        }, 120);
+      });
+
+      // Keluar dari fullscreen
+      ['fullscreenchange', 'webkitfullscreenchange', 'msfullscreenchange'].forEach(evtName => {
+        document.addEventListener(evtName, () => {
+          if (!examActive || examSubmitting) return;
+          if (isInFullscreen()) {
+            examHadFullscreen = true;
+            setTimeout(captureViewportBaseline, 250);
+          } else if (examHadFullscreen && Date.now() >= guardGraceUntil) {
+            lockExam('Keluar dari mode layar penuh (Fullscreen).');
+          }
+        });
+      });
+
+      // Deteksi bagi layar (Split Screen)
+      window.addEventListener('resize', () => {
+        if (!examActive || examSubmitting || Date.now() < guardGraceUntil) return;
+        if (isSplitScreenDetected()) {
+          lockExam('Terdeteksi mode bagi layar (Split Screen) atau ukuran jendela diperkecil.');
+        }
+      });
+
+      window.addEventListener('beforeunload', e => {
+        if (examActive && !examSubmitting) {
+          e.preventDefault();
+          e.returnValue = '';
+        }
+      });
     }
 
     function selectJenisTes(jenis) {
@@ -253,13 +538,13 @@
           if (active && active.nama && active.jenis) {
             selectJenisTes(active.jenis);
             $('cbt-nama').value = active.nama;
-            if ($('cbt-nama').value) startExam();
+            if ($('cbt-nama').value) startExam(true);
           }
         } catch (e) {}
       } catch (err) { showToast(err.message); }
     }
 
-    async function startExam() {
+    async function startExam(isAutoRestore = false) {
       const nama = $('cbt-nama').value;
       if (!nama) { showToast('Pilih nama Anda terlebih dahulu.'); return; }
       const btn = $('btn-start-cbt');
@@ -268,30 +553,56 @@
         const res = await apiCall({ action: 'cbtGetExam', jenisTes: selectedJenis, namaPeserta: nama });
         if (res.status === 'already_submitted') {
           clearActiveExamSession();
+          deactivateExamGuard();
           showResultScreen(`${selectedJenis} Sudah Dikerjakan`, res.message, res.result.nilai);
           return;
         }
-        if (res.status !== 'ok') { clearActiveExamSession(); showToast(res.message || 'Ujian ditutup.'); return; }
+        if (res.status !== 'ok') { clearActiveExamSession(); deactivateExamGuard(); showToast(res.message || 'Ujian ditutup.'); return; }
 
         currentNama = nama; examConfig = res.config; questions = res.questions || [];
         answers = {}; raguSet = {}; curIdx = 0; secondsLeft = (examConfig.durasi || 30) * 60;
+        examLocked = false; examLockCount = 0; examLockReason = ''; examSubmitting = false;
 
+        let wasLockedBefore = false;
         try {
           const saved = JSON.parse(localStorage.getItem(draftKey()) || 'null');
           if (saved && saved.savedAt && (Date.now() - saved.savedAt) < 4 * 3600 * 1000) {
             answers = saved.answers || {}; raguSet = saved.raguSet || {};
             if (saved.curIdx >= 0 && saved.curIdx < questions.length) curIdx = saved.curIdx;
             if (saved.secondsLeft > 10 && saved.secondsLeft < secondsLeft) secondsLeft = saved.secondsLeft;
+            if (saved.examLockCount) examLockCount = Number(saved.examLockCount || 0);
+            if (saved.examLocked) { wasLockedBefore = true; examLockReason = saved.examLockReason || 'Sesi dimuat ulang saat layar terkunci.'; }
           }
         } catch (e) {}
 
-        saveLocalProgress();
         $('cbt-lobby').classList.add('hidden');
         $('cbt-result').classList.add('hidden');
         $('cbt-exam').classList.remove('hidden');
         $('exam-header-title').textContent = examConfig.judul || selectedJenis;
         $('exam-header-user').textContent = `${currentNama} • ${questions.length} Soal`;
 
+        activateExamGuard();
+        if (!isAutoRestore) {
+          await enterExamFullscreen();
+        }
+        if (wasLockedBefore) {
+          examLocked = true;
+          document.body.classList.add('cbt-exam-locked');
+          if ($('cbt-lock-reason')) $('cbt-lock-reason').textContent = examLockReason;
+          if ($('cbt-lock-count')) $('cbt-lock-count').textContent = `${examLockCount || 1}x`;
+          if ($('cbt-lock-overlay')) $('cbt-lock-overlay').classList.remove('hidden');
+        } else if (isAutoRestore && (document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen) && !isInFullscreen()) {
+          // Saat reload, browser mewajibkan klik pengguna untuk masuk Fullscreen kembali
+          examLocked = true;
+          document.body.classList.add('cbt-exam-locked');
+          if ($('cbt-lock-reason')) $('cbt-lock-reason').textContent = 'Halaman dimuat ulang. Klik tombol di bawah untuk masuk Mode Layar Penuh & melanjutkan.';
+          if ($('cbt-lock-count')) $('cbt-lock-count').textContent = `${examLockCount}x`;
+          if ($('cbt-lock-overlay')) $('cbt-lock-overlay').classList.remove('hidden');
+        } else if (isSplitScreenDetected()) {
+          lockExam('Terdeteksi mode bagi layar (Split Screen) saat memulai ujian.');
+        }
+
+        saveLocalProgress();
         renderQuestion();
         startTimer();
       } catch (err) { showToast(err.message); }
@@ -302,7 +613,9 @@
       clearInterval(timerInterval);
       const tick = () => {
         const m = Math.floor(secondsLeft / 60), s = secondsLeft % 60;
-        $('exam-timer').textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+        const txt = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+        $('exam-timer').textContent = txt;
+        if (examLocked && $('cbt-lock-timer')) $('cbt-lock-timer').textContent = txt;
         if (secondsLeft <= 0) { clearInterval(timerInterval); submitExam(); return; }
         secondsLeft--;
         if (secondsLeft % 5 === 0) saveLocalProgress();
@@ -348,43 +661,57 @@
 
     function confirmSubmitExam() {
       const n = Object.keys(answers).length;
-      if (confirm(n < questions.length ? `Baru ${n} dari ${questions.length} soal terjawab. Yakin kirim sekarang?` : `Semua ${questions.length} soal terjawab. Kirim sekarang?`)) submitExam();
+      const msgEl = $('cbt-confirm-msg');
+      if (msgEl) {
+        msgEl.textContent = n < questions.length
+          ? `Baru ${n} dari ${questions.length} soal terjawab. Yakin kirim jawaban sekarang?`
+          : `Semua ${questions.length} soal sudah terjawab. Yakin kirim jawaban sekarang?`;
+      }
+      if ($('cbt-confirm-overlay')) $('cbt-confirm-overlay').classList.remove('hidden');
+    }
+    function closeSubmitConfirmModal() {
+      if ($('cbt-confirm-overlay')) $('cbt-confirm-overlay').classList.add('hidden');
     }
 
     async function submitExam() {
       clearInterval(timerInterval);
+      examSubmitting = true;
       const btn = $('btn-finish-cbt'); btn.disabled = true; btn.textContent = 'Mengirim...';
       let lastErr = null;
       for (let i = 1; i <= 3; i++) {
         try {
           const res = await apiCall({ action: 'cbtSubmit', jenisTes: selectedJenis, namaPeserta: currentNama, answers });
           if (res.status === 'ok') {
-            localStorage.removeItem(draftKey()); clearActiveExamSession();
+            localStorage.removeItem(draftKey()); clearActiveExamSession(); deactivateExamGuard();
             showResultScreen(`${selectedJenis} Selesai`, `Terima kasih ${currentNama}. Benar ${res.benar} dari ${res.totalSoal} soal.`, res.nilai);
             return;
           } else if (res.status === 'already_submitted') {
-            localStorage.removeItem(draftKey()); clearActiveExamSession();
+            localStorage.removeItem(draftKey()); clearActiveExamSession(); deactivateExamGuard();
             showResultScreen(`${selectedJenis} Sudah Tercatat`, res.message, res.result.nilai);
             return;
           } else lastErr = new Error(res.message);
         } catch (err) { lastErr = err; await new Promise(r => setTimeout(r, 1200 * i)); }
       }
+      examSubmitting = false;
       btn.disabled = false; btn.textContent = 'Kirim';
       showToast('Gagal kirim: ' + (lastErr?.message || 'Coba ulangi.'));
     }
 
     function showResultScreen(title, desc, score) {
+      deactivateExamGuard();
       $('cbt-lobby').classList.add('hidden'); $('cbt-exam').classList.add('hidden'); $('cbt-result').classList.remove('hidden');
       $('res-title').textContent = title; $('res-desc').textContent = desc; $('res-score').textContent = score;
     }
     function backToLobby() {
       clearActiveExamSession();
+      deactivateExamGuard();
       $('cbt-result').classList.add('hidden'); $('cbt-exam').classList.add('hidden'); $('cbt-lobby').classList.remove('hidden');
       loadLobby();
     }
 
     (function init() {
       applyTheme(localStorage.getItem(STORAGE_THEME_KEY) === 'dark');
+      setupExamGuardListeners();
       loadLobby();
     })();
   </script>
